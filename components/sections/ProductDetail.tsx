@@ -1,0 +1,347 @@
+"use client";
+
+import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useMemo, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { FINISHES, HANDLES, type Finish, type Handle } from "@/lib/handles";
+import { formatPrice } from "@/lib/utils";
+import { HandleCard } from "@/components/HandleCard";
+import { Reveal } from "@/components/Reveal";
+import { useI18n } from "@/lib/i18n/provider";
+
+const Handle3D = dynamic(
+  () => import("@/components/three/Handle3D").then((m) => m.Handle3D),
+  { ssr: false }
+);
+
+type Props = { handle: Handle };
+
+export function ProductDetail({ handle }: Props) {
+  const { t } = useI18n();
+  const [finishId, setFinishId] = useState<Finish["id"]>(handle.finish);
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [centres, setCentres] = useState(128);
+  const [qty, setQty] = useState(4);
+
+  const current = useMemo(
+    () => ({ ...handle, finish: finishId }),
+    [handle, finishId]
+  );
+
+  const related = HANDLES.filter((h) => h.slug !== handle.slug).slice(0, 4);
+
+  return (
+    <div className="pt-28">
+      {/* Breadcrumb */}
+      <div className="mx-auto max-w-[1600px] px-6 pb-6 md:px-12">
+        <nav className="flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+          <Link href="/catalog" className="hover:text-[color:var(--color-brass)]">
+            {t("product.crumbCatalog")}
+          </Link>
+          <span>/</span>
+          <span>{handle.collection}</span>
+          <span>/</span>
+          <span className="text-[color:var(--color-bone)]">{handle.name}</span>
+        </nav>
+      </div>
+
+      <section className="mx-auto grid max-w-[1600px] grid-cols-1 gap-12 px-6 pb-28 md:grid-cols-12 md:px-12">
+        {/* 3D */}
+        <div className="relative md:col-span-7">
+          <div className="sticky top-28 aspect-square overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)]">
+            <Handle3D handle={current} autoRotate={autoRotate} />
+
+            <div className="pointer-events-none absolute inset-0">
+              <svg
+                aria-hidden
+                className="h-full w-full text-[color:var(--color-brass)]/30"
+                fill="none"
+              >
+                <line x1="50%" y1="0" x2="50%" y2="20" stroke="currentColor" />
+                <line x1="50%" y1="100%" x2="50%" y2="calc(100% - 20px)" stroke="currentColor" />
+                <line x1="0" y1="50%" x2="20" y2="50%" stroke="currentColor" />
+                <line x1="100%" y1="50%" x2="calc(100% - 20px)" y2="50%" stroke="currentColor" />
+              </svg>
+            </div>
+
+            <div className="absolute left-4 top-4 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]">
+              <span className="h-2 w-2 rounded-full bg-[color:var(--color-brass)] shadow-[0_0_12px_rgba(200,165,97,0.9)]" />
+              {t("product.live")}
+            </div>
+
+            <div className="absolute bottom-4 right-4 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setAutoRotate((a) => !a)}
+                className="rounded-full border border-[color:var(--color-brass)]/40 bg-[color:var(--color-ink)]/60 px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
+              >
+                {autoRotate ? t("product.pause") : t("product.play")}
+              </button>
+              <Link
+                href="/studio"
+                className="rounded-full border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-brass)]"
+              >
+                {t("product.tryOn")}
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Info */}
+        <div className="md:col-span-5">
+          <Reveal>
+            <p className="mb-4 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+              <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
+              {handle.collection} · {t("catalog.nf")}
+              {String(HANDLES.indexOf(handle) + 1).padStart(2, "0")}
+            </p>
+            <h1 className="font-[family-name:var(--font-editorial)] text-6xl leading-[0.92] tracking-tight text-[color:var(--color-bone)] md:text-7xl">
+              {handle.name}
+            </h1>
+            <p className="mt-4 font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]">
+              {t(`handles.${handle.slug}-d`)}
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <blockquote className="mt-6 border-l border-[color:var(--color-brass)] pl-4 font-[family-name:var(--font-editorial)] text-xl italic leading-snug text-[color:var(--color-bone-3)]">
+              &ldquo;{t(`handles.${handle.slug}-m`)}&rdquo;
+              <footer className="mt-2 font-[family-name:var(--font-mono)] text-[10px] uppercase not-italic tracking-[0.25em] text-[color:var(--color-mute)]">
+                — {handle.designer}, {handle.year}
+              </footer>
+            </blockquote>
+          </Reveal>
+
+          {/* Finish picker */}
+          <div className="mt-10">
+            <div className="mb-4 flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em]">
+              <span className="text-[color:var(--color-mute)]">
+                {t("product.finish")}
+              </span>
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={finishId}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.3 }}
+                  className="text-[color:var(--color-brass)]"
+                >
+                  {t(`finishes.${finishId}`)}
+                </motion.span>
+              </AnimatePresence>
+            </div>
+            <div className="grid grid-cols-6 gap-2">
+              {FINISHES.map((f) => {
+                const isActive = f.id === finishId;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onMouseEnter={() => setFinishId(f.id)}
+                    onFocus={() => setFinishId(f.id)}
+                    onClick={() => setFinishId(f.id)}
+                    className={`relative aspect-square rounded-full border-2 transition ${
+                      isActive
+                        ? "border-[color:var(--color-brass)] scale-110"
+                        : "border-transparent hover:border-[color:var(--color-brass)]/50"
+                    }`}
+                  >
+                    <span
+                      className="absolute inset-1 rounded-full"
+                      style={{
+                        background: `radial-gradient(120% 80% at 30% 20%, ${lighten(
+                          f.hex,
+                          40
+                        )} 0%, ${f.hex} 50%, ${darken(f.hex, 40)} 100%)`,
+                      }}
+                    />
+                    {isActive && (
+                      <span className="absolute -bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[color:var(--color-brass)]" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Specs */}
+          <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-[color:var(--color-ink-3)] pt-6 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em]">
+            <Spec label={t("product.length")} value={`${handle.dimensions.length} ${t("common.mm")}`} />
+            <Spec label={t("product.width")} value={`${handle.dimensions.width} ${t("common.mm")}`} />
+            <Spec label={t("product.projection")} value={`${handle.dimensions.projection} ${t("common.mm")}`} />
+            <Spec label={t("product.weight")} value={`${handle.weight} ${t("common.g")}`} />
+            <Spec label={t("product.madeIn")} value={handle.madeIn} />
+            <Spec label={t("product.edition")} value={handle.edition ?? t("product.editionOpen")} />
+            <Spec
+              label={t("product.lead")}
+              value={t("common.ships", { n: String(handle.leadDays) })}
+            />
+            <Spec label={t("product.designer")} value={handle.designer} />
+          </div>
+
+          {/* Centres picker */}
+          <div className="mt-8 border-t border-[color:var(--color-ink-3)] pt-6">
+            <div className="mb-3 flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+              <span>{t("product.centres")}</span>
+              <span className="text-[color:var(--color-brass)]">
+                {centres} {t("common.mm")}
+              </span>
+            </div>
+            <div className="flex gap-2">
+              {[96, 128, 160, 192, 224].map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setCentres(c)}
+                  className={`flex-1 rounded-[2px] border py-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] transition ${
+                    centres === c
+                      ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/10 text-[color:var(--color-brass)]"
+                      : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-2)] hover:border-[color:var(--color-brass)]/50"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Purchase */}
+          <div className="mt-10 flex flex-wrap items-end gap-4 border-t border-[color:var(--color-ink-3)] pt-6">
+            <div className="flex-1">
+              <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+                {t("product.perPiece")}
+              </p>
+              <div className="mt-1 flex items-baseline gap-2">
+                <p className="font-[family-name:var(--font-editorial)] text-5xl italic leading-none tracking-tight text-[color:var(--color-brass)]">
+                  {formatPrice(handle.price, handle.currency)}
+                </p>
+                <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+                  {t("product.tax")}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 rounded-[2px] border border-[color:var(--color-ink-3)] p-1">
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                className="px-3 py-2 font-[family-name:var(--font-mono)] text-xs text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
+                aria-label="Decrease"
+              >
+                –
+              </button>
+              <span className="min-w-[2ch] text-center font-[family-name:var(--font-mono)] text-sm text-[color:var(--color-bone)]">
+                {qty}
+              </span>
+              <button
+                type="button"
+                onClick={() => setQty((q) => q + 1)}
+                className="px-3 py-2 font-[family-name:var(--font-mono)] text-xs text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
+                aria-label="Increase"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="group relative mt-4 flex w-full items-center justify-between rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-5 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-brass-deep)]"
+          >
+            <span>
+              {t("product.addToBag", { qty: String(qty) })} —{" "}
+              {formatPrice(handle.price * qty, handle.currency)}
+            </span>
+            <span>↗</span>
+          </button>
+
+          <div className="mt-8 grid grid-cols-3 gap-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+            <Perk icon="◎" label={t("product.perk1")} />
+            <Perk icon="↻" label={t("product.perk2")} />
+            <Perk icon="✦" label={t("product.perk3")} />
+          </div>
+
+          {/* Materials */}
+          <div className="mt-10 border-t border-[color:var(--color-ink-3)] pt-6">
+            <h3 className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+              {t("product.materials")}
+            </h3>
+            <ul className="mt-3 space-y-1">
+              {handle.materials.map((m, i) => (
+                <li
+                  key={i}
+                  className="flex items-center gap-3 font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone-2)]"
+                >
+                  <span className="h-px w-4 bg-[color:var(--color-brass)]" />
+                  {m}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Related */}
+      <section className="border-t border-[color:var(--color-ink-3)] py-24">
+        <div className="mx-auto max-w-[1600px] px-6 md:px-12">
+          <div className="flex items-end justify-between gap-4">
+            <h2 className="font-[family-name:var(--font-editorial)] text-4xl italic tracking-tight text-[color:var(--color-bone)] md:text-6xl">
+              {t("product.relA")}{" "}
+              <span className="text-brass-gradient">{t("product.relB")}</span>
+            </h2>
+            <Link
+              href="/catalog"
+              className="hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-brass)] md:inline"
+            >
+              {t("product.relAll")}
+            </Link>
+          </div>
+          <div className="mt-10 grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8">
+            {related.map((h, i) => (
+              <HandleCard key={h.slug} handle={h} index={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Spec({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-[color:var(--color-mute)]">— {label}</dt>
+      <dd className="mt-1 text-[color:var(--color-bone)]">{value}</dd>
+    </div>
+  );
+}
+
+function Perk({ icon, label }: { icon: string; label: string }) {
+  return (
+    <div className="flex items-center gap-2 border border-[color:var(--color-ink-3)] px-3 py-3">
+      <span className="text-[color:var(--color-brass)]">{icon}</span>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function lighten(hex: string, amt: number) {
+  return shift(hex, amt);
+}
+function darken(hex: string, amt: number) {
+  return shift(hex, -amt);
+}
+function shift(hex: string, amt: number) {
+  const n = hex.replace("#", "");
+  const r = clamp(parseInt(n.slice(0, 2), 16) + amt);
+  const g = clamp(parseInt(n.slice(2, 4), 16) + amt);
+  const b = clamp(parseInt(n.slice(4, 6), 16) + amt);
+  return `#${r.toString(16).padStart(2, "0")}${g
+    .toString(16)
+    .padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
+}
+function clamp(v: number) {
+  return Math.max(0, Math.min(255, v));
+}

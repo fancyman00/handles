@@ -1,0 +1,121 @@
+"use client";
+
+import Link from "next/link";
+import { motion } from "motion/react";
+import type { Handle } from "@/lib/handles";
+import { getFinish } from "@/lib/handles";
+import { formatPrice } from "@/lib/utils";
+import { HandleSilhouette } from "./HandleSilhouette";
+import { useI18n } from "@/lib/i18n/provider";
+
+type Props = {
+  handle: Handle;
+  index?: number;
+  large?: boolean;
+};
+
+export function HandleCard({ handle, index = 0, large = false }: Props) {
+  const { t } = useI18n();
+  const finish = getFinish(handle.finish);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-5% 0px" }}
+      transition={{
+        duration: 0.9,
+        delay: (index % 6) * 0.08,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className="group relative"
+    >
+      <Link
+        href={`/handle/${handle.slug}`}
+        className="block"
+      >
+        <div
+          className="relative aspect-[4/5] overflow-hidden rounded-sm border border-[color:var(--color-ink-3)]"
+          style={{
+            background: `radial-gradient(130% 80% at 50% 10%, color-mix(in oklab, ${finish.hex} 18%, transparent) 0%, transparent 55%), linear-gradient(180deg, var(--color-ink-2) 0%, var(--color-ink) 100%)`,
+          }}
+        >
+          {/* numeric badge */}
+          <div className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)]">
+            <span className="text-[color:var(--color-brass)]">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span>{handle.collection}</span>
+          </div>
+
+          {/* edition badge */}
+          {handle.edition && (
+            <div className="absolute right-4 top-4 z-10 rounded-full border border-[color:var(--color-brass)]/50 px-3 py-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]">
+              {t("common.ltd")}
+            </div>
+          )}
+
+          {/* silhouette artwork */}
+          <div className="absolute inset-0 flex items-center justify-center transition-transform duration-[1600ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08]">
+            <HandleSilhouette
+              shape={handle.shape}
+              finish={finish}
+              size={large ? 340 : 240}
+            />
+          </div>
+
+          {/* rising detail strip on hover */}
+          <div className="absolute inset-x-0 bottom-0 z-10 translate-y-full bg-[color:var(--color-ink-2)]/95 px-4 py-3 backdrop-blur transition-transform duration-500 group-hover:translate-y-0">
+            <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)]">
+              <span>{t("common.viewPiece")}</span>
+              <span className="text-[color:var(--color-brass)]">
+                {handle.dimensions.length}×{handle.dimensions.width}
+                {t("common.mm")}
+              </span>
+            </div>
+          </div>
+
+          {/* corner crops */}
+          <Corner className="left-2 top-2" />
+          <Corner className="right-2 top-2 rotate-90" />
+          <Corner className="right-2 bottom-2 rotate-180" />
+          <Corner className="bottom-2 left-2 -rotate-90" />
+        </div>
+
+        {/* meta row */}
+        <div className="mt-4 flex items-baseline justify-between gap-3">
+          <div>
+            <h3 className="font-[family-name:var(--font-editorial)] text-2xl italic leading-tight tracking-tight text-[color:var(--color-bone)]">
+              {handle.name}
+            </h3>
+            <p className="mt-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+              {t(`finishes.${finish.id}`)} · {handle.designer}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="font-[family-name:var(--font-body)] text-sm text-[color:var(--color-brass)]">
+              {formatPrice(handle.price, handle.currency)}
+            </p>
+            <p className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+              {t("common.ships", { n: String(handle.leadDays) })}
+            </p>
+          </div>
+        </div>
+      </Link>
+    </motion.div>
+  );
+}
+
+function Corner({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      className={`absolute z-10 text-[color:var(--color-brass)]/60 ${className}`}
+      fill="none"
+    >
+      <path d="M0 0 L14 0 M0 0 L0 14" stroke="currentColor" strokeWidth="1" />
+    </svg>
+  );
+}

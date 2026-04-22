@@ -1,0 +1,298 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { motion, AnimatePresence, LayoutGroup } from "motion/react";
+import { COLLECTIONS, FINISHES, HANDLES, type Finish } from "@/lib/handles";
+import { HandleCard } from "@/components/HandleCard";
+import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/provider";
+import Link from "next/link";
+import { formatPrice } from "@/lib/utils";
+import type { Handle } from "@/lib/handles";
+
+type Sort = "curated" | "new" | "price-asc" | "price-desc";
+
+export function Catalog() {
+  const { t } = useI18n();
+  const [collection, setCollection] = useState<string | null>(null);
+  const [finish, setFinish] = useState<Finish["id"] | null>(null);
+  const [sort, setSort] = useState<Sort>("curated");
+  const [view, setView] = useState<"grid" | "index">("grid");
+
+  const filtered = useMemo(() => {
+    let list = [...HANDLES];
+    if (collection) list = list.filter((h) => h.collection === collection);
+    if (finish) list = list.filter((h) => h.finish === finish);
+    switch (sort) {
+      case "new":
+        list.sort((a, b) => b.year - a.year);
+        break;
+      case "price-asc":
+        list.sort((a, b) => a.price - b.price);
+        break;
+      case "price-desc":
+        list.sort((a, b) => b.price - a.price);
+        break;
+    }
+    return list;
+  }, [collection, finish, sort]);
+
+  return (
+    <div className="pt-28">
+      {/* header */}
+      <section className="relative border-b border-[color:var(--color-ink-3)] pb-12">
+        <div className="mx-auto max-w-[1600px] px-6 md:px-12">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end">
+            <div className="md:col-span-8">
+              <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+                <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
+                {t("catalog.kicker")}
+              </p>
+              <h1 className="font-[family-name:var(--font-editorial)] text-6xl leading-[0.9] tracking-tight text-[color:var(--color-bone)] md:text-[9rem]">
+                {t("catalog.titleA")}{" "}
+                <em className="italic text-brass-gradient">
+                  {t("catalog.titleEm")}
+                </em>
+                .
+              </h1>
+            </div>
+            <div className="md:col-span-4">
+              <p className="max-w-sm font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]">
+                {t("catalog.body")}
+              </p>
+            </div>
+          </div>
+
+          {/* filter bar */}
+          <div className="mt-16 flex flex-col gap-8">
+            <FilterRow
+              label={t("catalog.collection")}
+              options={[
+                { id: null, label: t("catalog.all") },
+                ...COLLECTIONS.map((c) => ({ id: c, label: c })),
+              ]}
+              active={collection}
+              onChange={(v) => setCollection(v as string | null)}
+            />
+            <FilterRow
+              label={t("catalog.finish")}
+              options={[
+                { id: null, label: t("catalog.all"), dot: undefined },
+                ...FINISHES.map((f) => ({
+                  id: f.id,
+                  label: t(`finishes.${f.id}`),
+                  dot: f.hex,
+                })),
+              ]}
+              active={finish}
+              onChange={(v) => setFinish(v as Finish["id"] | null)}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[color:var(--color-ink-3)] pt-6">
+              <div className="flex flex-wrap items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+                <span className="text-[color:var(--color-bone-2)]">
+                  {t("catalog.showing")} {filtered.length} {t("catalog.of")}{" "}
+                  {HANDLES.length}
+                </span>
+                {(collection || finish) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCollection(null);
+                      setFinish(null);
+                    }}
+                    className="text-[color:var(--color-brass)]"
+                  >
+                    {t("catalog.clear")}
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-6">
+                <div className="flex items-center gap-3">
+                  <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+                    {t("catalog.sort")}
+                  </span>
+                  <select
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value as Sort)}
+                    className="rounded-none border-b border-[color:var(--color-ink-3)] bg-transparent py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone)] focus:border-[color:var(--color-brass)] focus:outline-none"
+                  >
+                    <option value="curated">{t("catalog.sortCurated")}</option>
+                    <option value="new">{t("catalog.sortNew")}</option>
+                    <option value="price-asc">{t("catalog.sortAsc")}</option>
+                    <option value="price-desc">{t("catalog.sortDesc")}</option>
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-1 rounded-[2px] border border-[color:var(--color-ink-3)] p-1">
+                  <ViewBtn active={view === "grid"} onClick={() => setView("grid")}>
+                    {t("catalog.viewGrid")}
+                  </ViewBtn>
+                  <ViewBtn active={view === "index"} onClick={() => setView("index")}>
+                    {t("catalog.viewIndex")}
+                  </ViewBtn>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* results */}
+      <section className="pb-40">
+        <div className="mx-auto max-w-[1600px] px-6 md:px-12">
+          <LayoutGroup>
+            <AnimatePresence mode="popLayout">
+              {view === "grid" ? (
+                <motion.div
+                  key="grid"
+                  layout
+                  className="grid grid-cols-2 gap-6 pt-12 md:grid-cols-3 md:gap-10 lg:grid-cols-4"
+                >
+                  {filtered.map((h, i) => (
+                    <HandleCard key={h.slug} handle={h} index={i} />
+                  ))}
+                </motion.div>
+              ) : (
+                <motion.div key="index" layout className="pt-12">
+                  <IndexView items={filtered} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </LayoutGroup>
+
+          {filtered.length === 0 && (
+            <div className="flex flex-col items-center py-32 text-center">
+              <p className="font-[family-name:var(--font-editorial)] text-5xl italic text-[color:var(--color-bone-3)]">
+                {t("catalog.empty")}
+              </p>
+              <p className="mt-4 max-w-sm font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+                {t("catalog.emptyHint")}
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function FilterRow<T extends string | null>({
+  label,
+  options,
+  active,
+  onChange,
+}: {
+  label: string;
+  options: { id: T; label: string; dot?: string }[];
+  active: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <span className="w-24 shrink-0 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-mute)]">
+        — {label}
+      </span>
+      <div className="flex flex-wrap items-center gap-2">
+        {options.map((o) => {
+          const isActive = active === o.id;
+          return (
+            <button
+              key={(o.id as string) ?? "all"}
+              type="button"
+              onClick={() => onChange(o.id as T)}
+              className={cn(
+                "group relative flex items-center gap-2 rounded-full border px-4 py-1.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] transition",
+                isActive
+                  ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)] text-[color:var(--color-ink)]"
+                  : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-2)] hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
+              )}
+            >
+              {o.dot && (
+                <span
+                  className="h-3 w-3 rounded-full border border-black/20"
+                  style={{ background: o.dot }}
+                />
+              )}
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ViewBtn({
+  active,
+  children,
+  onClick,
+}: {
+  active: boolean;
+  children: React.ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "rounded-[2px] px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] transition",
+        active
+          ? "bg-[color:var(--color-brass)] text-[color:var(--color-ink)]"
+          : "text-[color:var(--color-bone-2)] hover:text-[color:var(--color-brass)]"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function IndexView({ items }: { items: Handle[] }) {
+  const { t } = useI18n();
+  return (
+    <div className="divide-y divide-[color:var(--color-ink-3)] border-y border-[color:var(--color-ink-3)]">
+      {items.map((h, i) => (
+        <motion.div
+          layout
+          key={h.slug}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: (i % 10) * 0.03 }}
+        >
+          <Link
+            href={`/handle/${h.slug}`}
+            className="group grid grid-cols-12 items-center gap-4 py-6 transition hover:bg-[color:var(--color-ink-2)]/60"
+          >
+            <div className="col-span-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
+              {t("catalog.nf")}
+              {String(i + 1).padStart(2, "0")}
+            </div>
+            <div className="col-span-4 md:col-span-3">
+              <div className="font-[family-name:var(--font-editorial)] text-3xl italic leading-none tracking-tight text-[color:var(--color-bone)] transition group-hover:text-[color:var(--color-brass)]">
+                {h.name}
+              </div>
+              <div className="mt-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+                {h.designer} · {h.year}
+              </div>
+            </div>
+            <div className="col-span-3 hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:block">
+              {h.collection}
+            </div>
+            <div className="col-span-3 hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:block">
+              {h.dimensions.length} × {h.dimensions.width} ×{" "}
+              {h.dimensions.projection} {t("common.mm")}
+            </div>
+            <div className="col-span-7 text-right font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] md:col-span-2">
+              {formatPrice(h.price, h.currency)}
+              <div className="mt-1 text-[color:var(--color-mute)] transition group-hover:text-[color:var(--color-brass)]">
+                {t("catalog.view")}
+              </div>
+            </div>
+          </Link>
+        </motion.div>
+      ))}
+    </div>
+  );
+}

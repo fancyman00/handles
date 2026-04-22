@@ -1,0 +1,100 @@
+"use client";
+
+import { Canvas, useFrame } from "@react-three/fiber";
+import { ContactShadows, Environment, Float, OrbitControls } from "@react-three/drei";
+import { Suspense, useRef } from "react";
+import * as THREE from "three";
+import { HandleGeometry } from "./HandleGeometry";
+import { getFinish, type Handle } from "@/lib/handles";
+
+type Props = {
+  handle: Handle;
+  controls?: boolean;
+  autoRotate?: boolean;
+  className?: string;
+  height?: string;
+};
+
+export function Handle3D({
+  handle,
+  controls = true,
+  autoRotate = true,
+  className,
+  height = "100%",
+}: Props) {
+  const finish = getFinish(handle.finish);
+
+  return (
+    <div className={className} style={{ height, width: "100%" }}>
+      <Canvas
+        shadows
+        dpr={[1, 2]}
+        camera={{ position: [0, 0.4, 3.2], fov: 40 }}
+        gl={{ antialias: true, alpha: true }}
+      >
+        <color attach="background" args={["#0b0a08"]} />
+        <fog attach="fog" args={["#0b0a08", 5, 9]} />
+
+        <ambientLight intensity={0.2} />
+        <directionalLight
+          position={[3, 5, 2]}
+          intensity={1.4}
+          color="#fff3d0"
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+        />
+        <directionalLight position={[-4, 2, -2]} intensity={0.6} color="#8ea4b8" />
+        <pointLight position={[0, -2, 3]} intensity={0.4} color="#c8a561" />
+
+        <Suspense fallback={null}>
+          <Float floatIntensity={0.35} rotationIntensity={0.15} speed={1.2}>
+            <Spinner autoRotate={autoRotate}>
+              <HandleGeometry
+                shape={handle.shape}
+                finish={finish}
+                scale={1.1}
+              />
+            </Spinner>
+          </Float>
+
+          <ContactShadows
+            position={[0, -0.9, 0]}
+            opacity={0.55}
+            scale={6}
+            blur={2.6}
+            far={3}
+            color="#000"
+          />
+
+          <Environment preset="warehouse" environmentIntensity={0.6} />
+        </Suspense>
+
+        {controls && (
+          <OrbitControls
+            enablePan={false}
+            enableZoom={false}
+            minPolarAngle={Math.PI / 3}
+            maxPolarAngle={Math.PI / 1.8}
+            autoRotate={false}
+          />
+        )}
+      </Canvas>
+    </div>
+  );
+}
+
+function Spinner({
+  autoRotate,
+  children,
+}: {
+  autoRotate: boolean;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((_, delta) => {
+    if (autoRotate && ref.current) {
+      ref.current.rotation.y += delta * 0.35;
+    }
+  });
+  return <group ref={ref}>{children}</group>;
+}
