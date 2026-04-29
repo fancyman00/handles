@@ -24,7 +24,14 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --color-ink: #f3ece0;
+  --color-ink-2: #e9dfcd;
+  --color-ink-3: #d5c7ab;
+  --color-bone: #0b0a08;
+  --color-bone-2: #13110d;
+  --color-bone-3: #1c1813;
+  --color-mute: #5a5144;
 }
 
 html,
@@ -38,7 +45,7 @@ body {
 
 ::selection {
   background: var(--color-brass);
-  color: var(--color-ink);
+  color: var(--color-bone);
 }
 
 html {
@@ -232,7 +239,7 @@ body {
 .rule-brass {
   position: relative;
   height: 1px;
-  background: color-mix(in oklab, var(--color-bone) 15%, transparent);
+  background: color-mix(in oklab, var(--color-ink) 14%, transparent);
 }
 .rule-brass::before {
   content: "";
@@ -250,7 +257,7 @@ body {
   font-size: 10px;
   letter-spacing: 0.12em;
   padding: 3px 6px;
-  border: 1px solid color-mix(in oklab, var(--color-bone) 18%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 18%, transparent);
   border-radius: 3px;
 }
 

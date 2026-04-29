@@ -7,7 +7,7 @@ import {
   OrbitControls,
   PresentationControls,
 } from "@react-three/drei";
-import { Suspense, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { Finish, HandleShape } from "@/lib/handles";
 import { HandleGeometry } from "./HandleGeometry";
@@ -27,6 +27,30 @@ export function FurnitureScene({
   finish,
   background = "studio",
 }: Props) {
+  const [bgColor, setBgColor] = useState("#0b0a08");
+  const [fogColor, setFogColor] = useState("#0b0a08");
+  const [floorColor, setFloorColor] = useState("#14110d");
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const styles = getComputedStyle(root);
+    const read = (name: string, fallback: string) =>
+      (styles.getPropertyValue(name).trim() || fallback).toString();
+
+    // Use site color tokens so the 3D scene matches light/dark themes.
+    const c1 = read("--color-ink", "#0b0a08");
+    const c2 = read("--color-ink-2", "#14110d");
+    const c3 = read("--color-ink-3", "#17150f");
+
+    const bg =
+      background === "studio" ? c1 : background === "apartment" ? c2 : c3;
+
+    setBgColor(bg);
+    setFogColor(c1);
+    // Slightly deeper tone for the floor so objects “sit” on something.
+    setFloorColor(background === "apartment" ? c3 : c2);
+  }, [background]);
+
   return (
     <Canvas
       shadows
@@ -34,17 +58,8 @@ export function FurnitureScene({
       camera={{ position: [2.2, 1.4, 3], fov: 40 }}
       gl={{ antialias: true, alpha: false }}
     >
-      <color
-        attach="background"
-        args={[
-          background === "studio"
-            ? "#0b0a08"
-            : background === "apartment"
-              ? "#14110d"
-              : "#17150f",
-        ]}
-      />
-      <fog attach="fog" args={["#0b0a08", 8, 18]} />
+      <color attach="background" args={[bgColor]} />
+      <fog attach="fog" args={[fogColor, 8, 18]} />
 
       <ambientLight intensity={0.25} />
       <directionalLight
@@ -76,7 +91,7 @@ export function FurnitureScene({
           azimuth={[-0.8, 0.8]}
           snap
         >
-          <FloorAndRoom background={background} />
+          <FloorAndRoom background={background} floorColor={floorColor} />
           <Cabinet
             kind={cabinet}
             woodColor={woodColor}
@@ -348,16 +363,11 @@ function FittedHandle({
 
 function FloorAndRoom({
   background,
+  floorColor,
 }: {
   background: "studio" | "apartment" | "workshop";
+  floorColor: string;
 }) {
-  const floorColor =
-    background === "studio"
-      ? "#14110d"
-      : background === "apartment"
-        ? "#261f17"
-        : "#1e1a15";
-
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]} receiveShadow>

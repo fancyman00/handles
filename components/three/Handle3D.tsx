@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Float, OrbitControls } from "@react-three/drei";
-import { Suspense, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { HandleGeometry } from "./HandleGeometry";
 import { getFinish, type Handle } from "@/lib/handles";
@@ -23,6 +23,19 @@ export function Handle3D({
   height = "100%",
 }: Props) {
   const finish = getFinish(handle.finish);
+  const [bg, setBg] = useState("#0b0a08");
+  const [fog, setFog] = useState("#0b0a08");
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const styles = getComputedStyle(root);
+    const read = (name: string, fallback: string) =>
+      (styles.getPropertyValue(name).trim() || fallback).toString();
+
+    // Match the card background / page background via CSS tokens.
+    setBg(read("--color-ink-2", "#0b0a08"));
+    setFog(read("--color-ink", "#0b0a08"));
+  }, []);
 
   return (
     <div className={className} style={{ height, width: "100%" }}>
@@ -32,8 +45,8 @@ export function Handle3D({
         camera={{ position: [0, 0.4, 3.2], fov: 40 }}
         gl={{ antialias: true, alpha: true }}
       >
-        <color attach="background" args={["#0b0a08"]} />
-        <fog attach="fog" args={["#0b0a08", 5, 9]} />
+        <color attach="background" args={[bg]} />
+        <fog attach="fog" args={[fog, 5, 9]} />
 
         <ambientLight intensity={0.2} />
         <directionalLight
