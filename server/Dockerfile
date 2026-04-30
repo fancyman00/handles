@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1.4
+# Medusa commerce backend — production-ish image for docker compose.
+FROM node:22-bookworm-slim
+
+WORKDIR /app
+
+RUN apt-get update -qq \
+  && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
+COPY package.json package-lock.json .npmrc ./
+
+RUN --mount=type=cache,target=/root/.npm \
+  npm ci --no-audit --no-fund
+
+COPY medusa-config.ts tsconfig.json ./
+COPY src ./src
+COPY static/uploads/.gitkeep static/uploads/.gitkeep
+
+RUN npm run build && npm prune --omit=dev \
+  && cp .medusa/server/medusa-config.js medusa-config.js \
+  && mkdir -p public/admin \
+  && cp -r .medusa/server/public/admin/. public/admin/ \
+  && rm -rf src \
+  && mv .medusa/server/src src
+
+ENV NODE_ENV=production
+
+EXPOSE 9000
+
+CMD ["sh", "-c", "npx medusa db:migrate && npm run start"]

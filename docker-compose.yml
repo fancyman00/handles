@@ -1,0 +1,99 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: handles_medusa_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: medusa-store
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - medusa_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d medusa-store"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: handles_medusa_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - medusa_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  medusa:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: handles_medusa_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/medusa-store?sslmode=disable
+      PGSSLMODE: disable
+      REDIS_URL: redis://redis:6379
+      MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL:-http://localhost:9000}
+      STOREFRONT_URL: ${STOREFRONT_URL:-http://localhost:3000}
+      STORE_CORS: ${STORE_CORS:-http://localhost:3000}
+      ADMIN_CORS: ${ADMIN_CORS:-http://localhost:9000/app,http://localhost:9000}
+      AUTH_CORS: ${AUTH_CORS:-http://localhost:3000,http://localhost:9000/app,http://localhost:9000}
+      VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://localhost:9000}
+      JWT_SECRET: ${JWT_SECRET:-change-this-jwt-secret}
+      COOKIE_SECRET: ${COOKIE_SECRET:-change-this-cookie-secret}
+      MOYSKLAD_BASE_URL: ${MOYSKLAD_BASE_URL:-https://api.moysklad.ru/api/remap/1.2}
+      MOYSKLAD_TOKEN: ${MOYSKLAD_TOKEN:-}
+      MOYSKLAD_LOGIN: ${MOYSKLAD_LOGIN:-}
+      MOYSKLAD_PASSWORD: ${MOYSKLAD_PASSWORD:-}
+      MOYSKLAD_SKU_FIELD: ${MOYSKLAD_SKU_FIELD:-code}
+      MOYSKLAD_TIMEOUT_MS: ${MOYSKLAD_TIMEOUT_MS:-10000}
+    ports:
+      - "9000:9000"
+    volumes:
+      - medusa_uploads:/app/static/uploads
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:9000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+
+  storefront:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${NEXT_PUBLIC_MEDUSA_BACKEND_URL:-http://localhost:9000}
+        NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:-}
+    container_name: handles_next_storefront
+    restart: unless-stopped
+    depends_on:
+      medusa:
+        condition: service_healthy
+    environment:
+      MEDUSA_STORE_API_URL: http://medusa:9000
+    ports:
+      - "3000:3000"
+
+volumes:
+  medusa_postgres_data:
+  medusa_redis_data:
+  medusa_uploads:

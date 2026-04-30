@@ -1,0 +1,9 @@
+node_modules
+.medusa
+dist
+static/uploads/*
+!static/uploads/.gitkeep
+.git
+.gitignore
+.env
+.env.*

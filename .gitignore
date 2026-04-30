@@ -1,3 +1,24 @@
 node_modules
-.next
-.claude
+.env
+.env.*
+!.env.example
+!docker-env.example
+
+client/.env
+client/.env.*
+
+docker.env.local
+
+dist
+.medusa
+
+# Next.js client
+client/node_modules
+client/.next
+
+# Medusa server
+server/node_modules
+server/.medusa
+server/dist
+server/static/uploads/*
+!server/static/uploads/.gitkeep

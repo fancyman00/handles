@@ -1,0 +1,29 @@
+# Copy this file to `.env` in the repo root (same folder as `docker-compose.yml`) and edit.
+#
+# Compose automatically loads `./.env` for `${VAR}` interpolation in `docker-compose.yml`.
+#
+# --- Storefront (Compose interpolates these into the Next.js image build) ---
+NEXT_PUBLIC_MEDUSA_BACKEND_URL=http://localhost:9000
+NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=
+# ISO-2 country code to pick a region for variant prices (e.g. se, de, us)
+NEXT_PUBLIC_DEFAULT_REGION=se
+
+COOKIE_SECRET=change-this-cookie-secret
+
+# Browser-facing backend URL from the host machine (file URLs in Admin metadata use this prefix).
+MEDUSA_BACKEND_URL=http://localhost:9000
+STOREFRONT_URL=http://localhost:3000
+
+STORE_CORS=http://localhost:3000
+ADMIN_CORS=http://localhost:9000/app,http://localhost:9000
+AUTH_CORS=http://localhost:3000,http://localhost:9000/app,http://localhost:9000
+
+VITE_BACKEND_URL=http://localhost:9000
+
+# MoySklad (optional; same names as server/.env.example)
+MOYSKLAD_BASE_URL=https://api.moysklad.ru/api/remap/1.2
+MOYSKLAD_TOKEN=
+MOYSKLAD_LOGIN=
+MOYSKLAD_PASSWORD=
+MOYSKLAD_SKU_FIELD=code
+MOYSKLAD_TIMEOUT_MS=10000

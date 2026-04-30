@@ -1,0 +1,238 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { motion } from "motion/react";
+import type { Handle } from "@/lib/handles";
+import { HANDLES } from "@/lib/handles";
+import { useI18n } from "@/lib/i18n/provider";
+
+const Handle3D = dynamic(
+  () => import("@/components/three/Handle3D").then((m) => m.Handle3D),
+  { ssr: false }
+);
+
+type Props = { handles?: Handle[] };
+
+export function HeroSection({ handles = HANDLES }: Props) {
+  const { t } = useI18n();
+  const feature =
+    handles.find((h) => h.slug === "crescent-lune") ??
+    handles.find((h) => h.feature) ??
+    handles[0]!;
+
+  return (
+    <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-28">
+      <motion.h1
+        aria-label={t("brand.wordmark")}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none absolute left-1/2 top-[22%] z-0 -translate-x-1/2 whitespace-nowrap font-[family-name:var(--font-display)] text-[26vw] font-light leading-none tracking-[-0.04em] text-[color:var(--color-ink-3)] select-none"
+        style={{ fontVariationSettings: "'opsz' 144, 'SOFT' 100, 'WONK' 1" }}
+      >
+        {t("brand.wordmark")}
+      </motion.h1>
+
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] items-start justify-between gap-8 px-6 md:px-12">
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.2 }}
+          className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-mute)]"
+        >
+          <div className="text-[color:var(--color-brass)]">
+            {t("hero.editionNumber")}
+          </div>
+          <div className="mt-2">{t("hero.season")}</div>
+          <div className="mt-2 max-w-[220px] text-[color:var(--color-bone-3)]">
+            {t("hero.descriptor")}
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, delay: 0.4 }}
+          className="hidden flex-col items-end gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-mute)] md:flex"
+        >
+          <div>{t("hero.coords")}</div>
+          <div>{t("hero.place")}</div>
+          <Compass />
+        </motion.div>
+      </div>
+
+      <div className="relative z-10 mt-auto grid w-full grid-cols-1 items-end gap-10 pb-10 md:grid-cols-12 md:pb-16">
+        <div className="col-span-1 px-6 md:col-span-7 md:px-12">
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
+          >
+            <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
+            {t("hero.kicker")}
+          </motion.p>
+
+          <h2 className="font-[family-name:var(--font-editorial)] text-[clamp(3rem,9vw,9rem)] leading-[0.9] tracking-tight text-[color:var(--color-bone)]">
+            <span className="rise">
+              <span style={{ animationDelay: "0.25s" }}>
+                {t("hero.titleA")}
+              </span>
+            </span>
+            <br />
+            <span className="rise">
+              <span style={{ animationDelay: "0.5s" }}>
+                {t("hero.titleB")}{" "}
+                <em className="font-[family-name:var(--font-display)] italic text-brass-gradient">
+                  {t("hero.titleBem")}
+                </em>
+              </span>
+            </span>
+          </h2>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1, delay: 1.2 }}
+            className="mt-12 flex flex-wrap items-center gap-6"
+          >
+            <Link
+              href="/catalog"
+              className="group relative inline-flex items-center gap-3 rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:bg-transparent hover:text-[color:var(--color-brass)]"
+            >
+              {t("hero.cta")}
+              <span>→</span>
+            </Link>
+            <Link
+              href="/studio"
+              className="group relative inline-flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone-2)]"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--color-brass)]/60 transition group-hover:bg-[color:var(--color-brass)]/10">
+                ▶
+              </span>
+              {t("hero.try")}
+            </Link>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1, delay: 1.4 }}
+            className="mt-16 grid grid-cols-3 gap-8 border-t border-[color:var(--color-ink-3)] pt-6 md:max-w-xl"
+          >
+            <Stat n={t("hero.stat1n")} label={t("hero.stat1l")} />
+            <Stat n={t("hero.stat2n")} label={t("hero.stat2l")} />
+            <Stat n={t("hero.stat3n")} label={t("hero.stat3l")} />
+          </motion.div>
+        </div>
+
+        <div className="relative col-span-1 px-6 md:col-span-5 md:px-6 md:pr-12">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.4, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="relative aspect-[3/4] w-full overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)]"
+          >
+            <Handle3D handle={feature} autoRotate />
+
+            <div className="pointer-events-none absolute left-4 top-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
+              <div>{t("hero.hudLive")}</div>
+              <div className="mt-2 max-w-[160px] text-[color:var(--color-bone-3)]">
+                {t("hero.hudSub")}
+              </div>
+            </div>
+
+            <div className="pointer-events-none absolute bottom-4 right-4 text-right font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-bone-3)]">
+              <div>{t("hero.hudMat")}</div>
+              <div>{t("hero.hudDim")}</div>
+              <div className="text-[color:var(--color-brass)]">
+                {t("hero.hudEdition")}
+              </div>
+            </div>
+
+            <svg
+              aria-hidden
+              className="pointer-events-none absolute inset-0 h-full w-full text-[color:var(--color-brass)]/40"
+              fill="none"
+            >
+              <line x1="50%" y1="0" x2="50%" y2="18" stroke="currentColor" />
+              <line x1="50%" y1="100%" x2="50%" y2="calc(100% - 18px)" stroke="currentColor" />
+              <line x1="0" y1="50%" x2="18" y2="50%" stroke="currentColor" />
+              <line x1="100%" y1="50%" x2="calc(100% - 18px)" y2="50%" stroke="currentColor" />
+            </svg>
+          </motion.div>
+
+          <div className="mt-3 flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-mute)]">
+            <span>{t("hero.hudCaption")}</span>
+            <span className="text-[color:var(--color-brass)]">
+              {t("hero.hudCta")}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="relative z-10 flex items-center justify-center pb-10 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-mute)]">
+        <div className="flex items-center gap-3">
+          <span className="animate-pulse">◉</span>
+          {t("hero.scroll")}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Stat({ n, label }: { n: string; label: string }) {
+  return (
+    <div>
+      <div className="font-[family-name:var(--font-editorial)] text-3xl italic text-[color:var(--color-brass)]">
+        {n}
+      </div>
+      <div className="mt-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+        {label}
+      </div>
+    </div>
+  );
+}
+
+function Compass() {
+  return (
+    <svg
+      width="72"
+      height="72"
+      viewBox="-40 -40 80 80"
+      className="mt-3 rotate-slow text-[color:var(--color-brass)]/60"
+      fill="none"
+    >
+      <circle r="32" stroke="currentColor" strokeWidth="0.5" />
+      <circle r="24" stroke="currentColor" strokeWidth="0.3" strokeDasharray="2 3" />
+      {Array.from({ length: 24 }).map((_, i) => {
+        const angle = (i / 24) * Math.PI * 2;
+        const x1 = Math.cos(angle) * 30;
+        const y1 = Math.sin(angle) * 30;
+        const x2 = Math.cos(angle) * (i % 6 === 0 ? 24 : 27);
+        const y2 = Math.sin(angle) * (i % 6 === 0 ? 24 : 27);
+        return (
+          <line
+            key={i}
+            x1={x1}
+            y1={y1}
+            x2={x2}
+            y2={y2}
+            stroke="currentColor"
+            strokeWidth="0.5"
+          />
+        );
+      })}
+      <text
+        x="0"
+        y="-34"
+        textAnchor="middle"
+        className="fill-[color:var(--color-brass)]"
+        style={{ font: "8px var(--font-mono)" }}
+      >
+        N
+      </text>
+    </svg>
+  );
+}
