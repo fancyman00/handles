@@ -16,12 +16,12 @@ type Maker = {
 };
 
 const MAKERS: Maker[] = [
-  { key: "m1", name: "Sora Alvén", lat: "55.604°N", lng: "13.003°E", since: "2014", color: "#c8a561" },
-  { key: "m2", name: "Isolde Meyer", lat: "45.540°N", lng: "10.219°E", since: "2017", color: "#5a4332" },
-  { key: "m3", name: "Fiadh O'Connell", lat: "51.898°N", lng: "8.475°W", since: "2019", color: "#c07a4b" },
-  { key: "m4", name: "Haruto Mita", lat: "36.561°N", lng: "136.656°E", since: "2020", color: "#6b8779" },
-  { key: "m5", name: "Elif Kaya", lat: "41.015°N", lng: "28.979°E", since: "2022", color: "#e9dfcd" },
-  { key: "m6", name: "Marek Wojtkowiak", lat: "52.229°N", lng: "21.011°E", since: "2015", color: "#8a3b27" },
+  { key: "m1", name: "Sora Alvén", lat: "55.604°N", lng: "13.003°E", since: "2014", color: "#a4adb5" },
+  { key: "m2", name: "Isolde Meyer", lat: "45.540°N", lng: "10.219°E", since: "2017", color: "#3a3e42" },
+  { key: "m3", name: "Fiadh O'Connell", lat: "51.898°N", lng: "8.475°W", since: "2019", color: "#6c757d" },
+  { key: "m4", name: "Haruto Mita", lat: "36.561°N", lng: "136.656°E", since: "2020", color: "#4a525a" },
+  { key: "m5", name: "Elif Kaya", lat: "41.015°N", lng: "28.979°E", since: "2022", color: "#d6dade" },
+  { key: "m6", name: "Marek Wojtkowiak", lat: "52.229°N", lng: "21.011°E", since: "2015", color: "#252a30" },
 ];
 
 export function Atelier() {

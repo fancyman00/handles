@@ -37,8 +37,8 @@ export function CursorHalo() {
       const scale = hovering ? 2.2 : 1;
       halo.style.transform = `translate(${hx}px, ${hy}px) scale(${scale})`;
       halo.style.borderColor = hovering
-        ? "rgba(200,165,97,0.9)"
-        : "rgba(243,236,224,0.35)";
+        ? "rgba(140,148,157,0.9)"
+        : "rgba(214,218,222,0.4)";
       raf = requestAnimationFrame(loop);
     };
     loop();

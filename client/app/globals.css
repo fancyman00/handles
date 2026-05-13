@@ -1,37 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0b0a08;
-  --color-ink-2: #13110d;
-  --color-ink-3: #1c1813;
-  --color-bone: #f3ece0;
-  --color-bone-2: #e9dfcd;
-  --color-bone-3: #d5c7ab;
-  --color-brass: #c8a561;
-  --color-brass-deep: #9a7b3f;
-  --color-copper: #c07a4b;
-  --color-oxide: #6b8779;
-  --color-rust: #8a3b27;
-  --color-mute: #7a6f5d;
+  --color-ink: #0d1013;
+  --color-ink-2: #15191d;
+  --color-ink-3: #1f242a;
+  --color-bone: #e9ecef;
+  --color-bone-2: #d6dade;
+  --color-bone-3: #b6bcc3;
+  --color-brass: #8c949d;
+  --color-brass-deep: #5b656e;
+  --color-copper: #6c757d;
+  --color-oxide: #3f474e;
+  --color-rust: #252a30;
+  --color-mute: #7a818a;
 
   --font-display: "Fraunces", "Times New Roman", serif;
   --font-editorial: "Instrument Serif", "Times New Roman", serif;
   --font-body: "Geist", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  --shadow-brass: 0 1px 0 rgba(200, 165, 97, 0.35) inset,
-    0 20px 40px -20px rgba(200, 165, 97, 0.45);
+  --shadow-brass: 0 1px 0 rgba(180, 188, 196, 0.35) inset,
+    0 20px 40px -20px rgba(91, 101, 110, 0.45);
 }
 
 :root {
   color-scheme: light;
-  --color-ink: #f3ece0;
-  --color-ink-2: #e9dfcd;
-  --color-ink-3: #d5c7ab;
-  --color-bone: #0b0a08;
-  --color-bone-2: #13110d;
-  --color-bone-3: #1c1813;
-  --color-mute: #5a5144;
+  --color-ink: #e9ecef;
+  --color-ink-2: #d6dade;
+  --color-ink-3: #b6bcc3;
+  --color-bone: #14181c;
+  --color-bone-2: #1f2429;
+  --color-bone-3: #2a3036;
+  --color-mute: #5f6770;
 }
 
 html,
@@ -88,10 +88,10 @@ body {
 .text-brass-gradient {
   background: linear-gradient(
     180deg,
-    #ead4a4 0%,
-    #c8a561 38%,
-    #8b6b35 65%,
-    #d8ba7a 100%
+    #d8dde2 0%,
+    #8c949d 38%,
+    #4a525a 65%,
+    #b6bcc3 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -127,7 +127,7 @@ body {
   background: linear-gradient(
     110deg,
     transparent 30%,
-    rgba(200, 165, 97, 0.28) 50%,
+    rgba(184, 192, 200, 0.32) 50%,
     transparent 70%
   );
   background-size: 200% 100%;

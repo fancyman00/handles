@@ -30,8 +30,8 @@ export function Handle3D({
   height = "100%",
 }: Props) {
   const finish = getFinish(handle.finish);
-  const [bg, setBg] = useState("#0b0a08");
-  const [fog, setFog] = useState("#0b0a08");
+  const [bg, setBg] = useState("#15191d");
+  const [fog, setFog] = useState("#0d1013");
 
   useEffect(() => {
     const root = document.documentElement;
@@ -40,8 +40,8 @@ export function Handle3D({
       (styles.getPropertyValue(name).trim() || fallback).toString();
 
     // Match the card background / page background via CSS tokens.
-    setBg(read("--color-ink-2", "#0b0a08"));
-    setFog(read("--color-ink", "#0b0a08"));
+    setBg(read("--color-ink-2", "#15191d"));
+    setFog(read("--color-ink", "#0d1013"));
   }, []);
 
   return (
@@ -59,12 +59,12 @@ export function Handle3D({
         <directionalLight
           position={[3, 5, 2]}
           intensity={1.4}
-          color="#fff3d0"
+          color="#eef1f4"
           castShadow
           shadow-mapSize={[1024, 1024]}
         />
         <directionalLight position={[-4, 2, -2]} intensity={0.6} color="#8ea4b8" />
-        <pointLight position={[0, -2, 3]} intensity={0.4} color="#c8a561" />
+        <pointLight position={[0, -2, 3]} intensity={0.4} color="#a4adb5" />
 
         <Suspense fallback={null}>
           <Float floatIntensity={0.35} rotationIntensity={0.15} speed={1.2}>

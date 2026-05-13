@@ -7,12 +7,12 @@ export type Finish = {
 };
 
 export const FINISHES: Finish[] = [
-  { id: "brass", label: "Unlacquered Brass", hex: "#c8a561", metalness: 0.95, roughness: 0.28 },
-  { id: "bronze", label: "Oil-rubbed Bronze", hex: "#5a4332", metalness: 0.85, roughness: 0.45 },
-  { id: "copper", label: "Hand-hammered Copper", hex: "#c07a4b", metalness: 0.92, roughness: 0.38 },
-  { id: "oxide", label: "Verdigris Oxide", hex: "#6b8779", metalness: 0.4, roughness: 0.7 },
-  { id: "rust", label: "Patinated Iron", hex: "#8a3b27", metalness: 0.55, roughness: 0.85 },
-  { id: "bone", label: "Ceramic Bone", hex: "#e9dfcd", metalness: 0.1, roughness: 0.6 },
+  { id: "brass", label: "Unlacquered Brass", hex: "#a4adb5", metalness: 0.95, roughness: 0.28 },
+  { id: "bronze", label: "Oil-rubbed Bronze", hex: "#3a3e42", metalness: 0.85, roughness: 0.45 },
+  { id: "copper", label: "Hand-hammered Copper", hex: "#6c757d", metalness: 0.92, roughness: 0.38 },
+  { id: "oxide", label: "Verdigris Oxide", hex: "#4a525a", metalness: 0.4, roughness: 0.7 },
+  { id: "rust", label: "Patinated Iron", hex: "#252a30", metalness: 0.55, roughness: 0.85 },
+  { id: "bone", label: "Ceramic Bone", hex: "#d6dade", metalness: 0.1, roughness: 0.6 },
 ];
 
 export type HandleShape =
