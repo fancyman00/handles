@@ -50,7 +50,7 @@ jobs:
           script: |
             set -eu
 
-            REPO_DIR="/home/deploy_main/handles"
+            REPO_DIR="/home/deploy_main/lonso/handles"
             NGINX_DIR="$REPO_DIR/docker/nginx"
             EMAIL="${{ github.event.inputs.email }}"
             DOMAINS_CSV="${{ github.event.inputs.domains }}"
