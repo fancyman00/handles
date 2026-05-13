@@ -1,0 +1,3 @@
+# Let's Encrypt material lives on the server, never in git.
+ssl/*
+!ssl/.gitkeep

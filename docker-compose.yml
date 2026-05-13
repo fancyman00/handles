@@ -7,10 +7,12 @@ services:
       POSTGRES_DB: medusa-store
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    ports:
-      - "5432:5432"
+    expose:
+      - "5432"
     volumes:
       - medusa_postgres_data:/var/lib/postgresql/data
+    networks:
+      - handles-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d medusa-store"]
       interval: 10s
@@ -21,10 +23,12 @@ services:
     image: redis:7-alpine
     container_name: handles_medusa_redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
+    expose:
+      - "6379"
     volumes:
       - medusa_redis_data:/data
+    networks:
+      - handles-network
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -47,12 +51,12 @@ services:
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/medusa-store?sslmode=disable
       PGSSLMODE: disable
       REDIS_URL: redis://redis:6379
-      MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL:-http://localhost:9000}
-      STOREFRONT_URL: ${STOREFRONT_URL:-http://localhost:3000}
-      STORE_CORS: ${STORE_CORS:-http://localhost:3000}
-      ADMIN_CORS: ${ADMIN_CORS:-http://localhost:9000/app,http://localhost:9000}
-      AUTH_CORS: ${AUTH_CORS:-http://localhost:3000,http://localhost:9000/app,http://localhost:9000}
-      VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://localhost:9000}
+      MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL:-https://xn--80aimpg.xn--k1aecbo.xn--p1ai}
+      STOREFRONT_URL: ${STOREFRONT_URL:-https://xn--k1aecbo.xn--p1ai}
+      STORE_CORS: ${STORE_CORS:-https://xn--k1aecbo.xn--p1ai,https://www.xn--k1aecbo.xn--p1ai}
+      ADMIN_CORS: ${ADMIN_CORS:-https://xn--80aimpg.xn--k1aecbo.xn--p1ai}
+      AUTH_CORS: ${AUTH_CORS:-https://xn--k1aecbo.xn--p1ai,https://www.xn--k1aecbo.xn--p1ai,https://xn--80aimpg.xn--k1aecbo.xn--p1ai}
+      VITE_BACKEND_URL: ${VITE_BACKEND_URL:-https://xn--80aimpg.xn--k1aecbo.xn--p1ai}
       JWT_SECRET: ${JWT_SECRET:-change-this-jwt-secret}
       COOKIE_SECRET: ${COOKIE_SECRET:-change-this-cookie-secret}
       MOYSKLAD_BASE_URL: ${MOYSKLAD_BASE_URL:-https://api.moysklad.ru/api/remap/1.2}
@@ -61,10 +65,12 @@ services:
       MOYSKLAD_PASSWORD: ${MOYSKLAD_PASSWORD:-}
       MOYSKLAD_SKU_FIELD: ${MOYSKLAD_SKU_FIELD:-code}
       MOYSKLAD_TIMEOUT_MS: ${MOYSKLAD_TIMEOUT_MS:-10000}
-    ports:
-      - "9000:9000"
+    expose:
+      - "9000"
     volumes:
       - medusa_uploads:/app/static/uploads
+    networks:
+      - handles-network
     healthcheck:
       test:
         [
@@ -81,7 +87,7 @@ services:
       context: ./client
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${NEXT_PUBLIC_MEDUSA_BACKEND_URL:-http://localhost:9000}
+        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${NEXT_PUBLIC_MEDUSA_BACKEND_URL:-https://xn--k1aecbo.xn--p1ai/api}
         NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:-}
     container_name: handles_next_storefront
     restart: unless-stopped
@@ -90,10 +96,47 @@ services:
         condition: service_healthy
     environment:
       MEDUSA_STORE_API_URL: http://medusa:9000
+    expose:
+      - "3000"
+    networks:
+      - handles-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: handles_nginx
+    restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/nginx/ssl:/etc/nginx/ssl:ro
+      - nginx_certbot:/var/www/certbot
+      - nginx_logs:/var/log/nginx
+    tmpfs:
+      - /tmp:noexec,nosuid
+      - /var/cache/nginx:noexec,nosuid,size=100M
+    depends_on:
+      medusa:
+        condition: service_healthy
+      storefront:
+        condition: service_started
+    networks:
+      - handles-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
 
 volumes:
   medusa_postgres_data:
   medusa_redis_data:
   medusa_uploads:
+  nginx_certbot:
+  nginx_logs:
+
+networks:
+  handles-network:
+    name: handles-network
+    driver: bridge

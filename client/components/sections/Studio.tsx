@@ -23,10 +23,10 @@ const FurnitureScene = dynamic(
 type Cabinet = "drawer" | "double-door" | "wardrobe";
 
 const CABINET_WOODS: { id: string; color: string }[] = [
-  { id: "walnut", color: "#2c3236" },
-  { id: "oak", color: "#5b6168" },
-  { id: "ash", color: "#c4cad0" },
-  { id: "ebony", color: "#0f1216" },
+  { id: "walnut", color: "#3d2b1e" },
+  { id: "oak", color: "#6b5137" },
+  { id: "ash", color: "#d9c9a8" },
+  { id: "ebony", color: "#12100d" },
 ];
 
 export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
@@ -217,7 +217,7 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
             {/* HUD — top */}
             <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4">
               <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-[color:var(--color-brass)] shadow-[0_0_12px_rgba(140,148,157,0.8)]" />
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[color:var(--color-brass)] shadow-[0_0_12px_rgba(122,128,136,0.85)]" />
                 {t("studio.hudLive")}
               </div>
               <div className="text-right font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone-3)]">

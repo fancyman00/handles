@@ -1,37 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0d1013;
-  --color-ink-2: #15191d;
-  --color-ink-3: #1f242a;
-  --color-bone: #e9ecef;
-  --color-bone-2: #d6dade;
-  --color-bone-3: #b6bcc3;
-  --color-brass: #8c949d;
-  --color-brass-deep: #5b656e;
-  --color-copper: #6c757d;
-  --color-oxide: #3f474e;
-  --color-rust: #252a30;
-  --color-mute: #7a818a;
+  --color-ink: #0e1012;
+  --color-ink-2: #16191c;
+  --color-ink-3: #242a30;
+  --color-bone: #ebecee;
+  --color-bone-2: #cfd2d6;
+  --color-bone-3: #9ea3a9;
+  --color-brass: #7a8088;
+  --color-brass-deep: #4a5058;
+  --color-copper: #5e646c;
+  --color-oxide: #353a40;
+  --color-rust: #1e2125;
+  --color-mute: #6d737a;
 
   --font-display: "Fraunces", "Times New Roman", serif;
   --font-editorial: "Instrument Serif", "Times New Roman", serif;
   --font-body: "Geist", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  --shadow-brass: 0 1px 0 rgba(180, 188, 196, 0.35) inset,
-    0 20px 40px -20px rgba(91, 101, 110, 0.45);
+  --shadow-brass: 0 1px 0 rgba(175, 182, 190, 0.38) inset,
+    0 20px 40px -20px rgba(74, 80, 88, 0.5);
 }
 
 :root {
   color-scheme: light;
-  --color-ink: #e9ecef;
-  --color-ink-2: #d6dade;
-  --color-ink-3: #b6bcc3;
-  --color-bone: #14181c;
+  --color-ink: #e6e8ea;
+  --color-ink-2: #ced2d6;
+  --color-ink-3: #9ea3a9;
+  --color-bone: #14171a;
   --color-bone-2: #1f2429;
-  --color-bone-3: #2a3036;
-  --color-mute: #5f6770;
+  --color-bone-3: #353a40;
+  --color-mute: #54595f;
 }
 
 html,
@@ -88,10 +88,10 @@ body {
 .text-brass-gradient {
   background: linear-gradient(
     180deg,
-    #d8dde2 0%,
-    #8c949d 38%,
-    #4a525a 65%,
-    #b6bcc3 100%
+    #cfd2d6 0%,
+    #7a8088 38%,
+    #353a40 65%,
+    #9ea3a9 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -127,7 +127,7 @@ body {
   background: linear-gradient(
     110deg,
     transparent 30%,
-    rgba(184, 192, 200, 0.32) 50%,
+    rgba(175, 182, 190, 0.34) 50%,
     transparent 70%
   );
   background-size: 200% 100%;

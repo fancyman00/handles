@@ -1,0 +1,123 @@
+name: SSL Certificate (Certbot)
+
+# Issues / renews a Let's Encrypt certificate for лонсо.рф + admin subdomain.
+# The Russian (IDN) domains must be passed as punycode:
+#   лонсо.рф          -> xn--k1aecbo.xn--p1ai
+#   www.лонсо.рф      -> www.xn--k1aecbo.xn--p1ai
+#   админ.лонсо.рф    -> xn--80aimpg.xn--k1aecbo.xn--p1ai
+#
+# Default `domains` input is pre-filled; just supply an email and run.
+
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: "Email for Let's Encrypt notifications"
+        required: true
+        type: string
+      domains:
+        description: "Domains (punycode), comma-separated"
+        required: true
+        default: "xn--k1aecbo.xn--p1ai,www.xn--k1aecbo.xn--p1ai,xn--80aimpg.xn--k1aecbo.xn--p1ai"
+        type: string
+      staging:
+        description: "Use Let's Encrypt staging mode"
+        required: false
+        default: false
+        type: boolean
+      rsa_key_size:
+        description: "RSA key size"
+        required: false
+        default: "4096"
+        type: string
+      run_renew_dry_run:
+        description: "Run certbot renew --dry-run after issue"
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  issue-certificate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Issue SSL certificate via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_KEY }}
+          script_stop: true
+          script: |
+            set -eu
+
+            REPO_DIR="/home/deploy_main/handles"
+            NGINX_DIR="$REPO_DIR/docker/nginx"
+            EMAIL="${{ github.event.inputs.email }}"
+            DOMAINS_CSV="${{ github.event.inputs.domains }}"
+            STAGING="${{ github.event.inputs.staging }}"
+            RSA_KEY_SIZE="${{ github.event.inputs.rsa_key_size }}"
+            RUN_RENEW_DRY_RUN="${{ github.event.inputs.run_renew_dry_run }}"
+
+            cd "$REPO_DIR"
+
+            if [ -z "$EMAIL" ]; then
+              echo "email is required"; exit 1
+            fi
+            if [ -z "$DOMAINS_CSV" ]; then
+              echo "domains is required"; exit 1
+            fi
+
+            DOMAIN_ARGS=""
+            FIRST_DOMAIN=""
+            OLD_IFS="$IFS"
+            IFS=','
+            for raw_domain in $DOMAINS_CSV; do
+              IFS="$OLD_IFS"
+              domain="$(echo "$raw_domain" | xargs)"
+              if [ -n "$domain" ]; then
+                DOMAIN_ARGS="$DOMAIN_ARGS -d $domain"
+                if [ -z "$FIRST_DOMAIN" ]; then
+                  FIRST_DOMAIN="$domain"
+                fi
+              fi
+              IFS=','
+            done
+            IFS="$OLD_IFS"
+
+            if [ -z "$FIRST_DOMAIN" ]; then
+              echo "no valid domains parsed"; exit 1
+            fi
+
+            mkdir -p "$NGINX_DIR/ssl"
+
+            # --expand: replace existing cert with same name by adding new domains.
+            # --cert-name: keep renewing the same lineage when expanding.
+            COMMON_ARGS="certonly --webroot -w /var/www/certbot --agree-tos --non-interactive --expand --cert-name $FIRST_DOMAIN --email $EMAIL --rsa-key-size $RSA_KEY_SIZE"
+            if [ "$STAGING" = "true" ]; then
+              COMMON_ARGS="$COMMON_ARGS --staging"
+            fi
+
+            docker run --rm \
+              --volumes-from handles_nginx \
+              -v "$NGINX_DIR/ssl:/etc/letsencrypt" \
+              certbot/certbot:latest $COMMON_ARGS $DOMAIN_ARGS
+
+            docker run --rm --entrypoint /bin/sh \
+              --volumes-from handles_nginx \
+              -v "$NGINX_DIR/ssl:/etc/letsencrypt" \
+              certbot/certbot:latest -lc "cp -L /etc/letsencrypt/live/$FIRST_DOMAIN/fullchain.pem /etc/letsencrypt/fullchain.pem && cp -L /etc/letsencrypt/live/$FIRST_DOMAIN/privkey.pem /etc/letsencrypt/privkey.pem"
+
+            cd "$REPO_DIR"
+            docker compose exec -T nginx nginx -t
+            docker compose exec -T nginx nginx -s reload
+
+            if [ "$RUN_RENEW_DRY_RUN" = "true" ]; then
+              docker run --rm \
+                --volumes-from handles_nginx \
+                -v "$NGINX_DIR/ssl:/etc/letsencrypt" \
+                certbot/certbot:latest renew --dry-run
+            fi
+
+            echo "Done. Active cert files:"
+            echo "  $NGINX_DIR/ssl/fullchain.pem"
+            echo "  $NGINX_DIR/ssl/privkey.pem"

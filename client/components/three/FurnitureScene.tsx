@@ -27,9 +27,9 @@ export function FurnitureScene({
   finish,
   background = "studio",
 }: Props) {
-  const [bgColor, setBgColor] = useState("#0d1013");
-  const [fogColor, setFogColor] = useState("#0d1013");
-  const [floorColor, setFloorColor] = useState("#15191d");
+  const [bgColor, setBgColor] = useState("#0e1012");
+  const [fogColor, setFogColor] = useState("#0e1012");
+  const [floorColor, setFloorColor] = useState("#16191c");
 
   useEffect(() => {
     const root = document.documentElement;
@@ -38,9 +38,9 @@ export function FurnitureScene({
       (styles.getPropertyValue(name).trim() || fallback).toString();
 
     // Use site color tokens so the 3D scene matches light/dark themes.
-    const c1 = read("--color-ink", "#0d1013");
-    const c2 = read("--color-ink-2", "#15191d");
-    const c3 = read("--color-ink-3", "#1f242a");
+    const c1 = read("--color-ink", "#0e1012");
+    const c2 = read("--color-ink-2", "#16191c");
+    const c3 = read("--color-ink-3", "#242a30");
 
     const bg =
       background === "studio" ? c1 : background === "apartment" ? c2 : c3;
@@ -65,7 +65,7 @@ export function FurnitureScene({
       <directionalLight
         position={[5, 7, 3]}
         intensity={1.2}
-        color="#eef1f4"
+        color="#fff3d0"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-5}
@@ -79,7 +79,7 @@ export function FurnitureScene({
         angle={0.4}
         penumbra={0.8}
         intensity={1.5}
-        color="#c4ccd3"
+        color="#ffd68a"
         castShadow
       />
 

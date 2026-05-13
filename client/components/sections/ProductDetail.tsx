@@ -86,7 +86,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
             </div>
 
             <div className="absolute left-4 top-4 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]">
-              <span className="h-2 w-2 rounded-full bg-[color:var(--color-brass)] shadow-[0_0_12px_rgba(140,148,157,0.9)]" />
+              <span className="h-2 w-2 rounded-full bg-[color:var(--color-brass)] shadow-[0_0_12px_rgba(122,128,136,0.9)]" />
               {t("product.live")}
             </div>
 

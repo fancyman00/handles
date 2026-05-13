@@ -23,7 +23,7 @@ export function StudioCTASection({ handles = HANDLES }: Props) {
   return (
     <section className="relative overflow-hidden border-t border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] py-28 md:py-36">
       <div className="pointer-events-none absolute inset-0 opacity-40">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,_rgba(140,148,157,0.18),_transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,_rgba(122,128,136,0.2),_transparent_60%)]" />
       </div>
 
       <div className="relative mx-auto grid max-w-[1600px] grid-cols-1 gap-16 px-6 md:grid-cols-12 md:px-12">
