@@ -22,7 +22,7 @@ jobs:
           script_stop: true
           script: |
             set -euo pipefail
-            cd /home/deploy_main/handles
+            cd /home/deploy_main/lonso/handles
             git fetch origin main
             git reset --hard origin/main
             docker compose down
