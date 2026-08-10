@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
 import { LocaleSwitcher } from "./LocaleSwitcher";
+import { BagLink } from "./cart/BagLink";
 
 export function Nav() {
   const { t } = useI18n();
@@ -85,16 +86,7 @@ export function Nav() {
           <span className="hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)] lg:inline">
             {time}
           </span>
-          <button
-            type="button"
-            className="group relative inline-flex items-center gap-2 overflow-hidden rounded-[2px] border border-[color:var(--color-brass)]/40 bg-[color:var(--color-ink-2)] px-3 py-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone)] transition hover:border-[color:var(--color-brass)]"
-          >
-            <span className="relative z-10">{t("nav.bag")}</span>
-            <span className="relative z-10 text-[color:var(--color-brass)]">
-              (0)
-            </span>
-            <span className="absolute inset-0 z-0 translate-y-full bg-[color:var(--color-brass)]/10 transition-transform duration-500 group-hover:translate-y-0" />
-          </button>
+          <BagLink />
         </div>
       </div>
     </header>

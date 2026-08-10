@@ -4,7 +4,6 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import dynamic from "next/dynamic";
 import type { Handle } from "@/lib/handles";
-import { HANDLES } from "@/lib/handles";
 import { Reveal } from "@/components/Reveal";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -13,9 +12,9 @@ const Handle3D = dynamic(
   { ssr: false }
 );
 
-type Props = { handles?: Handle[] };
+type Props = { handles: Handle[] };
 
-export function StudioCTASection({ handles = HANDLES }: Props) {
+export function StudioCTASection({ handles }: Props) {
   const { t } = useI18n();
   const demo =
     handles.find((h) => h.slug === "meridian-01") ?? handles[0]!;

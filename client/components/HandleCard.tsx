@@ -1,12 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { motion } from "motion/react";
 import type { Handle } from "@/lib/handles";
 import { getFinish } from "@/lib/handles";
 import { formatPrice } from "@/lib/utils";
-import { HandleSilhouette } from "./HandleSilhouette";
 import { useI18n } from "@/lib/i18n/provider";
+
+const Handle3D = dynamic(
+  () => import("@/components/three/Handle3D").then((module) => module.Handle3D),
+  { ssr: false }
+);
 
 type Props = {
   handle: Handle;
@@ -17,6 +22,13 @@ type Props = {
 export function HandleCard({ handle, index = 0, large = false }: Props) {
   const { t } = useI18n();
   const finish = getFinish(handle.finish);
+  const colorIndex = handle.availableColors?.findIndex(
+    (color) => color.id === handle.finish
+  ) ?? -1;
+  const finishImage = colorIndex >= 0 ? handle.imageUrls?.[colorIndex] : null;
+  const productImage = handle.modelUrl
+    ? null
+    : finishImage ?? handle.thumbnailUrl ?? handle.imageUrls?.[0] ?? null;
 
   return (
     <motion.div
@@ -55,13 +67,26 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
             </div>
           )}
 
-          {/* silhouette artwork */}
-          <div className="absolute inset-0 flex items-center justify-center transition-transform duration-[1600ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08]">
-            <HandleSilhouette
-              shape={handle.shape}
-              finish={finish}
-              size={large ? 340 : 240}
-            />
+          {/* Real product media from admin; the uploaded GLB is the fallback. */}
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center transition-transform duration-[1600ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">
+            {productImage ? (
+              <img
+                src={productImage}
+                alt={handle.name}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <Handle3D
+                handle={handle}
+                controls={false}
+                autoRotate={false}
+                cameraPosition={[0, 0.15, 4.2]}
+                modelRotation={[0.1, -0.45, 0]}
+                modelSize={1.9}
+                height="100%"
+                className="h-full w-full"
+              />
+            )}
           </div>
 
           {/* rising detail strip on hover */}

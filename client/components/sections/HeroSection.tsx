@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion } from "motion/react";
 import type { Handle } from "@/lib/handles";
-import { HANDLES } from "@/lib/handles";
 import { useI18n } from "@/lib/i18n/provider";
 
 const Handle3D = dynamic(
@@ -12,9 +11,9 @@ const Handle3D = dynamic(
   { ssr: false }
 );
 
-type Props = { handles?: Handle[] };
+type Props = { handles: Handle[] };
 
-export function HeroSection({ handles = HANDLES }: Props) {
+export function HeroSection({ handles }: Props) {
   const { t } = useI18n();
   const feature =
     handles.find((h) => h.slug === "crescent-lune") ??

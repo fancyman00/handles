@@ -9,7 +9,9 @@
     "start": "medusa start",
     "migrate": "medusa db:migrate",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.admin.json",
-    "moysklad:token": "medusa exec ./src/scripts/get-moysklad-token.ts"
+    "moysklad:token": "medusa exec ./src/scripts/get-moysklad-token.ts",
+    "seed:handles": "medusa exec ./src/scripts/seed-handles-catalog.ts",
+    "admin:reset-password": "medusa exec ./src/scripts/reset-admin-password.ts"
   },
   "engines": {
     "node": ">=20"

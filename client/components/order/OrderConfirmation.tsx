@@ -1,0 +1,136 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useI18n } from "@/lib/i18n/provider";
+import { CartMoney } from "@/components/cart/CartMoney";
+import { ORDER_FIELDS, commerceConfigured } from "@/lib/medusa/config";
+import { createMedusaSdk } from "@/lib/sdk";
+
+const LAST_ORDER_KEY = "handles_last_order";
+
+type OrderSnapshot = {
+  id: string;
+  display_id?: number;
+  email?: string;
+  total?: number;
+  currency_code?: string;
+};
+
+export function OrderConfirmation({ orderId }: { orderId: string }) {
+  const { t } = useI18n();
+  const [order, setOrder] = useState<OrderSnapshot | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fromCache = (): OrderSnapshot | null => {
+      try {
+        const raw = sessionStorage.getItem(LAST_ORDER_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw) as OrderSnapshot;
+        return parsed.id === orderId ? parsed : null;
+      } catch {
+        return null;
+      }
+    };
+
+    (async () => {
+      const cached = fromCache();
+      if (cached) {
+        if (!cancelled) {
+          setOrder(cached);
+          setLoading(false);
+        }
+        return;
+      }
+
+      if (!commerceConfigured()) {
+        if (!cancelled) setLoading(false);
+        return;
+      }
+
+      try {
+        const sdk = createMedusaSdk();
+        const { order: remote } = await sdk.store.order.retrieve(orderId, {
+          fields: ORDER_FIELDS,
+        });
+        if (!cancelled && remote) {
+          setOrder({
+            id: remote.id,
+            display_id: remote.display_id,
+            email: remote.email ?? undefined,
+            total: remote.total,
+            currency_code: remote.currency_code,
+          });
+        }
+      } catch {
+        /* guest orders may not be retrievable without auth */
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [orderId]);
+
+  if (loading) {
+    return (
+      <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+        {t("order.loading")}
+      </p>
+    );
+  }
+
+  if (!order) {
+    return (
+      <div className="py-16">
+        <p className="font-[family-name:var(--font-editorial)] text-3xl italic text-[color:var(--color-bone)]">
+          {t("order.notFound")}
+        </p>
+        <Link
+          href="/catalog"
+          className="mt-6 inline-block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
+        >
+          {t("order.continue")}
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-xl py-16">
+      <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+        {t("order.confirmed")}
+      </p>
+      <h1 className="mt-4 font-[family-name:var(--font-editorial)] text-5xl italic tracking-tight text-[color:var(--color-bone)]">
+        {t("order.thanks")}
+      </h1>
+      <p className="mt-6 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)]">
+        {t("order.number")}{" "}
+        <span className="text-[color:var(--color-brass)]">
+          #{order.display_id ?? order.id.slice(-8)}
+        </span>
+      </p>
+      {order.total != null && (
+        <p className="mt-2 font-[family-name:var(--font-mono)] text-sm text-[color:var(--color-bone)]">
+          <CartMoney amount={order.total} currencyCode={order.currency_code} />
+        </p>
+      )}
+      {order.email && (
+        <p className="mt-4 font-[family-name:var(--font-body)] text-sm text-[color:var(--color-mute)]">
+          {t("order.emailSent", { email: order.email })}
+        </p>
+      )}
+      <Link
+        href="/catalog"
+        className="mt-10 inline-flex rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-brass-deep)]"
+      >
+        {t("order.continue")}
+      </Link>
+    </div>
+  );
+}

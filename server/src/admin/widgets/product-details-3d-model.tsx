@@ -42,9 +42,7 @@ const ProductHandles3DWidget = ({
 
       const first = uploaded.files?.[0]
 
-      if (!first?.url) {
-        throw new Error("Upload succeeded but no URL was returned.")
-      }
+      if (!first?.url) throw new Error("Файл загрузился, но сервер не вернул ссылку.")
 
       const nextMetadata = {
         ...(sanitizeMetadata(product.metadata) ?? {}),
@@ -103,7 +101,7 @@ const ProductHandles3DWidget = ({
     try {
       await saveModel(file)
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed.")
+      setError(err instanceof Error ? err.message : "Не удалось загрузить 3D-модель.")
     }
     e.target.value = ""
   }
@@ -112,7 +110,7 @@ const ProductHandles3DWidget = ({
     try {
       await clearModel()
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to clear metadata.")
+      setError(err instanceof Error ? err.message : "Не удалось удалить 3D-модель.")
     }
   }
 
@@ -123,13 +121,13 @@ const ProductHandles3DWidget = ({
     <Container className="divide-y p-0">
       <div className="flex items-center justify-between px-6 py-4">
         <div>
-          <Heading level="h2">Site 3D model</Heading>
+          <Heading level="h2">3D-модель товара</Heading>
           <Text className="text-ui-fg-subtle mt-2">
-            Upload a GLB or GLTF for the storefront viewer. Stored on product metadata as{" "}
-            <code>{MODEL_URL_KEY}</code>.
+            Загрузите GLB для карточки товара и студии примерки. GLB удобнее GLTF:
+            текстуры и геометрия находятся в одном файле.
           </Text>
           <Text className="text-ui-fg-subtle mt-2">
-            After you pick a file, the name field clears (browser behavior), but the model is saved if upload succeeds — see the URL below.
+            Модель автоматически центрируется и подгоняется под сцену.
           </Text>
         </div>
       </div>
@@ -138,26 +136,26 @@ const ProductHandles3DWidget = ({
         {displayUrl ? (
           <div className="flex flex-col gap-2">
             <Text>
-              Current model URL:{" "}
+              Загруженная модель:{" "}
               <a className="text-ui-fg-interactive" href={displayUrl}>
-                Open
+                открыть
               </a>
             </Text>
             {displayFilename ? (
               <Text className="text-ui-fg-subtle">
-                File: <code>{displayFilename}</code>
+                Файл: <code>{displayFilename}</code>
               </Text>
             ) : null}
           </div>
         ) : (
-          <Text className="text-ui-fg-subtle">No 3D model uploaded yet.</Text>
+          <Text className="text-ui-fg-subtle">3D-модель ещё не загружена.</Text>
         )}
 
         <div className="flex flex-wrap items-center gap-3">
           <label className="inline-flex cursor-pointer items-center gap-3">
             <Input
               type="file"
-              accept=".glb,.gltf,model/gltf-binary,model/glt+json"
+              accept=".glb,.gltf,model/gltf-binary,model/gltf+json"
               onChange={handlePick}
               disabled={isPending}
             />
@@ -169,12 +167,12 @@ const ProductHandles3DWidget = ({
             disabled={isClearing || isPending || !displayUrl}
             onClick={handleClear}
           >
-            Remove
+            Удалить
           </Button>
         </div>
 
-        {isPending ? <Text>Uploading…</Text> : null}
-        {isClearing ? <Text>Clearing…</Text> : null}
+        {isPending ? <Text>Загрузка…</Text> : null}
+        {isClearing ? <Text>Удаление…</Text> : null}
 
         {error ? <Text className="text-ui-fg-danger">{error}</Text> : null}
       </div>
@@ -204,7 +202,7 @@ function guessMimeFromName(name: string) {
   const lower = name.toLowerCase()
 
   if (lower.endsWith(".glb")) return "model/gltf-binary"
-  if (lower.endsWith(".gltf")) return "model/glt+json"
+  if (lower.endsWith(".gltf")) return "model/gltf+json"
 
   return ""
 }
@@ -214,6 +212,7 @@ function validateModelFile(file: File) {
   const ext = lower.includes(".") ? `.${lower.split(".").pop()}` : ""
 
   if (ext && !ACCEPTED_EXTENSIONS.has(ext)) {
-    throw new Error("Only GLB or GLTF files are allowed.")
+    throw new Error("Разрешены только файлы GLB или GLTF.")
   }
+  if (file.size > 30 * 1024 * 1024) throw new Error("Размер 3D-модели не должен превышать 30 МБ.")
 }

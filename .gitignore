@@ -9,6 +9,8 @@ client/.env.*
 
 docker.env.local
 
+docker/nginx/ssl/*.pem
+
 dist
 .medusa
 

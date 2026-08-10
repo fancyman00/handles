@@ -17,12 +17,26 @@ COPY medusa-config.ts tsconfig.json ./
 COPY src ./src
 COPY static/uploads/.gitkeep static/uploads/.gitkeep
 
-RUN npm run build && npm prune --omit=dev \
+# Keep CLI scripts and Admin extensions. The local Compose override runs Medusa
+# in development mode, where Vite reads `src/admin` at runtime.
+RUN cp -r src/scripts /tmp/handles-scripts \
+  && cp -r src/admin /tmp/handles-admin \
+  && cp -r src/modules/handles-catalog /tmp/handles-catalog
+
+RUN npm run build \
   && cp .medusa/server/medusa-config.js medusa-config.js \
   && mkdir -p public/admin \
   && cp -r .medusa/server/public/admin/. public/admin/ \
   && rm -rf src \
-  && mv .medusa/server/src src
+  && mv .medusa/server/src src \
+  && mkdir -p src/scripts \
+  && cp -r /tmp/handles-scripts/. src/scripts/ \
+  && mkdir -p src/admin \
+  && cp -r /tmp/handles-admin/. src/admin/ \
+  && mkdir -p .medusa/client/src/admin \
+  && cp -r /tmp/handles-admin/. .medusa/client/src/admin/ \
+  && mkdir -p .medusa/client/src/modules/handles-catalog \
+  && cp -r /tmp/handles-catalog/. .medusa/client/src/modules/handles-catalog/
 
 ENV NODE_ENV=production
 

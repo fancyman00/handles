@@ -6,7 +6,8 @@ export const metadata = {
   description: "The full archive of Lonso pieces, Spring 2026.",
 };
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function CatalogPage() {
   const handles = await getCatalogHandles();

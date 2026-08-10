@@ -8,7 +8,8 @@ import { ArchiveSection } from "@/components/sections/ArchiveSection";
 import { FinishLibrary } from "@/components/sections/FinishLibrary";
 import { getCatalogHandles } from "@/lib/medusa/catalog";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function Home() {
   const handles = await getCatalogHandles();

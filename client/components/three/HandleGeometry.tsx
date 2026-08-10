@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import type { HandleShape, Finish } from "@/lib/handles";
 
@@ -8,20 +9,47 @@ type Props = {
   shape: HandleShape;
   finish: Finish;
   scale?: number;
+  textureUrl?: string | null;
 };
 
 /** Returns a group<THREE.Object3D> specific to the shape. */
-export function HandleGeometry({ shape, finish, scale = 1 }: Props) {
+export function HandleGeometry(props: Props) {
+  return props.textureUrl ? (
+    <TexturedHandleGeometry {...props} textureUrl={props.textureUrl} />
+  ) : (
+    <HandleGeometryBase {...props} />
+  );
+}
+
+function TexturedHandleGeometry(props: Props & { textureUrl: string }) {
+  const texture = useTexture(props.textureUrl);
+  return <HandleGeometryBase {...props} texture={texture} />;
+}
+
+function HandleGeometryBase({
+  shape,
+  finish,
+  scale = 1,
+  texture,
+}: Props & { texture?: THREE.Texture }) {
   const material = useMemo(() => {
+    const map = texture?.clone();
+    if (map) {
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(2, 2);
+      map.needsUpdate = true;
+    }
     return new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(finish.hex),
+      color: new THREE.Color(map ? "#ffffff" : finish.hex),
+      map,
       metalness: finish.metalness,
       roughness: finish.roughness,
       clearcoat: finish.metalness > 0.7 ? 0.4 : 0.1,
       clearcoatRoughness: 0.25,
       envMapIntensity: 1.2,
     });
-  }, [finish]);
+  }, [finish, texture]);
 
   const nodes = useMemo(() => buildShape(shape), [shape]);
 

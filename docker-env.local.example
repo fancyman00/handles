@@ -1,0 +1,55 @@
+# Local Docker testing — copy to `.env` in the repo root:
+#   cp docker-env.local.example .env
+#
+# Then run:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+#
+# Optional: auto-apply the local compose file (bash/zsh):
+#   export COMPOSE_FILE=docker-compose.yml:docker-compose.local.yml
+
+NEXT_PUBLIC_MEDUSA_BACKEND_URL=http://localhost:9000
+NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=
+NEXT_PUBLIC_DEFAULT_REGION=ru
+
+COOKIE_SECRET=change-this-cookie-secret
+JWT_SECRET=change-this-jwt-secret
+
+MEDUSA_BACKEND_URL=http://localhost:9000
+STOREFRONT_URL=http://localhost:3000
+STORE_CORS=http://localhost:3000
+ADMIN_CORS=http://localhost:9000
+AUTH_CORS=http://localhost:3000,http://localhost:9000
+VITE_BACKEND_URL=http://localhost:9000
+
+MODULBANK_ENABLED=false
+MODULBANK_PAYMENT_URL=https://pay.modulbank.ru/pay
+MODULBANK_MERCHANT=
+MODULBANK_SECRET_KEY=
+MODULBANK_TEST_MODE=true
+
+PSB_ENABLED=false
+PSB_GATEWAY_URL=https://test.3ds.payment.ru/cgi-bin/cgi_link
+PSB_TERMINAL=
+PSB_MERCHANT=
+PSB_MERCHANT_NAME=
+PSB_COMPONENT_1=
+PSB_COMPONENT_2=
+HANDLES_DEFAULT_CURRENCY=rub
+
+YANDEX_DELIVERY_ENABLED=false
+YANDEX_DELIVERY_API_URL=https://b2b.taxi.tst.yandex.net
+YANDEX_DELIVERY_TOKEN=
+YANDEX_DELIVERY_STATION_ID=
+YANDEX_DELIVERY_MERCHANT_ID=
+YANDEX_DELIVERY_TIMEOUT_MS=10000
+
+OZON_DELIVERY_ENABLED=false
+OZON_DELIVERY_API_URL=https://api-seller.ozon.ru
+OZON_CLIENT_ID=
+OZON_API_KEY=
+OZON_DELIVERY_TIMEOUT_MS=10000
+
+DELIVERY_DEFAULT_WEIGHT_GRAMS=1000
+DELIVERY_DEFAULT_LENGTH_CM=30
+DELIVERY_DEFAULT_WIDTH_CM=20
+DELIVERY_DEFAULT_HEIGHT_CM=10

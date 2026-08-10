@@ -2,16 +2,16 @@
 
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
-  Center,
+  AdaptiveDpr,
   ContactShadows,
-  Environment,
   Float,
   OrbitControls,
-  useGLTF,
 } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { HandleGeometry } from "./HandleGeometry";
+import { SceneEnvironment } from "./SceneEnvironment";
+import { UploadedHandleModel } from "./UploadedHandleModel";
 import { getFinish, type Handle } from "@/lib/handles";
 
 type Props = {
@@ -20,6 +20,9 @@ type Props = {
   autoRotate?: boolean;
   className?: string;
   height?: string;
+  cameraPosition?: [number, number, number];
+  modelRotation?: [number, number, number];
+  modelSize?: number;
 };
 
 export function Handle3D({
@@ -28,6 +31,9 @@ export function Handle3D({
   autoRotate = true,
   className,
   height = "100%",
+  cameraPosition = [0, 0.4, 3.2],
+  modelRotation = [0, 0, 0],
+  modelSize = 2.2,
 }: Props) {
   const finish = getFinish(handle.finish);
   const [bg, setBg] = useState("#16191c");
@@ -49,7 +55,7 @@ export function Handle3D({
       <Canvas
         shadows
         dpr={[1, 2]}
-        camera={{ position: [0, 0.4, 3.2], fov: 40 }}
+        camera={{ position: cameraPosition, fov: 40 }}
         gl={{ antialias: true, alpha: true }}
       >
         <color attach="background" args={[bg]} />
@@ -67,12 +73,26 @@ export function Handle3D({
         <pointLight position={[0, -2, 3]} intensity={0.4} color="#c8a561" />
 
         <Suspense fallback={null}>
-          <Float floatIntensity={0.35} rotationIntensity={0.15} speed={1.2}>
-            <Spinner autoRotate={autoRotate}>
+          <Float
+            floatIntensity={autoRotate ? 0.35 : 0}
+            rotationIntensity={autoRotate ? 0.15 : 0}
+            speed={1.2}
+          >
+            <Spinner autoRotate={autoRotate} initialRotation={modelRotation}>
               {handle.modelUrl ? (
-                <UploadedGlb url={handle.modelUrl} />
+                <UploadedHandleModel
+                  url={handle.modelUrl}
+                  finish={finish}
+                  textureUrl={handle.finishTextureUrl}
+                  size={modelSize}
+                />
               ) : (
-                <HandleGeometry shape={handle.shape} finish={finish} scale={1.1} />
+                <HandleGeometry
+                  shape={handle.shape}
+                  finish={finish}
+                  textureUrl={handle.finishTextureUrl}
+                  scale={1.1}
+                />
               )}
             </Spinner>
           </Float>
@@ -86,13 +106,17 @@ export function Handle3D({
             color="#000"
           />
 
-          <Environment preset="warehouse" environmentIntensity={0.6} />
+          <SceneEnvironment preset="warehouse" environmentIntensity={0.6} />
         </Suspense>
+
+        <AdaptiveDpr pixelated />
 
         {controls && (
           <OrbitControls
             enablePan={false}
-            enableZoom={false}
+            enableZoom
+            minDistance={2.2}
+            maxDistance={5}
             minPolarAngle={Math.PI / 3}
             maxPolarAngle={Math.PI / 1.8}
             autoRotate={false}
@@ -103,21 +127,13 @@ export function Handle3D({
   );
 }
 
-function UploadedGlb({ url }: { url: string }) {
-  const gltf = useGLTF(url);
-  const cloned = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
-  return (
-    <Center scale={1.15}>
-      <primitive object={cloned} />
-    </Center>
-  );
-}
-
 function Spinner({
   autoRotate,
+  initialRotation,
   children,
 }: {
   autoRotate: boolean;
+  initialRotation: [number, number, number];
   children: React.ReactNode;
 }) {
   const ref = useRef<THREE.Group>(null);
@@ -126,5 +142,9 @@ function Spinner({
       ref.current.rotation.y += delta * 0.35;
     }
   });
-  return <group ref={ref}>{children}</group>;
+  return (
+    <group ref={ref} rotation={initialRotation}>
+      {children}
+    </group>
+  );
 }

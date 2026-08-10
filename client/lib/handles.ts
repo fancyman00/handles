@@ -1,5 +1,5 @@
 export type Finish = {
-  id: "brass" | "bronze" | "copper" | "oxide" | "rust" | "bone";
+  id: string;
   label: string;
   hex: string;
   metalness: number;
@@ -7,6 +7,10 @@ export type Finish = {
 };
 
 export const FINISHES: Finish[] = [
+  { id: "matte-black", label: "Matte Black", hex: "#171717", metalness: 0.15, roughness: 0.82 },
+  { id: "matte-white", label: "Matte White", hex: "#e8e5dd", metalness: 0.05, roughness: 0.78 },
+  { id: "matte-gold", label: "Matte Gold", hex: "#b49756", metalness: 0.82, roughness: 0.48 },
+  { id: "brushed-silver", label: "Brushed Silver", hex: "#aeb2b2", metalness: 0.92, roughness: 0.38 },
   { id: "brass", label: "Unlacquered Brass", hex: "#c8a561", metalness: 0.95, roughness: 0.28 },
   { id: "bronze", label: "Oil-rubbed Bronze", hex: "#5a4332", metalness: 0.85, roughness: 0.45 },
   { id: "copper", label: "Hand-hammered Copper", hex: "#c07a4b", metalness: 0.92, roughness: 0.38 },
@@ -23,6 +27,24 @@ export type HandleShape =
   | "ribbed-finger-pull"
   | "architectural-bar"
   | "carved-nub";
+
+export type HandleColorOption = {
+  id: Finish["id"];
+  label: string;
+  textureUrl?: string;
+};
+
+export type HandleVariant = {
+  id: string;
+  sku?: string | null;
+  /** From variant metadata `handles_finish` or product default */
+  finish?: Finish["id"];
+  /** Mounting centres (mm) from `handles_size_mm` or Size option */
+  sizeMm?: number;
+  title?: string;
+  price: number;
+  currency: string;
+};
 
 export type Handle = {
   slug: string;
@@ -44,177 +66,95 @@ export type Handle = {
   feature?: boolean;
   /** When set (e.g. from Medusa), GLB preview replaces procedural geometry */
   modelUrl?: string | null;
+  /** Texture chosen for the current finish in the 3D preview. */
+  finishTextureUrl?: string | null;
   thumbnailUrl?: string | null;
+  imageUrls?: string[];
   medusaProductId?: string;
+  /** Medusa variants for cart / checkout */
+  variants?: HandleVariant[];
+  /** From product metadata `handles_colors` */
+  availableColors?: HandleColorOption[];
+  /** From product metadata `handles_sizes` (mm) */
+  availableSizesMm?: number[];
+  defaultVariantId?: string;
   /** Plain text for SEO / PDP when i18n copy is absent */
   description?: string | null;
   manifestoQuote?: string | null;
 };
 
-export const HANDLES: Handle[] = [
-  {
-    slug: "meridian-01",
-    name: "Meridian 01",
-    collection: "Architectonics",
-    designer: "Sora Alvén",
-    year: 2026,
-    price: 86,
-    currency: "EUR",
-    shape: "knurled-cylinder",
-    finish: "brass",
-    dimensions: { length: 96, width: 16, projection: 30 },
-    weight: 78,
-    edition: null,
-    madeIn: "Malmö, Sweden",
-    leadDays: 5,
-    materials: ["Solid brass CW614N", "Beeswax", "Steel M4 threaded insert"],
-    tags: ["minimal", "drawer", "cabinet"],
-    feature: true,
-  },
-  {
-    slug: "crescent-lune",
-    name: "Crescent Lune",
-    collection: "Nocturnes",
-    designer: "Isolde Meyer",
-    year: 2025,
-    price: 148,
-    currency: "EUR",
-    shape: "arc-bow",
-    finish: "bronze",
-    dimensions: { length: 168, width: 22, projection: 38 },
-    weight: 212,
-    edition: "Edition of 400",
-    madeIn: "Brescia, Italy",
-    leadDays: 9,
-    materials: ["Silicon bronze CuSi3", "Oil-rubbed finish", "Brass mounting bolts"],
-    tags: ["editorial", "wardrobe", "signature"],
-    feature: true,
-  },
-  {
-    slug: "ogham-iii",
-    name: "Ogham III",
-    collection: "Glyphs",
-    designer: "Fiadh O'Connell",
-    year: 2024,
-    price: 62,
-    currency: "EUR",
-    shape: "ribbed-finger-pull",
-    finish: "copper",
-    dimensions: { length: 128, width: 18, projection: 12 },
-    weight: 96,
-    edition: null,
-    madeIn: "Cork, Ireland",
-    leadDays: 6,
-    materials: ["Solid copper", "Hand-hammered flanks", "Steel anchors"],
-    tags: ["tactile", "drawer", "sculptural"],
-    feature: true,
-  },
-  {
-    slug: "pebble-volta",
-    name: "Pebble Volta",
-    collection: "Riverbed",
-    designer: "Haruto Mita",
-    year: 2025,
-    price: 54,
-    currency: "EUR",
-    shape: "sphere-knob",
-    finish: "oxide",
-    dimensions: { length: 28, width: 28, projection: 30 },
-    weight: 48,
-    edition: null,
-    madeIn: "Kanazawa, Japan",
-    leadDays: 10,
-    materials: ["Lost-wax cast copper", "Patinated oxide", "Stainless post"],
-    tags: ["organic", "cabinet", "artisan"],
-  },
-  {
-    slug: "kern-bar",
-    name: "Kern Bar",
-    collection: "Architectonics",
-    designer: "Sora Alvén",
-    year: 2026,
-    price: 124,
-    currency: "EUR",
-    shape: "architectural-bar",
-    finish: "brass",
-    dimensions: { length: 256, width: 14, projection: 30 },
-    weight: 184,
-    edition: null,
-    madeIn: "Malmö, Sweden",
-    leadDays: 5,
-    materials: ["Solid brass CW614N", "Chamfered terminals", "M4 bolts"],
-    tags: ["kitchen", "long", "architectural"],
-  },
-  {
-    slug: "tearline",
-    name: "Tearline",
-    collection: "Nocturnes",
-    designer: "Isolde Meyer",
-    year: 2024,
-    price: 98,
-    currency: "EUR",
-    shape: "teardrop-pull",
-    finish: "rust",
-    dimensions: { length: 82, width: 22, projection: 28 },
-    weight: 124,
-    edition: "Edition of 250",
-    madeIn: "Brescia, Italy",
-    leadDays: 9,
-    materials: ["Cast iron", "Arrested rust finish", "Tung oil seal"],
-    tags: ["signature", "wardrobe", "editorial"],
-  },
-  {
-    slug: "helix-9",
-    name: "Helix 9",
-    collection: "Rotations",
-    designer: "Elif Kaya",
-    year: 2025,
-    price: 72,
-    currency: "EUR",
-    shape: "knurled-cylinder",
-    finish: "bone",
-    dimensions: { length: 64, width: 18, projection: 30 },
-    weight: 24,
-    edition: null,
-    madeIn: "Istanbul, Türkiye",
-    leadDays: 8,
-    materials: ["Porcelain slip-cast", "Unglazed matte", "Brass insert"],
-    tags: ["tactile", "bedroom", "warm"],
-  },
-  {
-    slug: "carve-mu",
-    name: "Carve μ",
-    collection: "Glyphs",
-    designer: "Fiadh O'Connell",
-    year: 2026,
-    price: 168,
-    currency: "EUR",
-    shape: "carved-nub",
-    finish: "bronze",
-    dimensions: { length: 46, width: 22, projection: 34 },
-    weight: 138,
-    edition: "Edition of 180",
-    madeIn: "Cork, Ireland",
-    leadDays: 12,
-    materials: ["Silicon bronze", "Hand-carved", "Steel anchor"],
-    tags: ["sculptural", "artisan", "signature"],
-  },
-];
+/** Pick a Medusa variant for cart by color + size (mm). */
+export function pickVariantForHandle(
+  handle: Handle,
+  finishId: Finish["id"],
+  sizeMm?: number
+): HandleVariant | undefined {
+  const variants = handle.variants;
+  if (!variants?.length) return undefined;
 
-export const COLLECTIONS = Array.from(
-  new Set(HANDLES.map((h) => h.collection))
-);
+  if (sizeMm != null) {
+    const exact = variants.find(
+      (v) => v.finish === finishId && v.sizeMm === sizeMm
+    );
+    if (exact) return exact;
+  }
 
-export const TAGS = Array.from(new Set(HANDLES.flatMap((h) => h.tags)));
+  const byFinish = variants.find((v) => v.finish === finishId);
+  if (byFinish) return byFinish;
+
+  if (handle.defaultVariantId) {
+    const def = variants.find((v) => v.id === handle.defaultVariantId);
+    if (def) return def;
+  }
+
+  const productFinish = variants.find((v) => v.finish === handle.finish);
+  if (productFinish) return productFinish;
+
+  return variants[0];
+}
+
+export const DEFAULT_CENTRES_MM = [96, 104, 112, 120, 128, 160, 192, 224, 256, 288];
+
+export function centresForHandle(handle: Handle): number[] {
+  if (handle.availableSizesMm?.length) return handle.availableSizesMm;
+  return DEFAULT_CENTRES_MM;
+}
+
+export function colorsForHandle(handle: Handle): HandleColorOption[] {
+  if (handle.availableColors?.length) {
+    return handle.availableColors;
+  }
+
+  const variantFinishes = Array.from(
+    new Set(
+      handle.variants
+        ?.map((variant) => variant.finish)
+        .filter((id): id is Finish["id"] => Boolean(id)) ?? []
+    )
+  );
+  if (variantFinishes.length) {
+    return variantFinishes.map((id) => {
+      const finish = getFinish(id);
+      return { id, label: finish.label };
+    });
+  }
+
+  const finish = getFinish(handle.finish);
+  return [{ id: finish.id, label: finish.label }];
+}
+
+export function handlePurchasable(handle: Handle): boolean {
+  return Boolean(handle.variants?.length && handle.variants[0]?.id);
+}
 
 export function uniqueCollectionsFrom(handles: Handle[]) {
   return Array.from(new Set(handles.map((h) => h.collection)));
 }
 
-export function getHandle(slug: string) {
-  return HANDLES.find((h) => h.slug === slug);
-}
-
 export function getFinish(id: Finish["id"]) {
-  return FINISHES.find((f) => f.id === id)!;
+  return FINISHES.find((f) => f.id === id) ?? {
+    ...FINISHES[0]!,
+    id,
+    label: id,
+  };
 }

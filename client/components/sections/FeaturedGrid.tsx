@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import type { Handle } from "@/lib/handles";
-import { HANDLES } from "@/lib/handles";
 import { HandleCard } from "@/components/HandleCard";
 import { Reveal, RevealLines } from "@/components/Reveal";
 import { useI18n } from "@/lib/i18n/provider";
 
-type Props = { handles?: Handle[] };
+type Props = { handles: Handle[] };
 
-export function FeaturedGrid({ handles = HANDLES }: Props) {
+export function FeaturedGrid({ handles }: Props) {
   const { t } = useI18n();
   const highlighted = handles.filter((h) => h.feature);
   const featured =

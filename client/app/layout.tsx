@@ -4,6 +4,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { CursorHalo } from "@/components/CursorHalo";
 import { I18nProvider } from "@/lib/i18n/provider";
+import { CartProvider } from "@/lib/cart/context";
 
 export const metadata: Metadata = {
   title: "LONSO — Atelier of Furniture Hardware",
@@ -36,10 +37,12 @@ export default function RootLayout({
       </head>
       <body className="grain vignette min-h-screen antialiased">
         <I18nProvider>
-          <CursorHalo />
-          <Nav />
-          <main className="relative">{children}</main>
-          <Footer />
+          <CartProvider>
+            <CursorHalo />
+            <Nav />
+            <main className="relative">{children}</main>
+            <Footer />
+          </CartProvider>
         </I18nProvider>
       </body>
     </html>

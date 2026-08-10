@@ -1,17 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { Expand, RotateCcw, Shrink } from "lucide-react";
 import {
-  FINISHES,
-  HANDLES,
+  colorsForHandle,
   getFinish,
   type Finish,
   type Handle,
-  type HandleShape,
 } from "@/lib/handles";
-import { cn } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
 
 const FurnitureScene = dynamic(
@@ -29,14 +29,23 @@ const CABINET_WOODS: { id: string; color: string }[] = [
   { id: "ebony", color: "#12100d" },
 ];
 
-export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
+export function Studio({ handles }: { handles: Handle[] }) {
   const { t } = useI18n();
   const [cabinet, setCabinet] = useState<Cabinet>("double-door");
   const [wood, setWood] = useState(CABINET_WOODS[1]);
-  const [shape, setShape] = useState<HandleShape>("arc-bow");
-  const [finishId, setFinishId] = useState<Finish["id"]>("brass");
+  const [selectedSlug, setSelectedSlug] = useState(handles[0]?.slug ?? "");
+  const [finishId, setFinishId] = useState<Finish["id"]>(handles[0]?.finish ?? "brass");
   const [showSpec, setShowSpec] = useState(false);
   const [bg, setBg] = useState<"studio" | "apartment" | "workshop">("studio");
+  const [resetKey, setResetKey] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const sceneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === sceneRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
 
   const finish = useMemo(() => getFinish(finishId), [finishId]);
 
@@ -59,20 +68,54 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
     workshop: t("studio.envWorkshop"),
   };
 
-  const SHAPES: [HandleShape, string][] = [
-    ["knurled-cylinder", t("studio.shKnurled")],
-    ["arc-bow", t("studio.shArc")],
-    ["sphere-knob", t("studio.shSphere")],
-    ["teardrop-pull", t("studio.shTear")],
-    ["ribbed-finger-pull", t("studio.shRibbed")],
-    ["architectural-bar", t("studio.shBar")],
-    ["carved-nub", t("studio.shCarved")],
-  ];
-
   const representativeHandle = useMemo(
-    () => handles.find((h) => h.shape === shape) ?? handles[0]!,
-    [shape, handles]
+    () => handles.find((handle) => handle.slug === selectedSlug) ?? handles[0]!,
+    [selectedSlug, handles]
   );
+  const shape = representativeHandle.shape;
+  const finishOptions = useMemo(
+    () => colorsForHandle(representativeHandle),
+    [representativeHandle]
+  );
+  const textureUrl = finishOptions.find((option) => option.id === finishId)?.textureUrl;
+  const cabinetOption = CABINETS.find((option) => option.id === cabinet)!;
+  const handleCount = cabinet === "drawer" ? 1 : 2;
+
+  const toggleFullscreen = async () => {
+    if (!sceneRef.current) return;
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await sceneRef.current.requestFullscreen();
+  };
+
+  const exportSpecification = () => {
+    const popup = window.open("", "_blank", "width=900,height=720");
+    if (!popup) return;
+    popup.opener = null;
+    const rows = [
+      [t("studio.sPiece"), representativeHandle.name],
+      [t("studio.sFinish"), finishOptions.find((option) => option.id === finish.id)?.label || t(`finishes.${finish.id}`)],
+      [t("studio.sDim"), `${representativeHandle.dimensions.length} × ${representativeHandle.dimensions.width} × ${representativeHandle.dimensions.projection} ${t("common.mm")}`],
+      [t("studio.sWeight"), `${representativeHandle.weight} ${t("common.g")}`],
+      [t("studio.sCabinet"), cabinetOption.label],
+      [t("studio.sWood"), WOOD_LABELS[wood.id]],
+      [t("studio.sScene"), ENV_LABELS[bg]],
+      [t("studio.sRef"), `LONSO-${representativeHandle.slug}`],
+      [t("studio.quantity"), String(handleCount)],
+      [t("studio.total"), formatPrice(representativeHandle.price * handleCount, representativeHandle.currency)],
+    ];
+    popup.document.title = `LONSO — ${representativeHandle.name}`;
+    popup.document.body.innerHTML = `
+      <main style="max-width:760px;margin:64px auto;padding:0 32px;color:#171717;font-family:Arial,sans-serif">
+        <p style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#777">LONSO · ${escapeHtml(t("studio.specSheet"))}</p>
+        <h1 style="margin:18px 0 8px;font-family:Georgia,serif;font-size:54px;font-weight:400">${escapeHtml(representativeHandle.name)}</h1>
+        <p style="margin:0 0 42px;color:#777">${escapeHtml(`LONSO-${representativeHandle.slug}`)}</p>
+        <div>${rows.map(([label, value]) => `<div style="display:grid;grid-template-columns:220px 1fr;border-top:1px solid #ddd;padding:15px 0"><span style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#777">${escapeHtml(label)}</span><strong style="font-size:13px;font-weight:500">${escapeHtml(value)}</strong></div>`).join("")}</div>
+        <p style="margin-top:48px;font-size:10px;line-height:1.6;color:#888">${escapeHtml(t("studio.printHint"))}</p>
+      </main>`;
+    popup.document.close();
+    popup.focus();
+    window.setTimeout(() => popup.print(), 250);
+  };
 
   return (
     <div className="pt-24">
@@ -109,6 +152,7 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
                   key={c.id}
                   type="button"
                   onClick={() => setCabinet(c.id)}
+                  aria-pressed={cabinet === c.id}
                   className={cn(
                     "group flex w-full items-center justify-between gap-2 border-b py-3 text-left transition",
                     cabinet === c.id
@@ -144,6 +188,17 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
                 </button>
               ))}
             </div>
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={cabinet}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                className="mt-3 font-[family-name:var(--font-body)] text-xs leading-relaxed text-[color:var(--color-mute)]"
+              >
+                {cabinetOption.desc}
+              </motion.p>
+            </AnimatePresence>
 
             <SideHeader idx="02" title={t("studio.s2")} className="mt-8" />
             <div className="mt-3 grid grid-cols-4 gap-2">
@@ -152,6 +207,8 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
                   key={w.id}
                   type="button"
                   onClick={() => setWood(w)}
+                  aria-label={WOOD_LABELS[w.id]}
+                  aria-pressed={wood.id === w.id}
                   className={cn(
                     "group aspect-square rounded-[2px] border-2 transition",
                     wood.id === w.id
@@ -189,6 +246,7 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
                   key={b}
                   type="button"
                   onClick={() => setBg(b)}
+                  aria-pressed={bg === b}
                   className={cn(
                     "rounded-[2px] border px-2 py-2 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.22em] transition",
                     bg === b
@@ -205,13 +263,20 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
 
         {/* Center — canvas */}
         <div className="md:col-span-6">
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]">
+          <div
+            ref={sceneRef}
+            className="relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)] fullscreen:aspect-auto fullscreen:h-screen fullscreen:w-screen fullscreen:rounded-none fullscreen:border-0"
+          >
             <FurnitureScene
               cabinet={cabinet}
               woodColor={wood.color}
               shape={shape}
               finish={finish}
               background={bg}
+              modelUrl={representativeHandle.modelUrl}
+              textureUrl={textureUrl}
+              resetKey={resetKey}
+              handleLengthMm={representativeHandle.dimensions.length}
             />
 
             {/* HUD — top */}
@@ -220,12 +285,32 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[color:var(--color-brass)] shadow-[0_0_12px_rgba(122,128,136,0.85)]" />
                 {t("studio.hudLive")}
               </div>
-              <div className="text-right font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone-3)]">
-                <div>{representativeHandle.name}</div>
-                <div className="text-[color:var(--color-mute)]">
-                  {representativeHandle.dimensions.length} ×{" "}
-                  {representativeHandle.dimensions.width} {t("common.mm")}
+              <div className="flex items-start gap-3">
+                <div className="text-right font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone-3)]">
+                  <div>{representativeHandle.name}</div>
+                  <div className="text-[color:var(--color-mute)]">
+                    {representativeHandle.dimensions.length} ×{" "}
+                    {representativeHandle.dimensions.width} {t("common.mm")}
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setResetKey((value) => value + 1)}
+                  className="pointer-events-auto grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-[color:var(--color-ink)]/60 text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
+                  aria-label={t("studio.resetView")}
+                  title={t("studio.resetView")}
+                >
+                  <RotateCcw size={13} strokeWidth={1.6} />
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  className="pointer-events-auto grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-[color:var(--color-ink)]/60 text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
+                  aria-label={isFullscreen ? t("studio.exitFullscreen") : t("studio.fullscreen")}
+                  title={isFullscreen ? t("studio.exitFullscreen") : t("studio.fullscreen")}
+                >
+                  {isFullscreen ? <Shrink size={13} strokeWidth={1.6} /> : <Expand size={13} strokeWidth={1.6} />}
+                </button>
               </div>
             </div>
 
@@ -244,6 +329,7 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
                 </button>
                 <button
                   type="button"
+                  onClick={exportSpecification}
                   className="pointer-events-auto rounded-full border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-brass-deep)]"
                 >
                   {t("studio.exportPdf")}
@@ -294,14 +380,18 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
           <div className="rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-5">
             <SideHeader idx="04" title={t("studio.s4")} />
             <div className="mt-4 grid grid-cols-2 gap-2">
-              {SHAPES.map(([id, label]) => (
+              {handles.map((handle) => (
                 <button
-                  key={id}
+                  key={handle.slug}
                   type="button"
-                  onClick={() => setShape(id)}
+                  onClick={() => {
+                    setSelectedSlug(handle.slug);
+                    setFinishId(handle.finish);
+                  }}
+                  aria-pressed={selectedSlug === handle.slug}
                   className={cn(
                     "group relative overflow-hidden rounded-[2px] border px-3 py-4 text-left transition",
-                    shape === id
+                    selectedSlug === handle.slug
                       ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/10"
                       : "border-[color:var(--color-ink-3)] hover:border-[color:var(--color-brass)]/50"
                   )}
@@ -309,12 +399,12 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
                   <div
                     className={cn(
                       "font-[family-name:var(--font-editorial)] text-base italic leading-tight",
-                      shape === id
+                      selectedSlug === handle.slug
                         ? "text-[color:var(--color-brass)]"
                         : "text-[color:var(--color-bone-2)]"
                     )}
                   >
-                    {label}
+                    {handle.name}
                   </div>
                 </button>
               ))}
@@ -322,13 +412,16 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
 
             <SideHeader idx="05" title={t("studio.s5")} className="mt-8" />
             <div className="mt-3 space-y-1.5">
-              {FINISHES.map((f) => (
+              {finishOptions.map((option) => {
+                const f = getFinish(option.id);
+                return (
                 <button
                   key={f.id}
                   type="button"
                   onMouseEnter={() => setFinishId(f.id)}
                   onFocus={() => setFinishId(f.id)}
                   onClick={() => setFinishId(f.id)}
+                  aria-pressed={finishId === f.id}
                   className={cn(
                     "group flex w-full items-center gap-3 rounded-[2px] border px-3 py-2 text-left transition",
                     finishId === f.id
@@ -338,7 +431,11 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
                 >
                   <span
                     className="h-5 w-5 shrink-0 rounded-full border border-black/30"
-                    style={{ background: f.hex }}
+                    style={{
+                      background: option.textureUrl
+                        ? `url(${JSON.stringify(option.textureUrl)}) center / cover`
+                        : f.hex,
+                    }}
                   />
                   <span
                     className={cn(
@@ -348,10 +445,11 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
                         : "text-[color:var(--color-bone-3)]"
                     )}
                   >
-                    {t(`finishes.${f.id}`)}
+                    {option.label || t(`finishes.${f.id}`)}
                   </span>
                 </button>
-              ))}
+                );
+              })}
             </div>
 
             <div className="mt-8 border-t border-[color:var(--color-ink-3)] pt-4">
@@ -360,18 +458,18 @@ export function Studio({ handles = HANDLES }: { handles?: Handle[] }) {
                   {t("studio.piecePrice")}
                 </span>
                 <span className="text-[color:var(--color-brass)]">
-                  €{representativeHandle.price}
+                  {formatPrice(representativeHandle.price, representativeHandle.currency)}
                 </span>
               </div>
               <p className="mt-2 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
                 {t("studio.doubleHint")}
               </p>
-              <button
-                type="button"
-                className="mt-4 w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-brass-deep)]"
+              <Link
+                href={`/handle/${representativeHandle.slug}`}
+                className="mt-4 block w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-3 text-center font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-brass-deep)]"
               >
                 {t("studio.orderFit")}
-              </button>
+              </Link>
             </div>
           </div>
         </aside>
@@ -464,4 +562,14 @@ function shift(hex: string, amt: number) {
 }
 function clamp(v: number) {
   return Math.max(0, Math.min(255, v));
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>'"]/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "'": "&#39;",
+    '"': "&quot;",
+  })[character]!);
 }

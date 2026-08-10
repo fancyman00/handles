@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/sections/ProductDetail";
 import { DICT } from "@/lib/i18n/dict";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type Props = { params: Promise<{ slug: string }> };
 

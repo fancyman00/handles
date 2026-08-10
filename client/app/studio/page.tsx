@@ -7,7 +7,8 @@ export const metadata = {
     "The LONSO 3D studio. Place a piece on a cabinet, swap finishes, and export specifications.",
 };
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function StudioPage() {
   const handles = await getCatalogHandles();

@@ -4,8 +4,16 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { FINISHES, type Finish, type Handle } from "@/lib/handles";
+import {
+  FINISHES,
+  centresForHandle,
+  colorsForHandle,
+  pickVariantForHandle,
+  type Finish,
+  type Handle,
+} from "@/lib/handles";
 import { formatPrice } from "@/lib/utils";
+import { AddToBagButton } from "@/components/cart/AddToBagButton";
 import { HandleCard } from "@/components/HandleCard";
 import { Reveal } from "@/components/Reveal";
 import { useI18n } from "@/lib/i18n/provider";
@@ -19,14 +27,31 @@ type Props = { handle: Handle; allHandles: Handle[] };
 
 export function ProductDetail({ handle, allHandles }: Props) {
   const { t } = useI18n();
-  const [finishId, setFinishId] = useState<Finish["id"]>(handle.finish);
+  const colorOptions = useMemo(() => colorsForHandle(handle), [handle]);
+  const sizeOptions = useMemo(() => centresForHandle(handle), [handle]);
+  const [finishId, setFinishId] = useState<Finish["id"]>(
+    () =>
+      colorOptions.find((option) => option.id === handle.finish)?.id ??
+      colorOptions[0]?.id ??
+      handle.finish
+  );
   const [autoRotate, setAutoRotate] = useState(true);
-  const [centres, setCentres] = useState(128);
+  const [media, setMedia] = useState<"3d" | string>("3d");
+  const [centres, setCentres] = useState(() => {
+    const preferred = handle.dimensions.length;
+    if (sizeOptions.includes(preferred)) return preferred;
+    return sizeOptions[Math.min(4, sizeOptions.length - 1)] ?? 128;
+  });
   const [qty, setQty] = useState(4);
 
   const current = useMemo(
-    () => ({ ...handle, finish: finishId }),
-    [handle, finishId]
+    () => ({
+      ...handle,
+      finish: finishId,
+      finishTextureUrl:
+        colorOptions.find((option) => option.id === finishId)?.textureUrl ?? null,
+    }),
+    [handle, finishId, colorOptions]
   );
 
   const catalogIndex =
@@ -50,6 +75,9 @@ export function ProductDetail({ handle, allHandles }: Props) {
       : (handle.manifestoQuote ?? description);
 
   const related = allHandles.filter((h) => h.slug !== handle.slug).slice(0, 4);
+  const selectedVariant = pickVariantForHandle(handle, finishId, centres);
+  const unitPrice = selectedVariant?.price ?? handle.price;
+  const unitCurrency = selectedVariant?.currency ?? handle.currency;
 
   return (
     <div className="pt-28">
@@ -70,7 +98,15 @@ export function ProductDetail({ handle, allHandles }: Props) {
         {/* 3D */}
         <div className="relative md:col-span-7">
           <div className="sticky top-28 aspect-square overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)]">
-            <Handle3D handle={current} autoRotate={autoRotate} />
+            {media === "3d" ? (
+              <Handle3D handle={current} autoRotate={autoRotate} />
+            ) : (
+              <img
+                src={media}
+                alt={handle.name}
+                className="h-full w-full object-cover"
+              />
+            )}
 
             <div className="pointer-events-none absolute inset-0">
               <svg
@@ -90,10 +126,32 @@ export function ProductDetail({ handle, allHandles }: Props) {
               {t("product.live")}
             </div>
 
+            <div className="absolute bottom-4 left-4 z-10 flex max-w-[55%] gap-2 overflow-x-auto">
+              <button
+                type="button"
+                onClick={() => setMedia("3d")}
+                className={`h-12 min-w-12 rounded-[2px] border bg-[color:var(--color-ink)]/80 font-[family-name:var(--font-mono)] text-[9px] uppercase text-[color:var(--color-bone)] backdrop-blur ${media === "3d" ? "border-[color:var(--color-brass)]" : "border-[color:var(--color-ink-3)]"}`}
+              >
+                3D
+              </button>
+              {handle.imageUrls?.map((url, index) => (
+                <button
+                  key={url}
+                  type="button"
+                  onClick={() => setMedia(url)}
+                  className={`h-12 min-w-12 overflow-hidden rounded-[2px] border ${media === url ? "border-[color:var(--color-brass)]" : "border-[color:var(--color-ink-3)]"}`}
+                  aria-label={`Фото ${index + 1}`}
+                >
+                  <img src={url} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+
             <div className="absolute bottom-4 right-4 flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setAutoRotate((a) => !a)}
+                disabled={media !== "3d"}
                 className="rounded-full border border-[color:var(--color-brass)]/40 bg-[color:var(--color-ink)]/60 px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
               >
                 {autoRotate ? t("product.pause") : t("product.play")}
@@ -148,20 +206,22 @@ export function ProductDetail({ handle, allHandles }: Props) {
                   transition={{ duration: 0.3 }}
                   className="text-[color:var(--color-brass)]"
                 >
-                  {t(`finishes.${finishId}`)}
+                  {colorOptions.find((option) => option.id === finishId)?.label ?? finishId}
                 </motion.span>
               </AnimatePresence>
             </div>
-            <div className="grid grid-cols-6 gap-2">
-              {FINISHES.map((f) => {
-                const isActive = f.id === finishId;
+            <motion.div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              {colorOptions.map((opt) => {
+                const f = FINISHES.find((x) => x.id === opt.id) ?? FINISHES[0]!;
+                const isActive = opt.id === finishId;
                 return (
                   <button
-                    key={f.id}
+                    key={opt.id}
                     type="button"
-                    onMouseEnter={() => setFinishId(f.id)}
-                    onFocus={() => setFinishId(f.id)}
-                    onClick={() => setFinishId(f.id)}
+                    title={opt.label}
+                    onMouseEnter={() => setFinishId(opt.id)}
+                    onFocus={() => setFinishId(opt.id)}
+                    onClick={() => setFinishId(opt.id)}
                     className={`relative aspect-square rounded-full border-2 transition ${
                       isActive
                         ? "border-[color:var(--color-brass)] scale-110"
@@ -171,10 +231,12 @@ export function ProductDetail({ handle, allHandles }: Props) {
                     <span
                       className="absolute inset-1 rounded-full"
                       style={{
-                        background: `radial-gradient(120% 80% at 30% 20%, ${lighten(
-                          f.hex,
-                          40
-                        )} 0%, ${f.hex} 50%, ${darken(f.hex, 40)} 100%)`,
+                        background: opt.textureUrl
+                          ? `url(${JSON.stringify(opt.textureUrl)}) center / cover`
+                          : `radial-gradient(120% 80% at 30% 20%, ${lighten(
+                              f.hex,
+                              40
+                            )} 0%, ${f.hex} 50%, ${darken(f.hex, 40)} 100%)`,
                       }}
                     />
                     {isActive && (
@@ -183,7 +245,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
                   </button>
                 );
               })}
-            </div>
+            </motion.div>
           </div>
 
           {/* Specs */}
@@ -209,8 +271,8 @@ export function ProductDetail({ handle, allHandles }: Props) {
                 {centres} {t("common.mm")}
               </span>
             </div>
-            <div className="flex gap-2">
-              {[96, 128, 160, 192, 224].map((c) => (
+            <div className="flex flex-wrap gap-2">
+              {sizeOptions.map((c) => (
                 <button
                   key={c}
                   type="button"
@@ -235,7 +297,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
               </p>
               <div className="mt-1 flex items-baseline gap-2">
                 <p className="font-[family-name:var(--font-editorial)] text-5xl italic leading-none tracking-tight text-[color:var(--color-brass)]">
-                  {formatPrice(handle.price, handle.currency)}
+                  {formatPrice(unitPrice, unitCurrency)}
                 </p>
                 <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
                   {t("product.tax")}
@@ -266,16 +328,12 @@ export function ProductDetail({ handle, allHandles }: Props) {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="group relative mt-4 flex w-full items-center justify-between rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-5 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-brass-deep)]"
-          >
-            <span>
-              {t("product.addToBag", { qty: String(qty) })} —{" "}
-              {formatPrice(handle.price * qty, handle.currency)}
-            </span>
-            <span>↗</span>
-          </button>
+          <AddToBagButton
+            handle={handle}
+            finishId={finishId}
+            sizeMm={centres}
+            quantity={qty}
+          />
 
           <div className="mt-8 grid grid-cols-3 gap-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
             <Perk icon="◎" label={t("product.perk1")} />

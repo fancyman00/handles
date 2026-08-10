@@ -2,7 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "motion/react";
-import { FINISHES, HANDLES, type Finish, uniqueCollectionsFrom } from "@/lib/handles";
+import {
+  colorsForHandle,
+  getFinish,
+  type Finish,
+  uniqueCollectionsFrom,
+} from "@/lib/handles";
 import { HandleCard } from "@/components/HandleCard";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
@@ -12,9 +17,24 @@ import type { Handle } from "@/lib/handles";
 
 type Sort = "curated" | "new" | "price-asc" | "price-desc";
 
-export function Catalog({ handles = HANDLES }: { handles?: Handle[] }) {
+export function Catalog({ handles }: { handles: Handle[] }) {
   const { t } = useI18n();
   const collections = useMemo(() => uniqueCollectionsFrom(handles), [handles]);
+  const finishes = useMemo(() => {
+    const options = new Map<string, { id: Finish["id"]; label: string; dot: string }>();
+    for (const handle of handles) {
+      for (const color of colorsForHandle(handle)) {
+        if (!options.has(color.id)) {
+          options.set(color.id, {
+            id: color.id,
+            label: color.label,
+            dot: getFinish(color.id).hex,
+          });
+        }
+      }
+    }
+    return Array.from(options.values());
+  }, [handles]);
   const [collection, setCollection] = useState<string | null>(null);
   const [finish, setFinish] = useState<Finish["id"] | null>(null);
   const [sort, setSort] = useState<Sort>("curated");
@@ -23,7 +43,11 @@ export function Catalog({ handles = HANDLES }: { handles?: Handle[] }) {
   const filtered = useMemo(() => {
     let list = [...handles];
     if (collection) list = list.filter((h) => h.collection === collection);
-    if (finish) list = list.filter((h) => h.finish === finish);
+    if (finish) {
+      list = list.filter((h) =>
+        colorsForHandle(h).some((color) => color.id === finish)
+      );
+    }
     switch (sort) {
       case "new":
         list.sort((a, b) => b.year - a.year);
@@ -37,6 +61,27 @@ export function Catalog({ handles = HANDLES }: { handles?: Handle[] }) {
     }
     return list;
   }, [collection, finish, sort, handles]);
+
+  const displayed = useMemo(
+    () =>
+      filtered.flatMap((handle) => {
+        const colors = finish
+          ? colorsForHandle(handle).filter((color) => color.id === finish)
+          : colorsForHandle(handle);
+
+        return colors.map((color) => ({
+          ...handle,
+          finish: color.id,
+          finishTextureUrl: color.textureUrl ?? null,
+        }));
+      }),
+    [filtered, finish]
+  );
+
+  const totalDisplayed = useMemo(
+    () => handles.reduce((total, handle) => total + colorsForHandle(handle).length, 0),
+    [handles]
+  );
 
   return (
     <div className="pt-28">
@@ -79,10 +124,10 @@ export function Catalog({ handles = HANDLES }: { handles?: Handle[] }) {
               label={t("catalog.finish")}
               options={[
                 { id: null, label: t("catalog.all"), dot: undefined },
-                ...FINISHES.map((f) => ({
+                ...finishes.map((f) => ({
                   id: f.id,
-                  label: t(`finishes.${f.id}`),
-                  dot: f.hex,
+                  label: f.label,
+                  dot: f.dot,
                 })),
               ]}
               active={finish}
@@ -92,8 +137,8 @@ export function Catalog({ handles = HANDLES }: { handles?: Handle[] }) {
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[color:var(--color-ink-3)] pt-6">
               <div className="flex flex-wrap items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
                 <span className="text-[color:var(--color-bone-2)]">
-                  {t("catalog.showing")} {filtered.length} {t("catalog.of")}{" "}
-                  {handles.length}
+                  {t("catalog.showing")} {displayed.length} {t("catalog.of")}{" "}
+                  {totalDisplayed}
                 </span>
                 {(collection || finish) && (
                   <button
@@ -151,19 +196,23 @@ export function Catalog({ handles = HANDLES }: { handles?: Handle[] }) {
                   layout
                   className="grid grid-cols-2 gap-6 pt-12 md:grid-cols-3 md:gap-10 lg:grid-cols-4"
                 >
-                  {filtered.map((h, i) => (
-                    <HandleCard key={h.slug} handle={h} index={i} />
+                  {displayed.map((handle, i) => (
+                    <HandleCard
+                      key={`${handle.slug}-${handle.finish}`}
+                      handle={handle}
+                      index={i}
+                    />
                   ))}
                 </motion.div>
               ) : (
                 <motion.div key="index" layout className="pt-12">
-                  <IndexView items={filtered} />
+                  <IndexView items={displayed} />
                 </motion.div>
               )}
             </AnimatePresence>
           </LayoutGroup>
 
-          {filtered.length === 0 && (
+          {displayed.length === 0 && (
             <div className="flex flex-col items-center py-32 text-center">
               <p className="font-[family-name:var(--font-editorial)] text-5xl italic text-[color:var(--color-bone-3)]">
                 {t("catalog.empty")}
@@ -257,7 +306,7 @@ function IndexView({ items }: { items: Handle[] }) {
       {items.map((h, i) => (
         <motion.div
           layout
-          key={h.slug}
+          key={`${h.slug}-${h.finish}-${i}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: (i % 10) * 0.03 }}

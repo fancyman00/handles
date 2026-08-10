@@ -3,14 +3,13 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import type { Handle } from "@/lib/handles";
-import { HANDLES } from "@/lib/handles";
 import { Reveal } from "@/components/Reveal";
 import { formatPrice } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
 
-type Props = { handles?: Handle[] };
+type Props = { handles: Handle[] };
 
-export function ArchiveSection({ handles = HANDLES }: Props) {
+export function ArchiveSection({ handles }: Props) {
   const { t } = useI18n();
   return (
     <section className="relative border-t border-[color:var(--color-ink-3)] py-28 md:py-40">
