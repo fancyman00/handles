@@ -3,6 +3,8 @@
 #   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
 #
 # Or copy docker-env.local.example to .env and set COMPOSE_FILE (see example).
+#
+# Storefront is published on :3001 so it does not collide with other local apps on :3000.
 
 services:
   medusa:
@@ -12,15 +14,15 @@ services:
       # Admin UI uses session cookies; in production they require HTTPS, so HTTP localhost fails with 401 on /admin/users/me.
       NODE_ENV: development
       MEDUSA_BACKEND_URL: http://localhost:9000
-      STOREFRONT_URL: http://localhost:3000
-      STORE_CORS: http://localhost:3000
+      STOREFRONT_URL: http://localhost:3001
+      STORE_CORS: http://localhost:3001,http://localhost:3000
       ADMIN_CORS: http://localhost:9000
-      AUTH_CORS: http://localhost:3000,http://localhost:9000
+      AUTH_CORS: http://localhost:3001,http://localhost:3000,http://localhost:9000
       VITE_BACKEND_URL: http://localhost:9000
 
   storefront:
     ports:
-      - "3000:3000"
+      - "3001:3000"
     build:
       args:
         NEXT_PUBLIC_MEDUSA_BACKEND_URL: http://localhost:9000

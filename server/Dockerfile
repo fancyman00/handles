@@ -21,7 +21,8 @@ COPY static/uploads/.gitkeep static/uploads/.gitkeep
 # in development mode, where Vite reads `src/admin` at runtime.
 RUN cp -r src/scripts /tmp/handles-scripts \
   && cp -r src/admin /tmp/handles-admin \
-  && cp -r src/modules/handles-catalog /tmp/handles-catalog
+  && cp -r src/modules/handles-catalog /tmp/handles-catalog \
+  && cp -r src/modules/checkout-setup /tmp/handles-checkout-setup
 
 RUN npm run build \
   && cp .medusa/server/medusa-config.js medusa-config.js \
@@ -33,6 +34,8 @@ RUN npm run build \
   && cp -r /tmp/handles-scripts/. src/scripts/ \
   && mkdir -p src/admin \
   && cp -r /tmp/handles-admin/. src/admin/ \
+  && mkdir -p src/modules/checkout-setup \
+  && cp -r /tmp/handles-checkout-setup/. src/modules/checkout-setup/ \
   && mkdir -p .medusa/client/src/admin \
   && cp -r /tmp/handles-admin/. .medusa/client/src/admin/ \
   && mkdir -p .medusa/client/src/modules/handles-catalog \
@@ -42,4 +45,4 @@ ENV NODE_ENV=production
 
 EXPOSE 9000
 
-CMD ["sh", "-c", "npx medusa db:migrate && npm run start"]
+CMD ["sh", "-c", "npx medusa db:migrate && npx medusa exec ./src/scripts/seed-checkout.ts && npm run start"]

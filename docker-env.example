@@ -28,21 +28,13 @@ AUTH_CORS=https://xn--k1aecbo.xn--p1ai,https://www.xn--k1aecbo.xn--p1ai,https://
 
 VITE_BACKEND_URL=https://xn--80aimpg.xn--k1aecbo.xn--p1ai
 
-# Modulbank internet acquiring. Use the test secret key while test mode is enabled.
-MODULBANK_ENABLED=false
-MODULBANK_PAYMENT_URL=https://pay.modulbank.ru/pay
-MODULBANK_MERCHANT=
-MODULBANK_SECRET_KEY=
-MODULBANK_TEST_MODE=true
-
-# PSB internet acquiring (legacy optional provider).
-PSB_ENABLED=false
-PSB_GATEWAY_URL=https://3ds.payment.ru/cgi-bin/cgi_link
-PSB_TERMINAL=
-PSB_MERCHANT=
-PSB_MERCHANT_NAME=
-PSB_COMPONENT_1=
-PSB_COMPONENT_2=
+# Yandex Pay. Use the sandbox host and Merchant ID as API key for testing.
+YANDEX_PAY_ENABLED=false
+YANDEX_PAY_API_URL=https://sandbox.pay.yandex.ru
+YANDEX_PAY_API_KEY=
+YANDEX_PAY_METHODS=CARD
+YANDEX_PAY_TIMEOUT_MS=10000
+YANDEX_PAY_TAX_CODE=
 HANDLES_DEFAULT_CURRENCY=rub
 
 YANDEX_DELIVERY_ENABLED=false

@@ -31,7 +31,7 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
   }
 
   static validateOptions(options: Record<string, unknown>) {
-    const missing = ["apiUrl", "token", "stationId"].filter(
+    const missing = ["apiUrl", "token"].filter(
       (key) => !String(options[key] ?? "").trim()
     )
     if (missing.length) {
@@ -83,6 +83,18 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
     context: CalculateShippingOptionPriceContext
   ): Promise<CalculatedShippingOptionPrice> {
     const pickup = optionData.id === "yandex-pickup"
+    // During option listing Medusa asks for a price before the customer picks a PVZ.
+    // Return a provisional zero; the real quote is calculated when the method is added.
+    if (pickup && !stringValue(data.pickup_point_id)) {
+      return { calculated_amount: 0, is_calculated_price_tax_inclusive: true }
+    }
+    if (!stringValue(this.options.stationId)) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Задайте YANDEX_DELIVERY_STATION_ID — ID склада-источника в Яндекс Доставке."
+      )
+    }
+
     const destination = pickup
       ? { platform_station_id: requiredString(data.pickup_point_id, "Yandex pickup point") }
       : { address: formatAddress(context.shipping_address) }
@@ -116,6 +128,12 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
     order: Partial<FulfillmentOrderDTO> | undefined,
     fulfillment: Partial<Omit<FulfillmentDTO, "provider_id" | "data" | "items">>
   ): Promise<CreateFulfillmentResult> {
+    if (!stringValue(this.options.stationId)) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Задайте YANDEX_DELIVERY_STATION_ID — ID склада-источника в Яндекс Доставке."
+      )
+    }
     const parcel = parcelFromItems(items, this.options)
     const address = recordValue(fulfillment.delivery_address) ?? recordValue(order?.shipping_address)
     const pickupPointId = stringValue(data.pickup_point_id)

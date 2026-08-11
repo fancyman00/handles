@@ -6,10 +6,26 @@ const AUTH_CORS =
   process.env.AUTH_CORS || "http://localhost:3000,http://localhost:7001,http://localhost:9000"
 const MEDUSA_BACKEND_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"
 const STOREFRONT_URL = process.env.STOREFRONT_URL || "http://localhost:3000"
-const psbEnabled = process.env.PSB_ENABLED === "true"
-const modulbankEnabled = process.env.MODULBANK_ENABLED === "true"
-const yandexDeliveryEnabled = process.env.YANDEX_DELIVERY_ENABLED === "true"
-const ozonDeliveryEnabled = process.env.OZON_DELIVERY_ENABLED === "true"
+
+/** Explicit true/false wins; otherwise enable when required credentials are present. */
+function enabledOrAuto(flag: string | undefined, hasCredentials: boolean) {
+  if (flag === "true") return true
+  if (flag === "false") return false
+  return hasCredentials
+}
+
+const yandexPayEnabled = enabledOrAuto(
+  process.env.YANDEX_PAY_ENABLED,
+  Boolean(process.env.YANDEX_PAY_API_KEY?.trim())
+)
+const yandexDeliveryEnabled = enabledOrAuto(
+  process.env.YANDEX_DELIVERY_ENABLED,
+  Boolean(process.env.YANDEX_DELIVERY_TOKEN?.trim())
+)
+const ozonDeliveryEnabled = enabledOrAuto(
+  process.env.OZON_DELIVERY_ENABLED,
+  Boolean(process.env.OZON_CLIENT_ID?.trim() && process.env.OZON_API_KEY?.trim())
+)
 
 const databaseUrl = process.env.DATABASE_URL ?? ""
 const disableDbSsl =
@@ -88,43 +104,30 @@ export default defineConfig({
         ],
       },
     },
-    ...(psbEnabled || modulbankEnabled
+    ...(yandexPayEnabled
       ? [
           {
             resolve: "@medusajs/medusa/payment",
             options: {
               providers: [
-                ...(modulbankEnabled
-                  ? [{
-                      resolve: "./src/modules/modulbank-payment",
-                      id: "modulbank",
-                      options: {
-                        paymentUrl:
-                          process.env.MODULBANK_PAYMENT_URL || "https://pay.modulbank.ru/pay",
-                        merchant: process.env.MODULBANK_MERCHANT,
-                        secretKey: process.env.MODULBANK_SECRET_KEY,
-                        testMode: process.env.MODULBANK_TEST_MODE !== "false",
-                        storefrontUrl: STOREFRONT_URL,
-                        backendUrl: MEDUSA_BACKEND_URL,
-                      },
-                    }]
-                  : []),
-                ...(psbEnabled ? [{
-                  resolve: "./src/modules/psb-payment",
-                  id: "psb",
+                {
+                  resolve: "./src/modules/yandex-pay-payment",
+                  id: "yandex-pay",
                   options: {
-                    gatewayUrl:
-                      process.env.PSB_GATEWAY_URL ||
-                      "https://test.3ds.payment.ru/cgi-bin/cgi_link",
-                    terminal: process.env.PSB_TERMINAL,
-                    merchant: process.env.PSB_MERCHANT,
-                    merchantName: process.env.PSB_MERCHANT_NAME,
-                    component1: process.env.PSB_COMPONENT_1,
-                    component2: process.env.PSB_COMPONENT_2,
+                    apiUrl:
+                      process.env.YANDEX_PAY_API_URL ||
+                      "https://sandbox.pay.yandex.ru",
+                    apiKey: process.env.YANDEX_PAY_API_KEY,
                     storefrontUrl: STOREFRONT_URL,
-                    backendUrl: MEDUSA_BACKEND_URL,
+                    availablePaymentMethods: (
+                      process.env.YANDEX_PAY_METHODS || "CARD"
+                    ).split(",").map((method) => method.trim()).filter(Boolean),
+                    timeoutMs: Number(process.env.YANDEX_PAY_TIMEOUT_MS || 10000),
+                    taxCode: process.env.YANDEX_PAY_TAX_CODE
+                      ? Number(process.env.YANDEX_PAY_TAX_CODE)
+                      : undefined,
                   },
-                }] : []),
+                },
               ],
             },
           },

@@ -167,8 +167,15 @@ Without Medusa keys, the catalogue still renders from `client/lib/handles.ts`, b
 1. **Region** with at least one country (match `NEXT_PUBLIC_DEFAULT_REGION`, e.g. `ru` or `de`).
 2. **Publishable API key** linked to the default sales channel.
 3. **Products** with variants and prices in that region (inventory management is currently disabled).
-4. **Shipping options** for the region (Settings → Locations / Shipping in Medusa Admin).
-5. **Payment provider** on the region — use **Manual System Payment** for a smoke test, then enable `pp_modulbank_modulbank` for Modulbank.
+4. **Checkout infrastructure** — stock location, Russia shipping zone, shipping options, and region payment providers. Docker runs this automatically after migrate (`seed-checkout`). Locally:
+
+```sh
+cd server && npm run seed:checkout
+```
+
+5. **Payment provider** on the region — Yandex Pay appears when its API key is set (or `YANDEX_PAY_ENABLED=true`).
+
+Yandex Pay and Yandex Delivery modules auto-enable when their credentials are present and the `*_ENABLED` flag is left empty. Set `*_ENABLED=false` to force them off.
 
 ### Ozon и Яндекс Доставка
 
@@ -221,62 +228,36 @@ SKU, а shipping method должен содержать выбранные `ware
 `delivery_method_id` и таймслот из `/v2/delivery/checkout`. Без этих данных backend
 не создаёт ошибочную заявку и возвращает понятную ошибку в Medusa Admin.
 
-## Оплата через Модульбанк
+## Оплата через Яндекс Пэй
 
-В backend добавлен провайдер интернет-эквайринга Модульбанка. Покупатель
-перенаправляется на `https://pay.modulbank.ru/pay`, поэтому магазин не принимает и
-не хранит карточные данные. Medusa создаёт заказ только после проверки подписанного
-callback со статусом `COMPLETE`.
+Backend создаёт заказ через Merchant API Яндекс Пэй и перенаправляет покупателя на
+защищённую платёжную страницу. После возврата checkout проверяет статус заказа
+напрямую через API Яндекса; параметрам redirect URL без серверной проверки он не
+доверяет.
 
-В личном кабинете Модульбанка откройте **Ещё → Интернет-эквайринг → Интеграции →
-Модули для сайта** и скопируйте идентификатор магазина и тестовый секретный ключ:
+Получите Merchant API key в личном кабинете Яндекс Пэй и заполните `.env`:
 
 ```sh
-MODULBANK_ENABLED=true
-MODULBANK_PAYMENT_URL=https://pay.modulbank.ru/pay
-MODULBANK_MERCHANT=
-MODULBANK_SECRET_KEY=
-MODULBANK_TEST_MODE=true
+YANDEX_PAY_ENABLED=true
+YANDEX_PAY_API_URL=https://sandbox.pay.yandex.ru
+YANDEX_PAY_API_KEY=
+YANDEX_PAY_METHODS=CARD
+YANDEX_PAY_TIMEOUT_MS=10000
+YANDEX_PAY_TAX_CODE=
 HANDLES_DEFAULT_CURRENCY=rub
 ```
 
-После перезапуска включите для региона **Россия / RUB** провайдер
-`pp_modulbank_modulbank`. Callback формируется автоматически:
-`https://<backend>/hooks/payment/pp_modulbank_modulbank`; backend должен быть доступен
-Модульбанку по публичному HTTPS. Перед промышленным запуском замените ключ на рабочий
-и установите `MODULBANK_TEST_MODE=false`.
+В sandbox вместо API key используется Merchant ID. Для production замените API URL
+на `https://pay.yandex.ru` и укажите рабочий Merchant API key. Чтобы добавить Сплит,
+установите `YANDEX_PAY_METHODS=CARD,SPLIT`; состав корзины передаётся в Яндекс Пэй.
 
-Автоматические возвраты пока заблокированы: для них нужно сохранять выданный банком
-`transaction_id` и передавать данные чека, если подключена онлайн-касса.
-
-## Оплата через ПСБ (опционально)
-
-В backend добавлен платёжный провайдер ПСБ для одностадийной оплаты (`TRTYPE=1`).
-Покупатель перенаправляется на защищённую страницу банка; магазин не принимает и не
-хранит карточные данные. Подписанный callback ПСБ проверяется через HMAC-SHA256, после
-чего Medusa завершает корзину и создаёт заказ.
-
-Получите у ПСБ параметры виртуального терминала и заполните `.env`:
-
-```sh
-PSB_ENABLED=true
-PSB_GATEWAY_URL=https://test.3ds.payment.ru/cgi-bin/cgi_link
-PSB_TERMINAL=
-PSB_MERCHANT=
-PSB_MERCHANT_NAME=
-PSB_COMPONENT_1=
-PSB_COMPONENT_2=
-HANDLES_DEFAULT_CURRENCY=rub
-```
-
-Для промышленного контура банк обычно выдаёт адрес
-`https://3ds.payment.ru/cgi-bin/cgi_link`; используйте адрес именно из письма ПСБ.
-После перезапуска откройте регион **Россия / RUB** в Medusa Admin и включите провайдер
-`pp_psb_psb`. Тест нужно выполнять с выданными банком тестовыми реквизитами.
-
-Важно: для реального запуска интернет-магазину также нужна фискализация по 54-ФЗ.
-Автоматический возврат через Medusa пока специально заблокирован: для него требуется
-сохранять и сверять выданные ПСБ `RRN` и `INT_REF`.
+После перезапуска `seed:checkout` оставляет у региона только провайдер
+`pp_yandex-pay_yandex-pay`. Полные возвраты из Medusa отправляются через
+`/api/merchant/v2/orders/{order_id}/refund`. Если фискализация подключена
+через Яндекс Пэй, задайте `YANDEX_PAY_TAX_CODE`
+согласно ставке из документации и настройкам кассы. Перед боевым запуском отдельно
+проверьте фискализацию в личном кабинете Яндекс Пэй в соответствии с вашей кассой и
+системой налогообложения.
 
 ### Catalog: 2 handles × 3 colors × 10 sizes
 
