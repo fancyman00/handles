@@ -12,6 +12,12 @@ export const DICT: Record<Locale, Branch> = {
       tagline: "Atelier of Furniture Hardware",
       since: "est. 2014 · atelier",
     },
+    pageTitle: {
+      home: "Atelier of Furniture Hardware",
+      catalog: "Catalogue",
+      studio: "Studio",
+      atelier: "Atelier",
+    },
     nav: {
       catalog: "Catalogue",
       studio: "Studio",
@@ -214,6 +220,8 @@ export const DICT: Record<Locale, Branch> = {
       adding: "Adding…",
       added: "Added to bag",
       addError: "Could not add to bag",
+      decrease: "Decrease quantity",
+      increase: "Increase quantity",
     },
     cart: {
       title: "Bag",
@@ -232,7 +240,7 @@ export const DICT: Record<Locale, Branch> = {
     },
     checkout: {
       title: "Checkout",
-      stepContact: "Contact & address",
+      stepContact: "Contact",
       stepShipping: "Delivery",
       stepPayment: "Payment",
       email: "Email",
@@ -241,7 +249,7 @@ export const DICT: Record<Locale, Branch> = {
       address: "Address",
       addressHint: "Street and building (for courier delivery)",
       addressStepHint:
-        "City is used to find Yandex pickup points. Street address is required for courier delivery.",
+        "An address is only needed if you choose courier delivery.",
       city: "City",
       postal: "Postal code",
       phone: "Phone",
@@ -261,6 +269,10 @@ export const DICT: Record<Locale, Branch> = {
       yandexPickupEmpty: "No pickup points found in this city",
       yandexPickupRequired: "Select a Yandex Delivery pickup point.",
       courierAddressRequired: "Enter a street and building for courier delivery.",
+      courierLocationRequired:
+        "Enter a city and postal code for courier delivery.",
+      courierAddressHint:
+        "Enter the address where the courier should deliver your order.",
       yandexPickupError: "Could not load Yandex pickup points.",
       placeOrder: "Place order",
       payWithYandex: "Pay with Yandex Pay →",
@@ -352,6 +364,7 @@ export const DICT: Record<Locale, Branch> = {
       e3b: "Export a PDF with the render, centres, part numbers and a cut-through diagram, ready for the bench.",
     },
     atelier: {
+      word: "Atelier",
       kicker: "Six workshops, one atelier",
       titleA: "A network of",
       titleEm: "small rooms.",
@@ -476,6 +489,12 @@ export const DICT: Record<Locale, Branch> = {
       wordmarkBig: "LONSO",
       tagline: "Мастерская мебельной фурнитуры",
       since: "с 2014 · ателье",
+    },
+    pageTitle: {
+      home: "Ателье мебельной фурнитуры",
+      catalog: "Каталог",
+      studio: "Студия",
+      atelier: "Ателье",
     },
     nav: {
       catalog: "Каталог",
@@ -626,8 +645,8 @@ export const DICT: Record<Locale, Branch> = {
     },
     catalog: {
       kicker: "Каталог · Весна 2026 · 27 изделий",
-      titleA: "Наш",
-      titleEm: "архив",
+      titleA: "Каталог",
+      titleEm: "",
       body: "Всё, что мы делаем сейчас. Фильтруйте по коллекции или покрытию; наведите на карточку, чтобы увидеть размеры. Кликните по изделию — откроется полное досье и 3D-модель, которую можно вращать.",
       collection: "Коллекция",
       finish: "Покрытие",
@@ -679,6 +698,8 @@ export const DICT: Record<Locale, Branch> = {
       adding: "Добавляем…",
       added: "В корзине",
       addError: "Не удалось добавить",
+      decrease: "Уменьшить количество",
+      increase: "Увеличить количество",
     },
     cart: {
       title: "Корзина",
@@ -697,7 +718,7 @@ export const DICT: Record<Locale, Branch> = {
     },
     checkout: {
       title: "Оформление",
-      stepContact: "Контакты и адрес",
+      stepContact: "Контакты",
       stepShipping: "Доставка",
       stepPayment: "Оплата",
       email: "Email",
@@ -705,8 +726,7 @@ export const DICT: Record<Locale, Branch> = {
       lastName: "Фамилия",
       address: "Адрес",
       addressHint: "Улица и дом (для курьерской доставки)",
-      addressStepHint:
-        "Город нужен для поиска пунктов выдачи Яндекс. Улица обязательна для курьера.",
+      addressStepHint: "Адрес понадобится только при выборе курьерской доставки.",
       city: "Город",
       postal: "Индекс",
       phone: "Телефон",
@@ -727,6 +747,8 @@ export const DICT: Record<Locale, Branch> = {
       yandexPickupEmpty: "В этом городе пункты выдачи не найдены",
       yandexPickupRequired: "Выберите пункт выдачи Яндекс Доставки.",
       courierAddressRequired: "Укажите улицу и дом для курьерской доставки.",
+      courierLocationRequired: "Укажите город и индекс для курьерской доставки.",
+      courierAddressHint: "Укажите адрес, куда курьер должен доставить заказ.",
       yandexPickupError: "Не удалось загрузить пункты выдачи Яндекс.",
       placeOrder: "Оформить заказ",
       payWithYandex: "Оплатить через Яндекс Пэй →",
@@ -818,6 +840,7 @@ export const DICT: Record<Locale, Branch> = {
       e3b: "Выгрузите PDF с рендером, межцентровыми, артикулами и сечением — сразу на верстак.",
     },
     atelier: {
+      word: "Ателье",
       kicker: "Шесть мастерских, одно ателье",
       titleA: "Сеть",
       titleEm: "небольших комнат.",

@@ -7,6 +7,56 @@ const AUTH_CORS =
 const MEDUSA_BACKEND_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"
 const STOREFRONT_URL = process.env.STOREFRONT_URL || "http://localhost:3000"
 
+const DRAFT_ORDER_RU: Record<string, string> = {
+  Drafts: "Черновики",
+  "Draft Orders": "Черновики заказов",
+  "Are you sure?": "Вы уверены?",
+  "You are about to convert this draft order to an order. This action cannot be undone.":
+    "Черновик будет преобразован в заказ. Это действие нельзя отменить.",
+  Created: "Создан",
+  Customer: "Клиент",
+  Date: "Дата",
+  "Display ID": "Номер",
+  Product: "Товар",
+  Region: "Регион",
+  "Sales Channel": "Канал продаж",
+  Updated: "Обновлён",
+  Variant: "Вариант",
+  "Billing address updated": "Платёжный адрес обновлён",
+  "Created at": "Создан",
+  "Customer updated": "Клиент обновлён",
+  "Delete draft order": "Удалить черновик заказа",
+  "Edit billing address": "Изменить платёжный адрес",
+  "Edit email": "Изменить email",
+  "Edit items": "Изменить товары",
+  "Edit promotions": "Изменить скидки",
+  "Edit sales channel": "Изменить канал продаж",
+  "Edit shipping address": "Изменить адрес доставки",
+  "Edit shipping option": "Изменить способ доставки",
+  "Email updated": "Email обновлён",
+  "Last 12 months": "Последние 12 месяцев",
+  "Last 30 days": "Последние 30 дней",
+  "Last 7 days": "Последние 7 дней",
+  "Last 90 days": "Последние 90 дней",
+  "Remove shipping option": "Удалить способ доставки",
+  "Sales channel updated": "Канал продаж обновлён",
+  "Shipping address updated": "Адрес доставки обновлён",
+  "Some rows are disabled": "Некоторые строки недоступны",
+  Today: "Сегодня",
+  "Transfer ownership": "Передать владельца",
+  Transferred: "Передан",
+  "Updated at": "Обновлён",
+  "Search items": "Поиск товаров",
+  Search: "Поиск",
+  "Select customer": "Выберите клиента",
+  "Select location": "Выберите склад",
+  "Select region": "Выберите регион",
+  "Select sales channel": "Выберите канал продаж",
+  "Select shipping option": "Выберите способ доставки",
+  "Show password": "Показать пароль",
+  "Hide password": "Скрыть пароль",
+}
+
 /** Explicit true/false wins; otherwise enable when required credentials are present. */
 function enabledOrAuto(flag: string | undefined, hasCredentials: boolean) {
   if (flag === "true") return true
@@ -56,6 +106,18 @@ export default defineConfig({
     path: "/app",
     backendUrl: MEDUSA_BACKEND_URL,
     storefrontUrl: STOREFRONT_URL,
+    vite: () => ({
+      plugins: [
+        {
+          name: "handles-russian-admin",
+          transformIndexHtml(html: string) {
+            const translations = JSON.stringify(DRAFT_ORDER_RU).replaceAll("<", "\\u003c")
+            const localeScript = `<script>(()=>{try{localStorage.setItem("lng","ru");document.cookie="lng=ru; Path=/; Max-Age=31536000; SameSite=Lax"}catch(e){}const dictionary=${translations};const translate=(root)=>{if(root.nodeType===Node.TEXT_NODE){const value=root.nodeValue||"";const trimmed=value.trim();if(dictionary[trimmed])root.nodeValue=value.replace(trimmed,dictionary[trimmed]);return}if(root.nodeType!==Node.ELEMENT_NODE&&root.nodeType!==Node.DOCUMENT_NODE)return;if(root.nodeType===Node.ELEMENT_NODE){for(const attribute of ["aria-label","title","placeholder"]){const value=root.getAttribute(attribute);if(value&&dictionary[value])root.setAttribute(attribute,dictionary[value])}}const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){const value=node.nodeValue||"";const trimmed=value.trim();if(dictionary[trimmed])node.nodeValue=value.replace(trimmed,dictionary[trimmed])}};const start=()=>{translate(document.body);new MutationObserver(records=>{for(const record of records){if(record.type==="attributes")translate(record.target);for(const node of record.addedNodes)translate(node)}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["aria-label","title","placeholder"]})};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",start,{once:true}):start()})()</script>`
+            return html.replace("<head>", `<head>${localeScript}`)
+          },
+        },
+      ],
+    }),
   },
   modules: [
     {

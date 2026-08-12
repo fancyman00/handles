@@ -34,6 +34,14 @@
   --color-mute: #54595f;
 }
 
+/* The original display fonts are Latin-only. Keep the same type scale while
+   giving Russian text a complete, metrically consistent Cyrillic family. */
+html:lang("ru") {
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-editorial: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: "Manrope", Arial, system-ui, sans-serif;
+}
+
 html,
 body {
   background: var(--color-ink);
@@ -93,6 +101,15 @@ body {
     #353a40 65%,
     #9ea3a9 100%
   );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Neutral wordmark: theme black through graphite to white, without gold. */
+.text-logo-neutral {
+  color: var(--color-bone);
+  background: linear-gradient(115deg, #0e1012 0%, #767c84 52%, #f4f5f6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

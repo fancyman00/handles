@@ -14,7 +14,7 @@ export function LocaleSwitcher({ compact = false }: { compact?: boolean }) {
         compact && "scale-90"
       )}
       role="group"
-      aria-label="Language"
+      aria-label={locale === "ru" ? "Язык" : "Language"}
     >
       {LOCALES.map((l) => {
         const active = locale === l;

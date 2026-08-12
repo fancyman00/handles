@@ -24,10 +24,10 @@ export function CursorHalo() {
       mx = e.clientX;
       my = e.clientY;
       dot.style.transform = `translate(${mx}px, ${my}px)`;
-      const target = e.target as HTMLElement | null;
-      hovering = !!target?.closest(
-        'a, button, [role="button"], input, .cursor-hover'
-      );
+      const target = e.target;
+      hovering =
+        target instanceof Element &&
+        !!target.closest('a, button, [role="button"], input, .cursor-hover');
     };
 
     let raf = 0;

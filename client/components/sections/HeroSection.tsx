@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import type { Handle } from "@/lib/handles";
 import { useI18n } from "@/lib/i18n/provider";
+import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 
 const Handle3D = dynamic(
   () => import("@/components/three/Handle3D").then((m) => m.Handle3D),
@@ -22,12 +23,13 @@ export function HeroSection({ handles }: Props) {
 
   return (
     <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-28">
+      <LocalizedDocumentTitle translationKey="pageTitle.home" />
       <motion.h1
         aria-label={t("brand.wordmark")}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute left-1/2 top-[22%] z-0 -translate-x-1/2 whitespace-nowrap font-[family-name:var(--font-display)] text-[26vw] font-light leading-none tracking-[-0.04em] text-[color:var(--color-ink-3)] select-none"
+        className="text-logo-neutral pointer-events-none absolute left-1/2 top-[22%] z-0 -translate-x-1/2 whitespace-nowrap font-[family-name:var(--font-display)] text-[26vw] font-light leading-none tracking-[-0.04em] select-none"
         style={{ fontVariationSettings: "'opsz' 144, 'SOFT' 100, 'WONK' 1" }}
       >
         {t("brand.wordmark")}

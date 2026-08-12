@@ -13,6 +13,7 @@ import {
 } from "@/lib/handles";
 import { cn, formatPrice } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
+import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 
 const FurnitureScene = dynamic(
   () =>
@@ -119,6 +120,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
 
   return (
     <div className="pt-24">
+      <LocalizedDocumentTitle translationKey="pageTitle.studio" />
       {/* header */}
       <section className="mx-auto max-w-[1800px] px-6 pb-8 md:px-12">
         <div className="flex flex-wrap items-end justify-between gap-8">

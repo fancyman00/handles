@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { MarqueeStrip } from "@/components/MarqueeStrip";
 import { Reveal, RevealLines } from "@/components/Reveal";
 import { useI18n } from "@/lib/i18n/provider";
+import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 
 type Maker = {
   key: string;
@@ -36,6 +37,7 @@ export function Atelier() {
 
   return (
     <div className="pt-28">
+      <LocalizedDocumentTitle translationKey="pageTitle.atelier" />
       {/* hero */}
       <section
         ref={heroRef}
@@ -46,7 +48,7 @@ export function Atelier() {
           aria-hidden
           className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap font-[family-name:var(--font-display)] text-[28vw] font-light leading-none tracking-[-0.04em] text-[color:var(--color-ink-3)]"
         >
-          Atelier
+          {t("atelier.word")}
         </motion.div>
 
         <div className="relative z-10 mx-auto w-full max-w-[1600px] px-6 md:px-12">

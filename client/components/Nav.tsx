@@ -57,7 +57,7 @@ export function Nav() {
           href="/"
           className="group flex items-baseline gap-3 font-[family-name:var(--font-editorial)]"
         >
-          <span className="text-2xl italic leading-none tracking-tight">
+          <span className="text-logo-neutral text-2xl italic leading-none tracking-tight">
             {t("brand.wordmark")}
           </span>
           <span className="hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)] sm:inline">

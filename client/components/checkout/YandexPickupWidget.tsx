@@ -6,6 +6,8 @@ export type YandexWidgetPickupPoint = {
   id: string;
   name: string;
   address: string;
+  city: string;
+  postalCode: string;
   latitude: number | null;
   longitude: number | null;
 };
@@ -24,14 +26,14 @@ declare global {
 }
 
 const SCRIPT_ID = "yandex-delivery-pvz-widget";
-const SCRIPT_URL = "https://widget-pvz.dostavka.yandex.net/widget.js?v=2";
+// The Yandex CDN occasionally terminates browser downloads before the declared
+// content length is reached. The same-origin route buffers and validates it.
+const SCRIPT_URL = "/yandex-delivery-widget.js?proxy=2";
 
 export function YandexPickupWidget({
-  city,
   selectedPoint,
   onSelect,
 }: {
-  city: string;
   selectedPoint: YandexWidgetPickupPoint | null;
   onSelect: (point: YandexWidgetPickupPoint) => void;
 }) {
@@ -43,15 +45,17 @@ export function YandexPickupWidget({
 
   useEffect(() => {
     let active = true;
+    let started = false;
 
     const start = () => {
-      if (!active || !window.YaDelivery) return;
+      if (!active || started || !window.YaDelivery) return;
+      started = true;
       try {
         setError(null);
         window.YaDelivery.createWidget({
           containerId,
           params: {
-            city: city.trim() || "Москва",
+            city: "Москва",
             size: { height: "480px", width: "100%" },
             show_select_button: true,
             filter: {
@@ -81,6 +85,12 @@ export function YandexPickupWidget({
         name: stringValue(detail.name ?? detail.title) || "Пункт выдачи Яндекс",
         address: stringValue(
           address.full_address ?? detail.full_address ?? detail.address
+        ),
+        city: stringValue(
+          address.locality ?? address.city ?? detail.locality ?? detail.city
+        ),
+        postalCode: stringValue(
+          address.postal_code ?? address.zip_code ?? detail.postal_code
         ),
         latitude: numberValue(position.latitude ?? detail.latitude),
         longitude: numberValue(position.longitude ?? detail.longitude),
@@ -115,7 +125,7 @@ export function YandexPickupWidget({
       document.removeEventListener("YaNddWidgetLoad", start);
       existing?.removeEventListener("load", start);
     };
-  }, [city, containerId]);
+  }, [containerId]);
 
   return (
     <div className="space-y-3">

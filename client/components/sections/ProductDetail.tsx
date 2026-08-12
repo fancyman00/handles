@@ -310,7 +310,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
                 type="button"
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
                 className="px-3 py-2 font-[family-name:var(--font-mono)] text-xs text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
-                aria-label="Decrease"
+                aria-label={t("product.decrease")}
               >
                 –
               </button>
@@ -321,7 +321,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
                 type="button"
                 onClick={() => setQty((q) => q + 1)}
                 className="px-3 py-2 font-[family-name:var(--font-mono)] text-xs text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
-                aria-label="Increase"
+                aria-label={t("product.increase")}
               >
                 +
               </button>

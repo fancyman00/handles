@@ -27,6 +27,8 @@ type PickupPoint = {
   id: string;
   name: string;
   address: string;
+  city: string;
+  postalCode: string;
   latitude: number | null;
   longitude: number | null;
 };
@@ -236,23 +238,20 @@ export function CheckoutFlow() {
     setForm((f) => ({ ...f, [key]: value }));
   };
 
-  const submitAddress = async (e: React.FormEvent) => {
+  const submitContact = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(null);
     try {
-      const address = {
+      const contactAddress = {
         first_name: form.first_name,
         last_name: form.last_name,
-        address_1: form.address_1,
-        city: form.city,
-        postal_code: form.postal_code,
         country_code: countryCode,
         phone: form.phone,
       };
       await updateCart({
         email: form.email,
-        shipping_address: address,
-        billing_address: address,
+        shipping_address: contactAddress,
+        billing_address: contactAddress,
       });
 
       const sdk = createMedusaSdk();
@@ -292,6 +291,10 @@ export function CheckoutFlow() {
       setLocalError(t("checkout.courierAddressRequired"));
       return;
     }
+    if (needsCourierAddress && (!form.city.trim() || !form.postal_code.trim())) {
+      setLocalError(t("checkout.courierLocationRequired"));
+      return;
+    }
     if (needsYandexPickup && !selectedPickupPoint) {
       setLocalError(t("checkout.yandexPickupRequired"));
       return;
@@ -300,6 +303,23 @@ export function CheckoutFlow() {
       const pickupPoint = pickupPoints.find(
         (point) => point.id === selectedPickupPoint
       );
+      const deliveryAddress = {
+        first_name: form.first_name,
+        last_name: form.last_name,
+        address_1: needsYandexPickup
+          ? pickupPoint?.address || pickupPoint?.name || "Пункт выдачи Яндекс"
+          : form.address_1,
+        city: needsYandexPickup ? pickupPoint?.city || undefined : form.city,
+        postal_code: needsYandexPickup
+          ? pickupPoint?.postalCode || undefined
+          : form.postal_code,
+        country_code: countryCode,
+        phone: form.phone,
+      };
+      await updateCart({
+        shipping_address: deliveryAddress,
+        billing_address: deliveryAddress,
+      });
       await addShippingMethod(
         selectedShipping,
         needsYandexPickup
@@ -307,6 +327,10 @@ export function CheckoutFlow() {
               pickup_point_id: pickupPoint?.id,
               pickup_point_name: pickupPoint?.name,
               pickup_point_address: pickupPoint?.address,
+              pickup_point_city: pickupPoint?.city,
+              pickup_point_postal_code: pickupPoint?.postalCode,
+              pickup_point_latitude: pickupPoint?.latitude,
+              pickup_point_longitude: pickupPoint?.longitude,
               delivery_type: "pickup",
             }
           : isCarrierOption(selectedShippingOption, "yandex")
@@ -392,7 +416,7 @@ export function CheckoutFlow() {
         )}
 
         {step === 1 && (
-          <form onSubmit={submitAddress} className="space-y-4">
+          <form onSubmit={submitContact} className="space-y-4">
             <Field label={t("checkout.email")}>
               <input
                 type="email"
@@ -420,33 +444,6 @@ export function CheckoutFlow() {
                 />
               </Field>
             </div>
-            <Field label={t("checkout.address")}>
-              <input
-                required={needsCourierAddress}
-                value={form.address_1}
-                onChange={(e) => setField("address_1", e.target.value)}
-                className={inputClass}
-                placeholder={t("checkout.addressHint")}
-              />
-            </Field>
-            <div className="grid grid-cols-2 gap-4">
-              <Field label={t("checkout.city")}>
-                <input
-                  required
-                  value={form.city}
-                  onChange={(e) => setField("city", e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-              <Field label={t("checkout.postal")}>
-                <input
-                  required
-                  value={form.postal_code}
-                  onChange={(e) => setField("postal_code", e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-            </div>
             <Field label={t("checkout.phone")}>
               <input
                 type="tel"
@@ -456,9 +453,6 @@ export function CheckoutFlow() {
                 className={inputClass}
               />
             </Field>
-            <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
-              {t("checkout.country")}: {countryCode.toUpperCase()}
-            </p>
             <p className="text-sm text-[color:var(--color-mute)]">
               {t("checkout.addressStepHint")}
             </p>
@@ -529,13 +523,46 @@ export function CheckoutFlow() {
                 })}
               </ul>
             )}
+            {needsCourierAddress && (
+              <div className="space-y-4 border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-4">
+                <p className="text-sm text-[color:var(--color-mute)]">
+                  {t("checkout.courierAddressHint")}
+                </p>
+                <Field label={t("checkout.address")}>
+                  <input
+                    required
+                    value={form.address_1}
+                    onChange={(e) => setField("address_1", e.target.value)}
+                    className={inputClass}
+                    placeholder={t("checkout.addressHint")}
+                  />
+                </Field>
+                <div className="grid grid-cols-2 gap-4">
+                  <Field label={t("checkout.city")}>
+                    <input
+                      required
+                      value={form.city}
+                      onChange={(e) => setField("city", e.target.value)}
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field label={t("checkout.postal")}>
+                    <input
+                      required
+                      value={form.postal_code}
+                      onChange={(e) => setField("postal_code", e.target.value)}
+                      className={inputClass}
+                    />
+                  </Field>
+                </div>
+              </div>
+            )}
             {needsYandexPickup && (
               <div className="space-y-3 border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-4">
                 <p className="text-sm text-[color:var(--color-mute)]">
                   {t("checkout.yandexPickupHint")}
                 </p>
                 <YandexPickupWidget
-                  city={form.city}
                   selectedPoint={
                     pickupPoints.find((point) => point.id === selectedPickupPoint) ?? null
                   }

@@ -14,6 +14,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { formatPrice } from "@/lib/utils";
 import type { Handle } from "@/lib/handles";
+import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 
 type Sort = "curated" | "new" | "price-asc" | "price-desc";
 
@@ -85,6 +86,7 @@ export function Catalog({ handles }: { handles: Handle[] }) {
 
   return (
     <div className="pt-28">
+      <LocalizedDocumentTitle translationKey="pageTitle.catalog" />
       {/* header */}
       <section className="relative border-b border-[color:var(--color-ink-3)] pb-12">
         <div className="mx-auto max-w-[1600px] px-6 md:px-12">
@@ -95,11 +97,16 @@ export function Catalog({ handles }: { handles: Handle[] }) {
                 {t("catalog.kicker")}
               </p>
               <h1 className="font-[family-name:var(--font-editorial)] text-6xl leading-[0.9] tracking-tight text-[color:var(--color-bone)] md:text-[9rem]">
-                {t("catalog.titleA")}{" "}
-                <em className="italic text-brass-gradient">
-                  {t("catalog.titleEm")}
-                </em>
-                .
+                {t("catalog.titleA")}
+                {t("catalog.titleEm") && (
+                  <>
+                    {" "}
+                    <em className="italic text-brass-gradient">
+                      {t("catalog.titleEm")}
+                    </em>
+                    .
+                  </>
+                )}
               </h1>
             </div>
             <div className="md:col-span-4">
