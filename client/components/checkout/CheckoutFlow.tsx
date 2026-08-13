@@ -10,6 +10,7 @@ import { createMedusaSdk } from "@/lib/sdk";
 import { CartMoney } from "@/components/cart/CartMoney";
 import { YandexPickupWidget } from "@/components/checkout/YandexPickupWidget";
 import { cn } from "@/lib/utils";
+import { YandexPayWidget } from "@/components/yandex-pay/YandexPayWidget";
 
 const LAST_ORDER_KEY = "handles_last_order";
 
@@ -52,6 +53,8 @@ export function CheckoutFlow() {
     region,
     itemCount,
     updateCart,
+    applyPromoCode,
+    removePromoCode,
     addShippingMethod,
     initiatePayment,
     completeCheckout,
@@ -79,6 +82,9 @@ export function CheckoutFlow() {
   >([]);
   const [selectedPayment, setSelectedPayment] = useState<string>("");
   const [localError, setLocalError] = useState<string | null>(null);
+  const [promoCode, setPromoCode] = useState("");
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [updatingPromo, setUpdatingPromo] = useState(false);
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [returnBankName, setReturnBankName] = useState("банке");
   const handlingBankReturn = useRef(false);
@@ -276,7 +282,12 @@ export function CheckoutFlow() {
 
       setStep(2);
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : t("checkout.error"));
+      setLocalError(
+        checkoutErrorMessage(
+          err instanceof Error ? err.message : t("checkout.error"),
+          t
+        )
+      );
     }
   };
 
@@ -343,6 +354,22 @@ export function CheckoutFlow() {
     }
   };
 
+  const createYandexPaymentUrl = async () => {
+    setLocalError(null);
+    const sessionData = await initiatePayment(selectedPayment, {
+        cart_id: cart!.id,
+        email: form.email,
+        phone: form.phone,
+        items: yandexPaymentItems(cart!),
+      });
+    const paymentUrl =
+      typeof sessionData?.yandex_pay_payment_url === "string"
+        ? sessionData.yandex_pay_payment_url
+        : "";
+    if (!paymentUrl) throw new Error(t("checkout.yandexPayRedirectError"));
+    return paymentUrl;
+  };
+
   const placeOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(null);
@@ -351,22 +378,9 @@ export function CheckoutFlow() {
       return;
     }
     try {
-      const sessionData = await initiatePayment(selectedPayment, {
-        cart_id: cart!.id,
-        email: form.email,
-        phone: form.phone,
-        items: yandexPaymentItems(cart!),
-      });
 
       if (selectedPayment.includes("yandex-pay")) {
-        const paymentUrl =
-          typeof sessionData?.yandex_pay_payment_url === "string"
-            ? sessionData.yandex_pay_payment_url
-            : "";
-        if (!paymentUrl) {
-          throw new Error(t("checkout.yandexPayRedirectError"));
-        }
-        window.location.assign(paymentUrl);
+        window.location.assign(await createYandexPaymentUrl());
         return;
       }
       const result = await completeCheckout();
@@ -387,6 +401,47 @@ export function CheckoutFlow() {
       router.push(`/order/${result.order.id}`);
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : t("checkout.error"));
+    }
+  };
+
+  const submitPromoCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = promoCode.trim();
+    if (!code) return;
+
+    setPromoError(null);
+    setUpdatingPromo(true);
+    try {
+      await applyPromoCode(code);
+      setPromoCode("");
+    } catch (err) {
+      setPromoError(
+        checkoutErrorMessage(
+          err instanceof Error && err.message
+            ? err.message
+            : t("checkout.promoInvalid"),
+          t,
+          code
+        )
+      );
+    } finally {
+      setUpdatingPromo(false);
+    }
+  };
+
+  const removeAppliedPromo = async (code: string) => {
+    setPromoError(null);
+    setUpdatingPromo(true);
+    try {
+      await removePromoCode(code);
+    } catch (err) {
+      setPromoError(
+        err instanceof Error && err.message
+          ? err.message
+          : t("checkout.promoRemoveError")
+      );
+    } finally {
+      setUpdatingPromo(false);
     }
   };
 
@@ -411,7 +466,7 @@ export function CheckoutFlow() {
 
         {(localError || error) && (
           <p className="mb-6 rounded-sm border border-red-500/40 bg-red-950/30 px-4 py-3 text-sm text-red-300">
-            {localError || error}
+            {checkoutErrorMessage(localError || error || "", t)}
           </p>
         )}
 
@@ -466,8 +521,12 @@ export function CheckoutFlow() {
           </form>
         )}
 
-        {step === 2 && (
-          <form onSubmit={submitShipping} className="space-y-4">
+        {(step === 2 || shippingOptions.length > 0) && (
+          <form
+            onSubmit={submitShipping}
+            className={cn("space-y-4", step !== 2 && "hidden")}
+            aria-hidden={step !== 2}
+          >
             <h2 className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               {t("checkout.shippingMethod")}
             </h2>
@@ -639,9 +698,32 @@ export function CheckoutFlow() {
               </p>
             )}
             {selectedPayment.includes("yandex-pay") && (
-              <p className="text-sm text-[color:var(--color-mute)]">
-                {t("checkout.yandexPayHint")}
-              </p>
+              <div className="space-y-3 rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-4">
+                <p className="font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-mute)]">
+                  {t("checkout.yandexPayHint")}
+                </p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <PaymentFeature title="Яндекс Пэй" detail="Карта и баллы Плюса" />
+                  <PaymentFeature title="Сплит" detail="Оплата частями" />
+                  <PaymentFeature
+                    title="СБП · QR"
+                    detail="Ожидает подключения"
+                    pending
+                  />
+                </div>
+                <p className="text-xs leading-relaxed text-[color:var(--color-mute)]">
+                  Для оплаты по СБП необходимо подключить QR-код в кабинете
+                  Яндекс Пэй и добавить токен Software-Authorization.
+                </p>
+                <YandexPayWidget
+                  amount={cart?.total ?? 0}
+                  interactive
+                  onPay={createYandexPaymentUrl}
+                  onError={(message) =>
+                    setLocalError(checkoutErrorMessage(message, t))
+                  }
+                />
+              </div>
             )}
             <div className="flex gap-3">
               <button
@@ -656,11 +738,7 @@ export function CheckoutFlow() {
                 disabled={loading || !paymentProviders.length}
                 className="mt-4 flex-[2] rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] disabled:opacity-60"
               >
-                {loading
-                  ? t("checkout.placing")
-                  : selectedPayment.includes("yandex-pay")
-                    ? t("checkout.payWithYandex")
-                    : t("checkout.placeOrder")}
+                {loading ? t("checkout.placing") : t("checkout.placeOrder")}
               </button>
             </div>
           </form>
@@ -682,13 +760,91 @@ export function CheckoutFlow() {
               </li>
             ))}
           </ul>
+          <form
+            onSubmit={submitPromoCode}
+            className="border-b border-[color:var(--color-ink-3)] py-4"
+          >
+            <label
+              htmlFor="checkout-promo-code"
+              className="mb-2 block font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]"
+            >
+              {t("checkout.promoCode")}
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="checkout-promo-code"
+                value={promoCode}
+                onChange={(event) => {
+                  setPromoCode(event.target.value.toUpperCase());
+                  setPromoError(null);
+                }}
+                autoComplete="off"
+                placeholder={t("checkout.promoPlaceholder")}
+                className={`${inputClass} min-w-0 uppercase`}
+              />
+              <button
+                type="submit"
+                disabled={updatingPromo || !promoCode.trim()}
+                className="rounded-[2px] border border-[color:var(--color-brass)] px-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-brass)] disabled:opacity-50"
+              >
+                {updatingPromo ? "…" : t("checkout.promoApply")}
+              </button>
+            </div>
+            {promoError ? (
+              <p
+                role="alert"
+                className="mt-3 rounded-[2px] border border-red-400/60 bg-red-950/70 px-3 py-2.5 font-[family-name:var(--font-body)] text-sm font-medium leading-relaxed text-red-100 shadow-[0_0_0_1px_rgba(248,113,113,0.08)]"
+              >
+                {promoError}
+              </p>
+            ) : null}
+            {cart?.promotions?.length ? (
+              <ul className="mt-3 space-y-2">
+                {cart.promotions.map((promotion) => (
+                  <li
+                    key={promotion.id}
+                    className="flex items-center justify-between gap-3 text-xs text-[color:var(--color-bone-2)]"
+                  >
+                    <span>
+                      {promotion.code || t("checkout.automaticDiscount")}
+                    </span>
+                    {promotion.code && !promotion.is_automatic ? (
+                      <button
+                        type="button"
+                        disabled={updatingPromo}
+                        onClick={() => void removeAppliedPromo(promotion.code!)}
+                        className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)] disabled:opacity-50"
+                      >
+                        {t("checkout.promoRemove")}
+                      </button>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </form>
           <dl className="mt-4 space-y-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
             <div className="flex justify-between gap-4">
               <dt>{t("cart.subtotal")}</dt>
               <dd className="text-[color:var(--color-bone)]">
-                <CartMoney amount={cart?.item_total} currencyCode={currency} />
+                <CartMoney
+                  amount={cart?.original_item_total ?? cart?.item_total}
+                  currencyCode={currency}
+                />
               </dd>
             </div>
+            {(cart?.discount_total ?? 0) > 0 ? (
+              <div className="flex justify-between gap-4 text-[color:var(--color-brass)]">
+                <dt>{t("checkout.discount")}</dt>
+                <dd>
+                  −
+                  <CartMoney
+                    amount={cart?.discount_total}
+                    currencyCode={currency}
+                  />
+                </dd>
+              </div>
+            ) : null}
             <div className="flex justify-between gap-4">
               <dt>{t("cart.shipping")}</dt>
               <dd className="text-[color:var(--color-bone)]">
@@ -793,6 +949,27 @@ function yandexPaymentItems(cart: HttpTypes.StoreCart) {
   return items;
 }
 
+function checkoutErrorMessage(
+  message: string,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+  promoCode?: string
+) {
+  const raw = message.trim();
+  const invalidPromo = raw.match(/The promotion code\s+(.+?)\s+is invalid/i);
+  if (invalidPromo || promoCode) {
+    return t("checkout.promoInvalidCode", {
+      code: (invalidPromo?.[1] ?? promoCode ?? "").replace(/^["']|["']$/g, ""),
+    });
+  }
+  if (/Yandex\.Pay:\s*Incorrect payment params/i.test(raw)) {
+    return t("checkout.yandexPayIncorrectParams");
+  }
+  if (/Checkout is not ready/i.test(raw)) {
+    return t("checkout.yandexPayNotReady");
+  }
+  return raw || t("checkout.error");
+}
+
 function Field({
   label,
   children,
@@ -807,6 +984,32 @@ function Field({
       </span>
       {children}
     </label>
+  );
+}
+
+function PaymentFeature({
+  title,
+  detail,
+  pending = false,
+}: {
+  title: string;
+  detail: string;
+  pending?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "rounded-[2px] border px-3 py-3",
+        pending
+          ? "border-dashed border-[color:var(--color-ink-3)] opacity-70"
+          : "border-[color:var(--color-brass)]/35 bg-[color:var(--color-brass)]/5"
+      )}
+    >
+      <p className="font-[family-name:var(--font-body)] text-sm font-medium text-[color:var(--color-bone)]">
+        {title}
+      </p>
+      <p className="mt-1 text-xs text-[color:var(--color-mute)]">{detail}</p>
+    </div>
   );
 }
 

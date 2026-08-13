@@ -5,6 +5,7 @@ import { useCart } from "@/lib/cart/context";
 import { useI18n } from "@/lib/i18n/provider";
 import { CartMoney } from "@/components/cart/CartMoney";
 import { cn } from "@/lib/utils";
+import { YandexPayWidget } from "@/components/yandex-pay/YandexPayWidget";
 
 export function CartView() {
   const { t } = useI18n();
@@ -79,25 +80,37 @@ export function CartView() {
                 </p>
               )}
               <div className="mt-4 flex flex-wrap items-center gap-4">
-                <label className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
-                  {t("cart.qty")}
-                  <select
-                    value={item.quantity}
-                    disabled={loading}
-                    onChange={(e) =>
-                      updateLineQuantity(item.id, Number(e.target.value))
-                    }
-                    className="rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-2 py-1 text-[color:var(--color-bone)]"
-                  >
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20, 24].map(
-                      (n) => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
-                      )
-                    )}
-                  </select>
-                </label>
+                <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+                  <span>{t("cart.qty")}</span>
+                  <div className="flex items-center rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)]">
+                    <button
+                      type="button"
+                      disabled={loading || item.quantity <= 1}
+                      onClick={() =>
+                        updateLineQuantity(item.id, Math.max(1, item.quantity - 1))
+                      }
+                      className="flex h-8 w-8 items-center justify-center text-base text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-ink-3)] hover:text-[color:var(--color-brass)] disabled:cursor-not-allowed disabled:opacity-30"
+                      aria-label={t("product.decrease")}
+                    >
+                      −
+                    </button>
+                    <span
+                      className="min-w-9 border-x border-[color:var(--color-ink-3)] px-2 text-center text-xs text-[color:var(--color-bone)]"
+                      aria-live="polite"
+                    >
+                      {item.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => updateLineQuantity(item.id, item.quantity + 1)}
+                      className="flex h-8 w-8 items-center justify-center text-base text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-ink-3)] hover:text-[color:var(--color-brass)] disabled:cursor-not-allowed disabled:opacity-30"
+                      aria-label={t("product.increase")}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
                 <button
                   type="button"
                   disabled={loading}
@@ -153,6 +166,11 @@ export function CartView() {
               </dd>
             </div>
           </dl>
+
+          <YandexPayWidget
+            amount={cart?.total}
+            className="mt-5"
+          />
 
           {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
 

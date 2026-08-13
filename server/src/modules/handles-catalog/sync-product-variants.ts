@@ -41,6 +41,7 @@ export async function syncProductVariants(
     colorsJson?: string
     sizesJson?: string
     basePriceMajor?: number
+    sizePricesJson?: string
     skuPrefix?: string
     metadata?: Record<string, string>
   }
@@ -75,6 +76,7 @@ export async function syncProductVariants(
   if (overrides?.basePriceMajor != null) {
     md.handles_base_price = String(overrides.basePriceMajor)
   }
+  if (overrides?.sizePricesJson) md.handles_size_prices = overrides.sizePricesJson
   if (overrides?.skuPrefix) md.handles_sku_prefix = overrides.skuPrefix
 
   const handleSlug = (product.handle ?? "HANDLE").replace(/[^a-z0-9-]/gi, "-")

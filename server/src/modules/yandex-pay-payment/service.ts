@@ -100,6 +100,7 @@ export default class YandexPayPaymentProviderService extends AbstractPaymentProv
     const requestBody: Record<string, unknown> = {
       orderId: sessionId,
       currencyCode: "RUB",
+      isPrepayment: false,
       availablePaymentMethods:
         this.config.availablePaymentMethods?.length
           ? this.config.availablePaymentMethods

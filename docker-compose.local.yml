@@ -19,6 +19,9 @@ services:
       ADMIN_CORS: http://localhost:9000
       AUTH_CORS: http://localhost:3001,http://localhost:3000,http://localhost:9000
       VITE_BACKEND_URL: http://localhost:9000
+      YANDEX_PAY_API_URL: https://sandbox.pay.yandex.ru
+      YANDEX_PAY_API_KEY: ${YANDEX_PAY_TEST_API_KEY:-}
+      YANDEX_PAY_MERCHANT_ID: ${YANDEX_PAY_TEST_MERCHANT_ID:-}
 
   storefront:
     ports:
@@ -27,6 +30,9 @@ services:
       args:
         NEXT_PUBLIC_MEDUSA_BACKEND_URL: http://localhost:9000
         NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:-}
+        NEXT_PUBLIC_YANDEX_PAY_MERCHANT_ID: ${YANDEX_PAY_TEST_MERCHANT_ID:-}
+    environment:
+      NEXT_PUBLIC_YANDEX_PAY_MERCHANT_ID: ${YANDEX_PAY_TEST_MERCHANT_ID:-}
 
   nginx:
     profiles:

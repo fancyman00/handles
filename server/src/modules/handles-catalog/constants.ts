@@ -23,6 +23,7 @@ export const DEFAULT_HANDLES_SIZES_MM = [
 export const METADATA_COLORS = "handles_colors"
 export const METADATA_SIZES = "handles_sizes"
 export const METADATA_BASE_PRICE = "handles_base_price"
+export const METADATA_SIZE_PRICES = "handles_size_prices"
 export const METADATA_SKU_PREFIX = "handles_sku_prefix"
 export const METADATA_VARIANT_FINISH = "handles_finish"
 export const METADATA_VARIANT_SIZE_MM = "handles_size_mm"

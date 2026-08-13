@@ -4,6 +4,7 @@ import {
   METADATA_BASE_PRICE,
   METADATA_COLORS,
   METADATA_SIZES,
+  METADATA_SIZE_PRICES,
   METADATA_SKU_PREFIX,
   type HandlesColorDef,
 } from "./constants"
@@ -12,6 +13,7 @@ export type HandlesCatalogConfig = {
   colors: HandlesColorDef[]
   sizesMm: number[]
   basePriceMajor: number
+  sizePricesMajor: Record<string, number>
   skuPrefix: string
 }
 
@@ -88,6 +90,7 @@ export function parseCatalogConfig(
   const sizesMm = parseSizesFromMetadata(md)
   const baseRaw = readMetaString(md, METADATA_BASE_PRICE)
   const basePriceMajor = baseRaw ? Number(baseRaw) : 86
+  const sizePricesMajor = parseSizePricesFromMetadata(md)
   const skuPrefix =
     readMetaString(md, METADATA_SKU_PREFIX)?.toUpperCase() ||
     fallbackSkuPrefix.toUpperCase()
@@ -96,8 +99,31 @@ export function parseCatalogConfig(
     colors,
     sizesMm,
     basePriceMajor: Number.isFinite(basePriceMajor) ? basePriceMajor : 86,
+    sizePricesMajor,
     skuPrefix,
   }
+}
+
+export function parseSizePricesFromMetadata(
+  md: Record<string, unknown> | null | undefined
+): Record<string, number> {
+  const raw = readMetaString(md, METADATA_SIZE_PRICES)
+  if (!raw) return {}
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {}
+    return Object.fromEntries(
+      Object.entries(parsed as Record<string, unknown>)
+        .map(([size, price]) => [String(Math.round(Number(size))), Number(price)] as const)
+        .filter(([size, price]) => Number(size) > 0 && Number.isFinite(price) && price > 0)
+    )
+  } catch {
+    return {}
+  }
+}
+
+export function serializeSizePrices(prices: Record<string, number>): string {
+  return JSON.stringify(prices)
 }
 
 export function serializeColors(colors: HandlesColorDef[]): string {

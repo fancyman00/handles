@@ -233,6 +233,15 @@ body {
   -webkit-backdrop-filter: blur(14px) saturate(140%);
 }
 
+.yandex-pay-widget-host {
+  min-height: 76px;
+  max-width: 100%;
+}
+
+.yandex-pay-widget-host .ya-pay-widget {
+  width: 100% !important;
+}
+
 /* Noise texture on surfaces */
 .noise {
   position: relative;

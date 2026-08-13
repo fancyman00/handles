@@ -55,13 +55,13 @@ export function CursorHalo() {
       <div
         ref={ref}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[90] -ml-4 -mt-4 hidden size-8 rounded-full border mix-blend-difference transition-[transform,border-color] duration-100 ease-out md:block"
+        className="pointer-events-none fixed left-0 top-0 z-[110] -ml-4 -mt-4 hidden size-8 rounded-full border mix-blend-difference transition-[transform,border-color] duration-100 ease-out md:block"
         style={{ transform: "translate(-100px, -100px)" }}
       />
       <div
         ref={targetRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[90] -ml-0.5 -mt-0.5 hidden size-1 rounded-full bg-[color:var(--color-brass)] md:block"
+        className="pointer-events-none fixed left-0 top-0 z-[110] -ml-0.5 -mt-0.5 hidden size-1 rounded-full bg-[color:var(--color-brass)] md:block"
         style={{ transform: "translate(-100px, -100px)" }}
       />
     </>

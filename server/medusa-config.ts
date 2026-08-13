@@ -182,7 +182,7 @@ export default defineConfig({
                     apiKey: process.env.YANDEX_PAY_API_KEY,
                     storefrontUrl: STOREFRONT_URL,
                     availablePaymentMethods: (
-                      process.env.YANDEX_PAY_METHODS || "CARD"
+                      process.env.YANDEX_PAY_METHODS || "SPLIT,CARD"
                     ).split(",").map((method) => method.trim()).filter(Boolean),
                     timeoutMs: Number(process.env.YANDEX_PAY_TIMEOUT_MS || 10000),
                     taxCode: process.env.YANDEX_PAY_TAX_CODE

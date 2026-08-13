@@ -33,6 +33,8 @@ type CartContextValue = {
   updateLineQuantity: (lineId: string, quantity: number) => Promise<void>;
   removeLine: (lineId: string) => Promise<void>;
   updateCart: (body: HttpTypes.StoreUpdateCart) => Promise<void>;
+  applyPromoCode: (code: string) => Promise<void>;
+  removePromoCode: (code: string) => Promise<void>;
   addShippingMethod: (
     optionId: string,
     data?: Record<string, unknown>
@@ -197,6 +199,54 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [withCartMutation]
   );
 
+  const setPromoCodes = useCallback(
+    async (promoCodes: string[]) => {
+      await updateCart({ promo_codes: promoCodes });
+    },
+    [updateCart]
+  );
+
+  const applyPromoCode = useCallback(
+    async (code: string) => {
+      const normalizedCode = code.trim().toUpperCase();
+      if (!normalizedCode) return;
+
+      const currentCodes = (cart?.promotions ?? [])
+        .filter((promotion) => !promotion.is_automatic)
+        .map((promotion) => promotion.code?.trim())
+        .filter(
+          (promotionCode): promotionCode is string => Boolean(promotionCode)
+        );
+
+      if (
+        currentCodes.some(
+          (promotionCode) => promotionCode.toUpperCase() === normalizedCode
+        )
+      ) {
+        return;
+      }
+
+      await setPromoCodes([...currentCodes, normalizedCode]);
+    },
+    [cart?.promotions, setPromoCodes]
+  );
+
+  const removePromoCode = useCallback(
+    async (code: string) => {
+      const normalizedCode = code.trim().toUpperCase();
+      const remainingCodes = (cart?.promotions ?? [])
+        .filter((promotion) => !promotion.is_automatic)
+        .map((promotion) => promotion.code?.trim())
+        .filter(
+          (promotionCode): promotionCode is string =>
+            typeof promotionCode === "string" &&
+            promotionCode.toUpperCase() !== normalizedCode
+        );
+      await setPromoCodes(remainingCodes);
+    },
+    [cart?.promotions, setPromoCodes]
+  );
+
   const addShippingMethod = useCallback(
     async (optionId: string, data?: Record<string, unknown>) => {
       await withCartMutation((cartId) =>
@@ -301,6 +351,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateLineQuantity,
       removeLine,
       updateCart,
+      applyPromoCode,
+      removePromoCode,
       addShippingMethod,
       initiatePayment,
       completeCheckout,
@@ -319,6 +371,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateLineQuantity,
       removeLine,
       updateCart,
+      applyPromoCode,
+      removePromoCode,
       addShippingMethod,
       initiatePayment,
       completeCheckout,

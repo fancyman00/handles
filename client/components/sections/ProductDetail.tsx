@@ -14,6 +14,7 @@ import {
 } from "@/lib/handles";
 import { formatPrice } from "@/lib/utils";
 import { AddToBagButton } from "@/components/cart/AddToBagButton";
+import { YandexPayWidget } from "@/components/yandex-pay/YandexPayWidget";
 import { HandleCard } from "@/components/HandleCard";
 import { Reveal } from "@/components/Reveal";
 import { useI18n } from "@/lib/i18n/provider";
@@ -272,20 +273,26 @@ export function ProductDetail({ handle, allHandles }: Props) {
               </span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {sizeOptions.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCentres(c)}
-                  className={`flex-1 rounded-[2px] border py-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] transition ${
-                    centres === c
-                      ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/10 text-[color:var(--color-brass)]"
-                      : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-2)] hover:border-[color:var(--color-brass)]/50"
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
+              {sizeOptions.map((c) => {
+                const variant = pickVariantForHandle(handle, finishId, c);
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setCentres(c)}
+                    className={`min-w-[92px] flex-1 rounded-[2px] border px-2 py-3 font-[family-name:var(--font-mono)] uppercase transition ${
+                      centres === c
+                        ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/10 text-[color:var(--color-brass)]"
+                        : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-2)] hover:border-[color:var(--color-brass)]/50"
+                    }`}
+                  >
+                    <span className="block text-[10px] tracking-[0.22em]">{c} мм</span>
+                    <span className="mt-1 block text-[9px] tracking-[0.08em] opacity-75">
+                      {formatPrice(variant?.price ?? handle.price, variant?.currency ?? handle.currency)}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -303,6 +310,10 @@ export function ProductDetail({ handle, allHandles }: Props) {
                   {t("product.tax")}
                 </p>
               </div>
+              <YandexPayWidget
+                amount={unitPrice * qty}
+                className="mt-4 max-w-md"
+              />
             </div>
 
             <div className="flex items-center gap-2 rounded-[2px] border border-[color:var(--color-ink-3)] p-1">

@@ -10,9 +10,11 @@ export function Footer() {
 
   return (
     <footer className="relative mt-40 overflow-hidden border-t border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)]">
-      <MarqueeStrip items={tList("footer.marqueeCities")} size="sm" />
+      <div className="relative z-10">
+        <MarqueeStrip items={tList("footer.marqueeCities")} size="sm" />
+      </div>
 
-      <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-12 px-6 pb-10 pt-20 md:grid-cols-12 md:px-12">
+      <div className="relative z-10 mx-auto grid max-w-[1600px] grid-cols-1 gap-12 px-6 pb-10 pt-20 md:grid-cols-12 md:px-12">
         <div className="md:col-span-5">
           <h3 className="font-[family-name:var(--font-editorial)] text-5xl italic leading-[0.95] tracking-tight md:text-7xl">
             {t("footer.headA")}
@@ -88,7 +90,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-[1600px] items-end justify-between gap-4 border-t border-[color:var(--color-ink-3)] px-6 py-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)] md:px-12">
+      <div className="relative z-10 mx-auto flex max-w-[1600px] items-end justify-between gap-4 border-t border-[color:var(--color-ink-3)] px-6 py-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)] md:px-12">
         <span>{t("footer.rights")}</span>
         <span className="hidden md:inline">{t("footer.builtIn")}</span>
         <span className="text-[color:var(--color-brass)]">
@@ -98,7 +100,7 @@ export function Footer() {
 
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-40 left-1/2 -translate-x-1/2 select-none font-[family-name:var(--font-display)] text-[40vw] font-bold leading-none tracking-tighter text-[color:var(--color-ink-3)]"
+        className="pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center overflow-hidden whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(12rem,36vw,38rem)] font-bold leading-none tracking-tighter text-[color:var(--color-bone)] opacity-[0.025]"
       >
         {t("brand.wordmarkBig")}
       </div>

@@ -14,6 +14,7 @@ import {
 import {
   parseCatalogConfig,
   serializeColors,
+  serializeSizePrices,
   serializeSizes,
 } from "../../modules/handles-catalog/parse-config"
 
@@ -119,6 +120,14 @@ const ProductHandlesCatalogWidget = ({
   const [colors, setColors] = useState<HandlesColorDef[]>(initial.colors)
   const [sizes, setSizes] = useState(initial.sizesMm.join(", "))
   const [basePrice, setBasePrice] = useState(String(initial.basePriceMajor))
+  const [sizePrices, setSizePrices] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      initial.sizesMm.map((size) => [
+        String(size),
+        String(initial.sizePricesMajor[String(size)] ?? initial.basePriceMajor),
+      ])
+    )
+  )
   const [skuPrefix, setSkuPrefix] = useState(initial.skuPrefix)
   const [details, setDetails] = useState<DetailsForm>(() => readDetails(product))
   const [photos, setPhotos] = useState<string[]>(
@@ -133,6 +142,14 @@ const ProductHandlesCatalogWidget = ({
     setColors(config.colors)
     setSizes(config.sizesMm.join(", "))
     setBasePrice(String(config.basePriceMajor))
+    setSizePrices(
+      Object.fromEntries(
+        config.sizesMm.map((size) => [
+          String(size),
+          String(config.sizePricesMajor[String(size)] ?? config.basePriceMajor),
+        ])
+      )
+    )
     setSkuPrefix(config.skuPrefix)
     setDetails(readDetails(product))
     setPhotos(product.images?.map((image) => image.url).filter(Boolean) ?? [])
@@ -158,12 +175,18 @@ const ProductHandlesCatalogWidget = ({
       setMessage(null)
 
       const price = Number(basePrice)
+      const parsedSizePrices = Object.fromEntries(
+        parsedSizes.map((size) => [String(size), Number(sizePrices[String(size)] ?? price)])
+      )
       if (!details.title.trim()) throw new Error("Укажите название товара.")
       if (!Number.isFinite(price) || price <= 0) throw new Error("Укажите цену больше нуля.")
       if (!colors.length || colors.some((color) => !color.id.trim() || !color.label.trim())) {
         throw new Error("У каждого покрытия должны быть код и название.")
       }
       if (!parsedSizes.length) throw new Error("Добавьте хотя бы один размер.")
+      if (Object.values(parsedSizePrices).some((value) => !Number.isFinite(value) || value <= 0)) {
+        throw new Error("Укажите корректную цену для каждого размера.")
+      }
 
       await sdk.admin.product.update(product.id, {
         title: details.title.trim(),
@@ -190,6 +213,7 @@ const ProductHandlesCatalogWidget = ({
             ),
             sizesJson: serializeSizes(parsedSizes),
             basePriceMajor: price,
+            sizePricesJson: serializeSizePrices(parsedSizePrices),
             skuPrefix: skuPrefix.trim().toUpperCase(),
             metadata: {
               handles_shape: details.shape,
@@ -376,7 +400,32 @@ const ProductHandlesCatalogWidget = ({
         <Field label="Межосевые размеры, мм — через запятую"><Input value={sizes} onChange={(event) => setSizes(event.target.value)} placeholder="96, 128, 160, 192" /></Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Префикс SKU"><Input value={skuPrefix} onChange={(event) => setSkuPrefix(event.target.value)} placeholder="MERIDIAN" /></Field>
-          <Field label="Цена за штуку"><Input type="number" min={0.01} step="0.01" value={basePrice} onChange={(event) => setBasePrice(event.target.value)} /></Field>
+          <Field label="Цена по умолчанию"><Input type="number" min={0.01} step="0.01" value={basePrice} onChange={(event) => setBasePrice(event.target.value)} /></Field>
+        </div>
+
+        <div className="border-ui-border-base rounded-md border p-3">
+          <Label>Индивидуальная цена по размеру</Label>
+          <Text size="small" className="text-ui-fg-subtle mt-1">
+            Цена применяется ко всем покрытиям выбранного размера.
+          </Text>
+          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
+            {parsedSizes.map((size) => (
+              <Field key={size} label={`${size} мм`}>
+                <Input
+                  type="number"
+                  min={0.01}
+                  step="0.01"
+                  value={sizePrices[String(size)] ?? basePrice}
+                  onChange={(event) =>
+                    setSizePrices((current) => ({
+                      ...current,
+                      [String(size)]: event.target.value,
+                    }))
+                  }
+                />
+              </Field>
+            ))}
+          </div>
         </div>
 
         <Text size="small" className="text-ui-fg-subtle">Сейчас: <strong>{product.variants?.length ?? 0}</strong> · после сохранения: <strong>{colors.length * parsedSizes.length}</strong> вариантов</Text>

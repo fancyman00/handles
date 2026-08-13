@@ -26,6 +26,7 @@ export function buildDesiredVariants(
 
   for (const color of config.colors) {
     for (const sizeMm of config.sizesMm) {
+      const sizePrice = config.sizePricesMajor[String(sizeMm)] ?? basePrice
       const sizeLabel = sizeOptionValue(sizeMm)
       const sku = `${config.skuPrefix}-${color.id}-${sizeMm}`.toUpperCase()
       out.push({
@@ -35,7 +36,7 @@ export function buildDesiredVariants(
           [OPTION_COLOR]: color.label,
           [OPTION_SIZE]: sizeLabel,
         },
-        prices: [{ amount: basePrice, currency_code: currencyCode }],
+        prices: [{ amount: sizePrice, currency_code: currencyCode }],
         metadata: {
           [METADATA_VARIANT_FINISH]: color.id,
           [METADATA_VARIANT_SIZE_MM]: String(sizeMm),

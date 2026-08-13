@@ -41,7 +41,7 @@ export function Nav() {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-500",
+        "fixed inset-x-0 top-0 z-[100] transition-all duration-500",
         scrolled ? "py-3" : "py-5"
       )}
     >
@@ -57,7 +57,7 @@ export function Nav() {
           href="/"
           className="group flex items-baseline gap-3 font-[family-name:var(--font-editorial)]"
         >
-          <span className="text-logo-neutral text-2xl italic leading-none tracking-tight">
+          <span className="text-2xl italic leading-none tracking-tight text-[color:var(--color-bone)]">
             {t("brand.wordmark")}
           </span>
           <span className="hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)] sm:inline">

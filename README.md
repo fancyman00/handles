@@ -162,6 +162,14 @@ When `NEXT_PUBLIC_MEDUSA_BACKEND_URL` and `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` a
 
 Without Medusa keys, the catalogue still renders from `client/lib/handles.ts`, but add-to-bag is disabled.
 
+### Promo codes
+
+The owner can create, schedule, limit, disable, and delete promo codes in Medusa Admin under
+**Promotions**. Choose the promotion type and currency/percentage value, then add the desired
+code under its campaign/application settings. Customers can apply or remove active codes in
+the order summary on `/checkout`; Medusa validates all dates, usage limits, customer/product
+rules, and calculates the discount server-side before payment.
+
 ### Medusa setup required for checkout
 
 1. **Region** with at least one country (match `NEXT_PUBLIC_DEFAULT_REGION`, e.g. `ru` or `de`).
@@ -234,6 +242,21 @@ Backend создаёт заказ через Merchant API Яндекс Пэй и
 защищённую платёжную страницу. После возврата checkout проверяет статус заказа
 напрямую через API Яндекса; параметрам redirect URL без серверной проверки он не
 доверяет.
+
+Для бейджей кешбэка/скидок и Сплита также задайте `YANDEX_PAY_MERCHANT_ID`. В
+локальном sandbox используйте `YANDEX_PAY_TEST_MERCHANT_ID` и
+`YANDEX_PAY_TEST_API_KEY`. Для показа обоих способов оплаты укажите
+`YANDEX_PAY_METHODS=SPLIT,CARD`.
+
+Callback URL для личного кабинета Яндекс Пэй:
+
+```text
+https://xn--k1aecbo.xn--p1ai
+```
+
+Путь `/v1/webhook` добавляется Яндексом автоматически. Backend проверяет JWT-подпись
+через JWK соответствующего окружения и сверяет Merchant ID перед передачей события
+платёжному модулю Medusa.
 
 Получите Merchant API key в личном кабинете Яндекс Пэй и заполните `.env`:
 
