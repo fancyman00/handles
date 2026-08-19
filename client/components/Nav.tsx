@@ -66,7 +66,7 @@ export function Nav() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-5 md:flex 3xl:gap-8">
           {items.map((it) => (
             <Link
               key={it.href}
@@ -84,7 +84,7 @@ export function Nav() {
 
         <div className="flex items-center gap-3">
           <LocaleSwitcher />
-          <span className="hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)] lg:inline">
+          <span className="hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)] 3xl:inline">
             {time}
           </span>
           <BagLink />

@@ -57,10 +57,9 @@ export function Studio({ handles }: { handles: Handle[] }) {
     handles[0]?.dimensions.length
   );
   const [showSpec, setShowSpec] = useState(false);
-  const [bg, setBg] = useState<"studio" | "apartment" | "workshop">("studio");
   const [resetKey, setResetKey] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [showMountDebug, setShowMountDebug] = useState(true);
+  const [showMountDebug, setShowMountDebug] = useState(false);
   const [pairMountDebug, setPairMountDebug] = useState<HandleMountDebug>(DEFAULT_HANDLE_MOUNT_DEBUG);
   const [drawerMountDebug, setDrawerMountDebug] = useState<HandleMountDebug>(DEFAULT_DRAWER_HANDLE_MOUNT_DEBUG);
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -110,12 +109,6 @@ export function Studio({ handles }: { handles: Handle[] }) {
     oak: t("studio.wOak"),
     ash: t("studio.wAsh"),
     ebony: t("studio.wEbony"),
-  };
-
-  const ENV_LABELS: Record<string, string> = {
-    studio: t("studio.envStudio"),
-    apartment: t("studio.envApartment"),
-    workshop: t("studio.envWorkshop"),
   };
 
   const representativeHandle = useMemo(
@@ -168,7 +161,6 @@ export function Studio({ handles }: { handles: Handle[] }) {
       [t("studio.sCabinet"), cabinetOption.label],
       [t("studio.sFurn"), `${t("studio.sFurnAxes")} · ${cabinetSizeLabel}`],
       [t("studio.sWood"), WOOD_LABELS[wood.id]],
-      [t("studio.sScene"), ENV_LABELS[bg]],
       [t("studio.sRef"), `LONSO-${representativeHandle.slug}`],
       [t("studio.quantity"), String(handleCount)],
       [t("studio.total"), formatPrice(representativeHandle.price * handleCount, representativeHandle.currency)],
@@ -191,28 +183,28 @@ export function Studio({ handles }: { handles: Handle[] }) {
     <div className="pt-24">
       <LocalizedDocumentTitle translationKey="pageTitle.studio" />
       {/* header */}
-      <section className="mx-auto max-w-[1800px] px-6 pb-8 md:px-12">
-        <div className="flex flex-wrap items-end justify-between gap-8">
-          <div>
+      <section className="mx-auto max-w-[1360px] px-6 pb-8 md:px-12 3xl:max-w-[1800px]">
+        <div className="grid items-end gap-6 md:grid-cols-12 md:gap-10">
+          <div className="md:col-span-7">
             <p className="mb-3 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
               {t("studio.kicker")}
             </p>
-            <h1 className="font-[family-name:var(--font-editorial)] text-5xl leading-[0.95] tracking-tight text-[color:var(--color-bone)] md:text-7xl">
+            <h1 className="font-[family-name:var(--font-editorial)] text-5xl leading-[0.95] tracking-tight text-[color:var(--color-bone)] md:text-6xl 3xl:text-7xl">
               {t("studio.titleA")}{" "}
               <em className="italic text-brass-gradient">
                 {t("studio.titleEm")}
               </em>
             </h1>
           </div>
-          <p className="max-w-lg font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)] md:text-base">
+          <p className="max-w-lg font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)] md:col-span-5 md:text-base">
             {t("studio.body")}
           </p>
         </div>
       </section>
 
       {/* Workbench */}
-      <section className="mx-auto grid max-w-[1800px] grid-cols-1 gap-6 px-6 pb-28 md:grid-cols-12 md:px-12">
+      <section className="mx-auto grid max-w-[1360px] grid-cols-1 gap-8 px-6 pb-28 md:grid-cols-12 md:px-12 3xl:max-w-[1800px] 3xl:gap-6">
         {/* Left — controls */}
         <aside className="md:col-span-3 md:sticky md:top-28 md:h-fit">
           <div className="rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-5">
@@ -312,26 +304,6 @@ export function Studio({ handles }: { handles: Handle[] }) {
             <p className="mt-2 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
               {WOOD_LABELS[wood.id]}
             </p>
-
-            <SideHeader idx="03" title={t("studio.s3")} className="mt-8" />
-            <div className="mt-3 grid grid-cols-3 gap-1">
-              {(["studio", "apartment", "workshop"] as const).map((b) => (
-                <button
-                  key={b}
-                  type="button"
-                  onClick={() => setBg(b)}
-                  aria-pressed={bg === b}
-                  className={cn(
-                    "rounded-[2px] border px-2 py-2 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.22em] transition",
-                    bg === b
-                      ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/10 text-[color:var(--color-brass)]"
-                      : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-2)] hover:border-[color:var(--color-brass)]/50"
-                  )}
-                >
-                  {ENV_LABELS[b]}
-                </button>
-              ))}
-            </div>
           </div>
         </aside>
 
@@ -339,7 +311,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
         <div className="md:col-span-6">
           <div
             ref={sceneRef}
-            className="relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[#1c1e20] fullscreen:aspect-auto fullscreen:h-screen fullscreen:w-screen fullscreen:rounded-none fullscreen:border-0"
+            className="relative aspect-[4/3] w-full max-h-[min(70vh,520px)] overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[#1c1e20] fullscreen:aspect-auto fullscreen:h-screen fullscreen:max-h-none fullscreen:w-screen fullscreen:rounded-none fullscreen:border-0 3xl:aspect-[4/5] 3xl:max-h-none"
           >
             <FurnitureScene
               cabinet={cabinet}
@@ -347,7 +319,6 @@ export function Studio({ handles }: { handles: Handle[] }) {
               woodId={wood.id}
               shape={shape}
               finish={finish}
-              background={bg}
               modelUrl={
                 defaultEdgePullModelUrl(shape) ?? representativeHandle.modelUrl
               }
@@ -468,7 +439,6 @@ export function Studio({ handles }: { handles: Handle[] }) {
                       value={`${t("studio.sFurnAxes")} · ${cabinetSizeLabel}`}
                     />
                     <Spec label={t("studio.sWood")} value={WOOD_LABELS[wood.id]} />
-                    <Spec label={t("studio.sScene")} value={ENV_LABELS[bg]} />
                     <Spec
                       label={t("studio.sRef")}
                       value={`LONSO-${representativeHandle.slug}`}
@@ -483,7 +453,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
         {/* Right — handle / finish */}
         <aside className="md:col-span-3 md:sticky md:top-28 md:h-fit">
           <div className="rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-5">
-            <SideHeader idx="04" title={t("studio.s4")} />
+            <SideHeader idx="03" title={t("studio.s4")} />
             <div className="mt-4 grid grid-cols-2 gap-2">
               {handles.map((handle) => (
                 <button
@@ -515,7 +485,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
               ))}
             </div>
 
-            <SideHeader idx="05" title={t("studio.s5")} className="mt-8" />
+            <SideHeader idx="04" title={t("studio.s5")} className="mt-8" />
             <div className="mt-3 space-y-1.5">
               {finishOptions.map((option) => {
                 const f = getFinish(option.id);
@@ -557,7 +527,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
               })}
             </div>
 
-            <SideHeader idx="06" title={t("product.centres")} className="mt-8" />
+            <SideHeader idx="05" title={t("product.centres")} className="mt-8" />
             <div className="mt-3 grid grid-cols-3 gap-2">
               {sizeOptions.map((size) => (
                 <button

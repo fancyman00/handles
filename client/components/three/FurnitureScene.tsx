@@ -3,7 +3,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   AdaptiveDpr,
-  ContactShadows,
   OrbitControls,
   RoundedBox,
   SoftShadows,
@@ -42,7 +41,6 @@ type Props = {
   woodId?: string;
   shape: HandleShape;
   finish: Finish;
-  background?: "studio" | "apartment" | "workshop";
   modelUrl?: string | null;
   textureUrl?: string | null;
   resetKey?: number;
@@ -86,19 +84,12 @@ export function FurnitureScene({
   woodId,
   shape,
   finish,
-  background = "studio",
   modelUrl,
   textureUrl,
   resetKey = 0,
   handleLengthMm = 196,
   mountDebug = DEFAULT_HANDLE_MOUNT_DEBUG,
 }: Props) {
-  const [floorColor, setFloorColor] = useState("#2c2a28");
-
-  useEffect(() => {
-    setFloorColor(background === "workshop" ? "#2a2c2e" : "#2c2a28");
-  }, [background]);
-
   const lookAtY =
     cabinet === "wardrobe" ? 1.08 : cabinet === "drawer" ? 0.52 : 0.48;
 
@@ -122,10 +113,10 @@ export function FurnitureScene({
       <color attach="background" args={["#1c1e20"]} />
       <SoftShadows size={18} samples={12} focus={0.65} />
 
-      <SceneLights background={background} />
+      <SceneLights />
 
       <Suspense fallback={null}>
-        <FloorAndRoom background={background} floorColor={floorColor} />
+        <FloorAndRoom />
         <Cabinet
           kind={cabinet}
           woodColor={woodColor}
@@ -138,26 +129,11 @@ export function FurnitureScene({
           mountDebug={mountDebug}
         />
 
-        <ContactShadows
-          position={[0, FLOOR_Y + 0.001, 0]}
-          opacity={0.4}
-          scale={6}
-          blur={2.6}
-          far={2.8}
-          color="#000"
-        />
-
         <SceneEnvironment
-          preset={
-            background === "workshop"
-              ? "warehouse"
-              : "apartment"
-          }
+          preset="apartment"
           background
-          blur={background === "studio" ? 0.72 : 0.55}
-          environmentIntensity={
-            background === "studio" ? 0.42 : background === "apartment" ? 0.5 : 0.36
-          }
+          blur={0.72}
+          environmentIntensity={0.42}
         />
       </Suspense>
 
@@ -190,26 +166,15 @@ function cameraPos(cabinet: CabinetKind): [number, number, number] {
   return [1.22, 0.68, 1.78];
 }
 
-function SceneLights({
-  background,
-}: {
-  background: "studio" | "apartment" | "workshop";
-}) {
-  const key =
-    background === "apartment"
-      ? { pos: [-2.4, 2.6, 1.8] as const, color: "#ffe6c4", intensity: 1.15 }
-      : background === "workshop"
-        ? { pos: [1.2, 3.4, 1.1] as const, color: "#f2f0e8", intensity: 1.05 }
-        : { pos: [2.1, 3.2, 2.6] as const, color: "#fff4e3", intensity: 1.2 };
-
+function SceneLights() {
   return (
     <>
       <hemisphereLight args={["#e7eef6", "#2a241c", 0.28]} />
       <ambientLight intensity={0.12} />
       <directionalLight
-        position={key.pos}
-        intensity={key.intensity}
-        color={key.color}
+        position={[2.1, 3.2, 2.6]}
+        intensity={1.2}
+        color="#fff4e3"
         castShadow
         shadow-bias={-0.00015}
         shadow-normalBias={0.03}
@@ -971,108 +936,20 @@ function baseShapeLength(shape: HandleShape) {
 
 /* ------------------------------ Floor / Room ------------------------------ */
 
-function FloorAndRoom({
-  background,
-  floorColor,
-}: {
-  background: "studio" | "apartment" | "workshop";
-  floorColor: string;
-}) {
+function FloorAndRoom() {
   return (
-    <group>
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, FLOOR_Y - 0.001, 0]}
-        receiveShadow
-      >
-        <circleGeometry args={[2.8, 64]} />
-        <meshStandardMaterial
-          color={shift(floorColor, -6)}
-          roughness={0.86}
-          metalness={0.02}
-        />
-      </mesh>
-      {background === "apartment" && <ApartmentSet floorColor={floorColor} />}
-      {background === "workshop" && <WorkshopSet />}
-    </group>
-  );
-}
-
-function ApartmentSet({ floorColor }: { floorColor: string }) {
-  return (
-    <group>
-      <mesh
-        rotation={[-Math.PI / 2, 0, -0.06]}
-        position={[0.08, FLOOR_Y + 0.004, 0.12]}
-        receiveShadow
-      >
-        <planeGeometry args={[2.4, 1.85]} />
-        <meshStandardMaterial color="#7a6d5c" roughness={1} />
-      </mesh>
-      <group position={[-1.12, FLOOR_Y, -0.22]}>
-        <mesh castShadow position={[0, 0.42, 0]}>
-          <cylinderGeometry args={[0.16, 0.19, 0.04, 32]} />
-          <meshStandardMaterial color="#5a4432" roughness={0.65} />
-        </mesh>
-        <mesh castShadow position={[0, 0.22, 0]}>
-          <cylinderGeometry args={[0.014, 0.014, 0.4, 12]} />
-          <meshStandardMaterial
-            color="#252220"
-            metalness={0.55}
-            roughness={0.4}
-          />
-        </mesh>
-        <mesh position={[0, 0.64, 0]}>
-          <coneGeometry args={[0.13, 0.2, 32, 1, true]} />
-          <meshStandardMaterial
-            color="#c8b99e"
-            side={THREE.DoubleSide}
-            roughness={0.9}
-          />
-        </mesh>
-        <pointLight
-          position={[0, 0.6, 0]}
-          color="#ffd39a"
-          intensity={0.55}
-          distance={2.2}
-        />
-      </group>
-      <mesh position={[0.95, 1.15, -1.52]}>
-        <boxGeometry args={[0.48, 0.58, 0.02]} />
-        <meshStandardMaterial color="#292623" roughness={0.7} />
-      </mesh>
-      <mesh position={[0.95, 1.15, -1.505]}>
-        <planeGeometry args={[0.38, 0.48]} />
-        <meshStandardMaterial color={shift(floorColor, 26)} roughness={1} />
-      </mesh>
-    </group>
-  );
-}
-
-function WorkshopSet() {
-  return (
-    <group position={[-1.18, FLOOR_Y + 0.08, -0.42]}>
-      {[0.18, 0.5, 0.82].map((y) => (
-        <mesh key={y} position={[0, y, 0]} castShadow>
-          <boxGeometry args={[0.62, 0.028, 0.26]} />
-          <meshStandardMaterial
-            color="#262a2c"
-            metalness={0.65}
-            roughness={0.45}
-          />
-        </mesh>
-      ))}
-      {[-0.28, 0.28].map((x) => (
-        <mesh key={x} position={[x, 0.52, 0]} castShadow>
-          <boxGeometry args={[0.022, 0.92, 0.022]} />
-          <meshStandardMaterial
-            color="#1a1c1d"
-            metalness={0.75}
-            roughness={0.4}
-          />
-        </mesh>
-      ))}
-    </group>
+    <mesh
+      rotation={[-Math.PI / 2, 0, 0]}
+      position={[0, FLOOR_Y - 0.001, 0]}
+      receiveShadow
+    >
+      <circleGeometry args={[2.8, 64]} />
+      <meshStandardMaterial
+        color="#8a8e92"
+        roughness={0.9}
+        metalness={0}
+      />
+    </mesh>
   );
 }
 

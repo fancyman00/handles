@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -10,10 +10,23 @@ export const metadata: Metadata = {
   title: "LONSO — Atelier of Furniture Hardware",
   description:
     "LONSO crafts sculptural hardware for architects and the obsessed. Brass, bronze, oxidised steel — hand-finished, one at a time.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", type: "image/svg+xml" },
+      { url: "/icon/32", sizes: "32x32", type: "image/png" },
+      { url: "/icon/48", sizes: "48x48", type: "image/png" },
+      { url: "/icon/192", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     title: "LONSO — Atelier of Furniture Hardware",
     description: "Sculptural hardware for architects and the obsessed.",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#e6e8ea",
 };
 
 export default function RootLayout({

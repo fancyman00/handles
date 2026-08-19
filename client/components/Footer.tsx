@@ -82,7 +82,7 @@ export function Footer() {
             title={t("footer.colContact")}
             links={[
               ["hello@lonso.studio", "mailto:hello@lonso.studio"],
-              ["+46 40 123 45 67", "tel:+4640123467"],
+              ["+7 961 665 51 88", "tel:+79616655188"],
               ["Instagram", "#"],
               ["Pinterest", "#"],
             ]}

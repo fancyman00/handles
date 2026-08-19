@@ -46,13 +46,13 @@ export function HeroSection({ handles }: Props) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-        className="text-logo-neutral pointer-events-none absolute left-[42%] top-[10%] z-[5] hidden -translate-x-1/2 whitespace-nowrap font-[family-name:var(--font-display)] text-[18vw] font-light leading-none tracking-[-0.05em] opacity-35 select-none md:block"
+        className="text-logo-neutral pointer-events-none absolute left-[32%] top-[16%] z-[5] hidden -translate-x-1/2 whitespace-nowrap font-[family-name:var(--font-display)] text-[min(14vw,9.5rem)] font-light leading-none tracking-[-0.05em] opacity-[0.18] select-none md:block 3xl:left-[42%] 3xl:top-[10%] 3xl:text-[18vw] 3xl:opacity-35"
         style={{ fontVariationSettings: "'opsz' 144, 'SOFT' 100, 'WONK' 1" }}
       >
         {t("brand.wordmark")}
       </motion.h1>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] items-start justify-between gap-8 px-6 md:px-12">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] items-start justify-between gap-8 px-6 md:px-12 3xl:max-w-none 3xl:px-16">
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -80,8 +80,8 @@ export function HeroSection({ handles }: Props) {
         </motion.div>
       </div>
 
-      <div className="relative z-10 mt-auto grid w-full grid-cols-1 items-end gap-10 pb-10 md:grid-cols-12 md:pb-16">
-        <div className="relative col-span-1 z-10 px-6 md:col-span-7 md:px-12">
+      <div className="relative z-10 mx-auto mt-auto grid w-full max-w-[1600px] grid-cols-1 items-end gap-10 px-0 pb-10 md:grid-cols-12 md:pb-16 3xl:max-w-none">
+        <div className="relative col-span-1 z-10 px-6 md:col-span-6 md:px-12 3xl:col-span-7">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -92,7 +92,7 @@ export function HeroSection({ handles }: Props) {
             {t("hero.kicker")}
           </motion.p>
 
-          <h2 className="font-[family-name:var(--font-editorial)] text-[clamp(3rem,9vw,9rem)] leading-[0.9] tracking-tight text-[color:var(--color-bone)]">
+          <h2 className="font-[family-name:var(--font-editorial)] text-[clamp(2.6rem,4.8vw,5.6rem)] leading-[0.92] tracking-tight text-[color:var(--color-bone)] 3xl:text-[clamp(3rem,9vw,9rem)] 3xl:leading-[0.9]">
             <span className="rise">
               <span style={{ animationDelay: "0.25s" }}>
                 {t("hero.titleA")}
@@ -145,12 +145,12 @@ export function HeroSection({ handles }: Props) {
           </motion.div>
         </div>
 
-        <div className="relative col-span-1 z-0 px-6 md:col-span-5 md:px-6 md:pr-12">
+        <div className="relative col-span-1 z-0 px-6 md:col-span-6 md:px-6 md:pr-12 3xl:col-span-5">
           <motion.div
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.4, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="relative ml-auto aspect-[4/5] w-full max-w-[760px] overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)]"
+            className="relative ml-auto aspect-[4/5] w-full max-w-[520px] overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] 3xl:max-w-[760px]"
           >
             <Handle3D
               handle={heroHandle}

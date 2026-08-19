@@ -1,10 +1,10 @@
-const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#101112"/><path d="M19 16v32h26v-7H27V16z" fill="#b59a63"/></svg>`;
+import { BRAND_MARK_SVG } from "@/lib/brand-mark";
 
 export function GET() {
-  return new Response(ICON, {
+  return new Response(BRAND_MARK_SVG, {
     headers: {
       "Content-Type": "image/svg+xml",
-      "Cache-Control": "public, max-age=86400",
+      "Cache-Control": "public, max-age=3600, must-revalidate",
     },
   });
 }

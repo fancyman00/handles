@@ -21,6 +21,9 @@
 
   --shadow-brass: 0 1px 0 rgba(175, 182, 190, 0.38) inset,
     0 20px 40px -20px rgba(74, 80, 88, 0.5);
+
+  /* 1920 and 2560 currently share 2xl. 3xl keeps the wide composition. */
+  --breakpoint-3xl: 2400px;
 }
 
 :root {
