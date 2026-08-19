@@ -15,9 +15,9 @@ export const DEFAULT_HANDLES_COLORS: HandlesColorDef[] = [
   { id: "copper", label: "Copper" },
 ]
 
-/** Mounting centres (mm) — 10 sizes. */
+/** Mounting centres (mm) from the edge-pull industrial-design spec. */
 export const DEFAULT_HANDLES_SIZES_MM = [
-  96, 104, 112, 120, 128, 160, 192, 224, 256, 288,
+  146, 196, 296, 396, 496, 596, 800, 1000, 1180,
 ] as const
 
 export const METADATA_COLORS = "handles_colors"

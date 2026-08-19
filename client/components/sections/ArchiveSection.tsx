@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import type { Handle } from "@/lib/handles";
+import { translateCollection } from "@/lib/handles";
 import { Reveal } from "@/components/Reveal";
 import { formatPrice } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
@@ -66,7 +67,7 @@ export function ArchiveSection({ handles }: Props) {
                   </div>
                 </div>
                 <div className="col-span-4 hidden font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:col-span-3 md:block">
-                  {h.collection}
+                  {translateCollection(h.collection, t)}
                 </div>
                 <div className="col-span-4 hidden font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:col-span-2 md:block">
                   {h.designer}

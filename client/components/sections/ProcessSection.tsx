@@ -1,7 +1,5 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
 import { Reveal } from "@/components/Reveal";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -17,16 +15,8 @@ export function ProcessSection() {
     { n: "06", key: "s6" },
   ];
 
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const x = useTransform(scrollYProgress, [0.1, 0.9], ["0%", "-55%"]);
-
   return (
     <section
-      ref={ref}
       className="relative overflow-hidden border-t border-[color:var(--color-ink-3)] py-28 md:py-40"
     >
       <div className="mx-auto mb-16 max-w-[1600px] px-6 md:px-12">
@@ -50,10 +40,7 @@ export function ProcessSection() {
       </div>
 
       <div className="relative h-[420px]">
-        <motion.div
-          style={{ x }}
-          className="flex gap-6 pl-6 pr-[30vw] md:pl-12"
-        >
+        <div className="flex gap-6 pl-6 pr-6 md:pl-12 md:pr-12">
           {STEPS.map((s, i) => (
             <div
               key={s.n}
@@ -85,7 +72,7 @@ export function ProcessSection() {
               <ProcessIcon idx={i} />
             </div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

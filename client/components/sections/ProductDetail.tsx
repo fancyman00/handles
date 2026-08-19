@@ -9,12 +9,12 @@ import {
   centresForHandle,
   colorsForHandle,
   pickVariantForHandle,
+  translateCollection,
   type Finish,
   type Handle,
 } from "@/lib/handles";
 import { formatPrice } from "@/lib/utils";
 import { AddToBagButton } from "@/components/cart/AddToBagButton";
-import { YandexPayWidget } from "@/components/yandex-pay/YandexPayWidget";
 import { HandleCard } from "@/components/HandleCard";
 import { Reveal } from "@/components/Reveal";
 import { useI18n } from "@/lib/i18n/provider";
@@ -89,7 +89,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
             {t("product.crumbCatalog")}
           </Link>
           <span>/</span>
-          <span>{handle.collection}</span>
+          <span>{translateCollection(handle.collection, t)}</span>
           <span>/</span>
           <span className="text-[color:var(--color-bone)]">{handle.name}</span>
         </nav>
@@ -172,7 +172,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
           <Reveal>
             <p className="mb-4 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
-              {handle.collection} · {t("catalog.nf")}
+              {translateCollection(handle.collection, t)} · {t("catalog.nf")}
               {String(displayIndex).padStart(2, "0")}
             </p>
             <h1 className="font-[family-name:var(--font-editorial)] text-6xl leading-[0.92] tracking-tight text-[color:var(--color-bone)] md:text-7xl">
@@ -184,12 +184,17 @@ export function ProductDetail({ handle, allHandles }: Props) {
           </Reveal>
 
           <Reveal delay={0.1}>
-            <blockquote className="mt-6 border-l border-[color:var(--color-brass)] pl-4 font-[family-name:var(--font-editorial)] text-xl italic leading-snug text-[color:var(--color-bone-3)]">
-              &ldquo;{manifesto}&rdquo;
-              <footer className="mt-2 font-[family-name:var(--font-mono)] text-[10px] uppercase not-italic tracking-[0.25em] text-[color:var(--color-mute)]">
-                — {handle.designer}, {handle.year}
-              </footer>
-            </blockquote>
+            {manifesto.trim() ? (
+              <blockquote className="mt-6 border-l border-[color:var(--color-brass)] pl-4 font-[family-name:var(--font-editorial)] text-xl italic leading-snug text-[color:var(--color-bone-3)]">
+                &ldquo;{manifesto}&rdquo;
+                {handle.designer && handle.designer !== "—" ? (
+                  <footer className="mt-2 font-[family-name:var(--font-mono)] text-[10px] uppercase not-italic tracking-[0.25em] text-[color:var(--color-mute)]">
+                    — {handle.designer}
+                    {handle.year ? `, ${handle.year}` : ""}
+                  </footer>
+                ) : null}
+              </blockquote>
+            ) : null}
           </Reveal>
 
           {/* Finish picker */}
@@ -197,6 +202,9 @@ export function ProductDetail({ handle, allHandles }: Props) {
             <div className="mb-4 flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em]">
               <span className="text-[color:var(--color-mute)]">
                 {t("product.finish")}
+                <span className="ml-2 normal-case tracking-[0.12em] text-[color:var(--color-mute)]/70">
+                  {t("product.finishHint")}
+                </span>
               </span>
               <AnimatePresence mode="wait">
                 <motion.span
@@ -310,10 +318,6 @@ export function ProductDetail({ handle, allHandles }: Props) {
                   {t("product.tax")}
                 </p>
               </div>
-              <YandexPayWidget
-                amount={unitPrice * qty}
-                className="mt-4 max-w-md"
-              />
             </div>
 
             <div className="flex items-center gap-2 rounded-[2px] border border-[color:var(--color-ink-3)] p-1">
@@ -352,7 +356,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
             <Perk icon="✦" label={t("product.perk3")} />
           </div>
 
-          {/* Materials */}
+          {handle.materials.length > 0 && handle.materials[0] !== "—" ? (
           <div className="mt-10 border-t border-[color:var(--color-ink-3)] pt-6">
             <h3 className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               {t("product.materials")}
@@ -369,6 +373,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
               ))}
             </ul>
           </div>
+          ) : null}
         </div>
       </section>
 

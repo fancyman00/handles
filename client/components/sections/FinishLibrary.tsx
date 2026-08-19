@@ -1,15 +1,57 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { FINISHES } from "@/lib/handles";
+import {
+  colorsForHandle,
+  getFinish,
+  translateCollection,
+  type Finish,
+  type Handle,
+} from "@/lib/handles";
 import { Reveal } from "@/components/Reveal";
 import { useI18n } from "@/lib/i18n/provider";
 
-export function FinishLibrary() {
+type Props = { handles: Handle[] };
+
+type FinishEntry = {
+  id: Finish["id"];
+  label: string;
+  hex: string;
+  textureUrl?: string;
+  materials: string[];
+  collection: string;
+  handleName: string;
+};
+
+export function FinishLibrary({ handles }: Props) {
   const { t } = useI18n();
-  const [active, setActive] = useState(FINISHES[0].id);
-  const finish = FINISHES.find((f) => f.id === active)!;
+  const entries = useMemo<FinishEntry[]>(() => {
+    const mapped = new Map<string, FinishEntry>();
+    for (const handle of handles) {
+      const materials = handle.materials.filter((item) => item && item !== "—");
+      for (const color of colorsForHandle(handle)) {
+        if (mapped.has(color.id)) continue;
+        const finish = getFinish(color.id);
+        mapped.set(color.id, {
+          id: color.id,
+          label: color.label || t(`finishes.${color.id}`),
+          hex: finish.hex,
+          textureUrl: color.textureUrl,
+          materials,
+          collection: handle.collection,
+          handleName: handle.name,
+        });
+      }
+    }
+    return Array.from(mapped.values());
+  }, [handles, t]);
+
+  const [active, setActive] = useState<Finish["id"] | null>(() => entries[0]?.id ?? null);
+  const activeId = active && entries.some((entry) => entry.id === active) ? active : entries[0]?.id ?? null;
+  const finish = entries.find((entry) => entry.id === activeId) ?? entries[0];
+
+  if (!finish) return null;
 
   return (
     <section
@@ -41,7 +83,9 @@ export function FinishLibrary() {
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
               className="relative aspect-[4/3] overflow-hidden rounded-sm border border-[color:var(--color-ink-3)]"
               style={{
-                background: `radial-gradient(140% 90% at 30% 20%, ${lightenHex(finish.hex, 40)} 0%, ${finish.hex} 35%, ${darkenHex(finish.hex, 40)} 75%, ${darkenHex(finish.hex, 55)} 100%)`,
+                background: finish.textureUrl
+                  ? `linear-gradient(rgba(10,12,14,0.18), rgba(10,12,14,0.32)), url(${JSON.stringify(finish.textureUrl)}) center / cover`
+                  : `radial-gradient(140% 90% at 30% 20%, ${lightenHex(finish.hex, 40)} 0%, ${finish.hex} 35%, ${darkenHex(finish.hex, 40)} 75%, ${darkenHex(finish.hex, 55)} 100%)`,
               }}
             >
               <div
@@ -66,9 +110,9 @@ export function FinishLibrary() {
               />
 
               <div className="absolute left-6 top-6 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] mix-blend-hard-light">
-                <div>{t(`finishes.${active}`)}</div>
+                <div>{finish.label}</div>
                 <div className="mt-1 text-[color:var(--color-ink-2)]">
-                  {t(`finishes.${active}Origin`)}
+                  {finish.materials.length ? finish.materials.join(" · ") : finish.label}
                 </div>
               </div>
 
@@ -83,14 +127,14 @@ export function FinishLibrary() {
                 >
                   <div>
                     <div className="font-[family-name:var(--font-editorial)] text-4xl italic normal-case tracking-tight">
-                      {active}
+                      {translateCollection(finish.collection, t)}
                     </div>
-                    <div className="mt-2">{t(`finishes.${active}Changes`)}</div>
+                    <div className="mt-2">{finish.handleName}</div>
                   </div>
                   <div className="text-right">
-                    <div>{t("finishLibrary.maturation")}</div>
+                    <div>{t("catalog.finish")}</div>
                     <div className="font-[family-name:var(--font-editorial)] text-2xl italic normal-case tracking-tight">
-                      {t(`finishes.${active}Years`)}
+                      {finish.label}
                     </div>
                   </div>
                 </motion.div>
@@ -100,15 +144,15 @@ export function FinishLibrary() {
 
           <div className="md:col-span-5 md:pl-6">
             <ul className="space-y-1">
-              {FINISHES.map((f) => {
-                const activeMatch = f.id === active;
+              {entries.map((entry, index) => {
+                const activeMatch = entry.id === activeId;
                 return (
-                  <li key={f.id}>
+                  <li key={entry.id}>
                     <button
                       type="button"
-                      onMouseEnter={() => setActive(f.id)}
-                      onFocus={() => setActive(f.id)}
-                      onClick={() => setActive(f.id)}
+                      onMouseEnter={() => setActive(entry.id)}
+                      onFocus={() => setActive(entry.id)}
+                      onClick={() => setActive(entry.id)}
                       className={`group flex w-full items-center gap-4 border-b py-5 text-left transition ${
                         activeMatch
                           ? "border-[color:var(--color-brass)]"
@@ -124,7 +168,7 @@ export function FinishLibrary() {
                       >
                         <span
                           className="h-5 w-5 rounded-full"
-                          style={{ background: f.hex }}
+                          style={{ background: entry.hex }}
                         />
                       </span>
                       <span
@@ -134,7 +178,7 @@ export function FinishLibrary() {
                             : "text-[color:var(--color-bone-3)]"
                         }`}
                       >
-                        {t(`finishes.${f.id}`)}
+                        {entry.label}
                       </span>
                       <span
                         className={`font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] transition ${
@@ -143,7 +187,7 @@ export function FinishLibrary() {
                             : "text-[color:var(--color-mute)]"
                         }`}
                       >
-                        / 0{FINISHES.indexOf(f) + 1}
+                        / {String(index + 1).padStart(2, "0")}
                       </span>
                     </button>
                   </li>

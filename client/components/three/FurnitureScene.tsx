@@ -2,9 +2,11 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
+  AdaptiveDpr,
   ContactShadows,
   OrbitControls,
   RoundedBox,
+  SoftShadows,
 } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -12,10 +14,32 @@ import type { Finish, HandleShape } from "@/lib/handles";
 import { HandleGeometry } from "./HandleGeometry";
 import { SceneEnvironment } from "./SceneEnvironment";
 import { UploadedHandleModel } from "./UploadedHandleModel";
+import {
+  EDGE_PULL_HEIGHT_MM,
+  defaultEdgePullModelUrl,
+  sectionWidthMmForShape,
+} from "@/lib/handle-spec";
+import {
+  DEFAULT_HANDLE_MOUNT_DEBUG,
+  degToRad,
+  type HandleMountDebug,
+  type HandlePoseDebug,
+} from "@/lib/handle-mount-debug";
+
+/** World units are metres so lights, shadows and handles stay 1:1. */
+const MM = 0.001;
+const FLOOR_Y = 0;
+const DOOR_T = 18 * MM;
+const REVEAL = 2.4 * MM;
+const OVERHANG = 1.6 * MM;
+
+type CabinetKind = "drawer" | "double-door" | "wardrobe";
+type WoodId = "walnut" | "oak" | "ash" | "ebony";
 
 type Props = {
-  cabinet: "drawer" | "double-door" | "wardrobe";
+  cabinet: CabinetKind;
   woodColor: string;
+  woodId?: string;
   shape: HandleShape;
   finish: Finish;
   background?: "studio" | "apartment" | "workshop";
@@ -23,109 +47,117 @@ type Props = {
   textureUrl?: string | null;
   resetKey?: number;
   handleLengthMm?: number;
+  mountDebug?: HandleMountDebug;
 };
+
+const SPECS = {
+  drawer: {
+    w: 600 * MM,
+    d: 560 * MM,
+    plinthH: 100 * MM,
+    plinthInset: 48 * MM,
+    topT: 36 * MM,
+    topOverhang: 18 * MM,
+    carcassH: 734 * MM,
+    drawerFrontMm: 140,
+  },
+  "double-door": {
+    w: 900 * MM,
+    d: 420 * MM,
+    legH: 130 * MM,
+    topT: 22 * MM,
+    topOverhang: 14 * MM,
+    carcassH: 748 * MM,
+    doorH: 720 * MM,
+  },
+  wardrobe: {
+    w: 900 * MM,
+    d: 580 * MM,
+    plinthH: 80 * MM,
+    plinthInset: 52 * MM,
+    corniceH: 42 * MM,
+    carcassH: 2100 * MM,
+  },
+} as const;
 
 export function FurnitureScene({
   cabinet,
   woodColor,
+  woodId,
   shape,
   finish,
   background = "studio",
   modelUrl,
   textureUrl,
   resetKey = 0,
-  handleLengthMm = 128,
+  handleLengthMm = 196,
+  mountDebug = DEFAULT_HANDLE_MOUNT_DEBUG,
 }: Props) {
-  const [bgColor, setBgColor] = useState("#0e1012");
-  const [fogColor, setFogColor] = useState("#0e1012");
-  const [floorColor, setFloorColor] = useState("#16191c");
+  const [floorColor, setFloorColor] = useState("#2c2a28");
 
   useEffect(() => {
-    const root = document.documentElement;
-    const styles = getComputedStyle(root);
-    const read = (name: string, fallback: string) =>
-      (styles.getPropertyValue(name).trim() || fallback).toString();
-
-    // Use site color tokens so the 3D scene matches light/dark themes.
-    const c1 = read("--color-ink", "#0e1012");
-    const c2 = read("--color-ink-2", "#16191c");
-    const c3 = read("--color-ink-3", "#242a30");
-
-    const bg =
-      background === "studio" ? c1 : background === "apartment" ? c2 : c3;
-
-    setBgColor(bg);
-    setFogColor(c1);
-    // Slightly deeper tone for the floor so objects “sit” on something.
-    setFloorColor(background === "apartment" ? c3 : c2);
+    setFloorColor(background === "workshop" ? "#2a2c2e" : "#2c2a28");
   }, [background]);
+
+  const lookAtY =
+    cabinet === "wardrobe" ? 1.08 : cabinet === "drawer" ? 0.52 : 0.48;
 
   return (
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: [2.8, 1.45, 4.2], fov: 38 }}
-      gl={{ antialias: true, alpha: false }}
+      camera={{
+        position: cameraPos(cabinet),
+        fov: cabinet === "wardrobe" ? 32 : 35,
+        near: 0.05,
+        far: 24,
+      }}
+      gl={{
+        antialias: true,
+        alpha: false,
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 0.92,
+      }}
     >
-      <color attach="background" args={[bgColor]} />
-      <fog attach="fog" args={[fogColor, 8, 18]} />
+      <color attach="background" args={["#1c1e20"]} />
+      <SoftShadows size={18} samples={12} focus={0.65} />
 
-      <ambientLight intensity={0.7} />
-      <directionalLight
-        position={[4, 6, 6]}
-        intensity={1.8}
-        color="#fff3d0"
-        castShadow
-        shadow-bias={-0.0002}
-        shadow-normalBias={0.04}
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-5}
-        shadow-camera-right={5}
-        shadow-camera-top={5}
-        shadow-camera-bottom={-5}
-      />
-      <directionalLight position={[-4, 3, 4]} intensity={0.9} color="#a9c6df" />
-      <spotLight
-        position={[0, 3.5, 5]}
-        angle={0.62}
-        penumbra={0.65}
-        intensity={2.8}
-        color="#ffd68a"
-        castShadow
-        shadow-bias={-0.0002}
-        shadow-normalBias={0.035}
-      />
+      <SceneLights background={background} />
 
       <Suspense fallback={null}>
         <FloorAndRoom background={background} floorColor={floorColor} />
         <Cabinet
           kind={cabinet}
           woodColor={woodColor}
+          woodId={woodId}
           shape={shape}
           finish={finish}
           modelUrl={modelUrl}
           textureUrl={textureUrl}
           handleLengthMm={handleLengthMm}
+          mountDebug={mountDebug}
         />
 
         <ContactShadows
-          position={[0, -0.995, 0]}
-          opacity={0.5}
-          scale={10}
-          blur={2.4}
-          far={4}
+          position={[0, FLOOR_Y + 0.001, 0]}
+          opacity={0.4}
+          scale={6}
+          blur={2.6}
+          far={2.8}
           color="#000"
         />
 
         <SceneEnvironment
           preset={
-            background === "apartment"
-              ? "apartment"
-              : background === "workshop"
-                ? "warehouse"
-                : "city"
+            background === "workshop"
+              ? "warehouse"
+              : "apartment"
           }
-          environmentIntensity={0.7}
+          background
+          blur={background === "studio" ? 0.72 : 0.55}
+          environmentIntensity={
+            background === "studio" ? 0.42 : background === "apartment" ? 0.5 : 0.36
+          }
         />
       </Suspense>
 
@@ -139,15 +171,67 @@ export function FurnitureScene({
         dampingFactor={0.075}
         rotateSpeed={0.55}
         zoomSpeed={0.7}
-        minDistance={2.3}
-        maxDistance={6}
+        minDistance={cabinet === "wardrobe" ? 2.1 : 1.15}
+        maxDistance={cabinet === "wardrobe" ? 5.2 : 3.4}
         minAzimuthAngle={-Math.PI / 3}
         maxAzimuthAngle={Math.PI / 3}
-        minPolarAngle={Math.PI / 3.6}
-        maxPolarAngle={Math.PI / 2.05}
-        target={[0, cabinet === "wardrobe" ? 0.25 : -0.2, 0]}
+        minPolarAngle={Math.PI / 3.8}
+        maxPolarAngle={Math.PI / 2.08}
+        target={[0, lookAtY, 0]}
       />
+      <AdaptiveDpr pixelated />
     </Canvas>
+  );
+}
+
+function cameraPos(cabinet: CabinetKind): [number, number, number] {
+  if (cabinet === "wardrobe") return [1.85, 1.28, 3.05];
+  if (cabinet === "drawer") return [1.05, 0.62, 1.55];
+  return [1.22, 0.68, 1.78];
+}
+
+function SceneLights({
+  background,
+}: {
+  background: "studio" | "apartment" | "workshop";
+}) {
+  const key =
+    background === "apartment"
+      ? { pos: [-2.4, 2.6, 1.8] as const, color: "#ffe6c4", intensity: 1.15 }
+      : background === "workshop"
+        ? { pos: [1.2, 3.4, 1.1] as const, color: "#f2f0e8", intensity: 1.05 }
+        : { pos: [2.1, 3.2, 2.6] as const, color: "#fff4e3", intensity: 1.2 };
+
+  return (
+    <>
+      <hemisphereLight args={["#e7eef6", "#2a241c", 0.28]} />
+      <ambientLight intensity={0.12} />
+      <directionalLight
+        position={key.pos}
+        intensity={key.intensity}
+        color={key.color}
+        castShadow
+        shadow-bias={-0.00015}
+        shadow-normalBias={0.03}
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-near={0.4}
+        shadow-camera-far={10}
+        shadow-camera-left={-2.4}
+        shadow-camera-right={2.4}
+        shadow-camera-top={3.2}
+        shadow-camera-bottom={-0.4}
+      />
+      <directionalLight
+        position={[-2.2, 1.6, 1.4]}
+        intensity={0.22}
+        color="#9eb4c8"
+      />
+      <directionalLight
+        position={[1.8, 1.4, -2.2]}
+        intensity={0.32}
+        color="#e4d3bc"
+      />
+    </>
   );
 }
 
@@ -161,10 +245,14 @@ function CameraRig({
   const { camera } = useThree();
 
   useEffect(() => {
-    const position: [number, number, number] =
-      cabinet === "wardrobe" ? [3.25, 1.65, 4.8] : cabinet === "drawer" ? [2.5, 0.8, 3.6] : [2.8, 1.45, 4.2];
+    const position = cameraPos(cabinet);
+    const lookY =
+      cabinet === "wardrobe" ? 1.08 : cabinet === "drawer" ? 0.52 : 0.48;
     camera.position.set(...position);
-    camera.lookAt(0, cabinet === "wardrobe" ? 0.25 : -0.2, 0);
+    camera.lookAt(0, lookY, 0);
+    if (camera instanceof THREE.PerspectiveCamera) {
+      camera.fov = cabinet === "wardrobe" ? 32 : 35;
+    }
     camera.updateProjectionMatrix();
   }, [camera, cabinet, resetKey]);
 
@@ -176,283 +264,658 @@ function CameraRig({
 function Cabinet({
   kind,
   woodColor,
+  woodId,
   shape,
   finish,
   modelUrl,
   textureUrl,
   handleLengthMm,
+  mountDebug,
 }: {
-  kind: Props["cabinet"];
+  kind: CabinetKind;
   woodColor: string;
+  woodId?: string;
   shape: HandleShape;
   finish: Finish;
   modelUrl?: string | null;
   textureUrl?: string | null;
   handleLengthMm: number;
+  mountDebug: HandleMountDebug;
 }) {
-  const dims = useMemo(() => {
-    switch (kind) {
-      case "drawer":
-        return { w: 2.2, h: 0.8, d: 0.7, doors: 1, vertical: false };
-      case "double-door":
-        return { w: 2.4, h: 2.2, d: 0.8, doors: 2, vertical: false };
-      case "wardrobe":
-        return { w: 2.0, h: 3.2, d: 0.8, doors: 2, vertical: true };
-    }
-  }, [kind]);
+  const mats = useCabinetMaterials(woodColor, woodId, kind);
+  const resolvedModelUrl = modelUrl ?? defaultEdgePullModelUrl(shape);
 
-  const woodMat = useMemo(() => {
-    const tex = makeWoodTexture(woodColor);
-    return new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(woodColor),
-      roughness: 0.7,
-      metalness: 0.0,
-      clearcoat: 0.08,
-      map: tex,
-    });
-  }, [woodColor]);
-
-  const trimMat = useMemo(() => {
-    return new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(woodColor),
-      roughness: 0.85,
-      metalness: 0.0,
-    });
-  }, [woodColor]);
-
-  useEffect(() => {
-    return () => {
-      woodMat.map?.dispose();
-      woodMat.dispose();
-      trimMat.dispose();
-    };
-  }, [woodMat, trimMat]);
-
-  // position handles
   const handles = useMemo(() => {
-    const items: { pos: [number, number, number]; rot: [number, number, number] }[] = [];
-    if (kind === "drawer") {
-      items.push({ pos: [0, 0, dims.d / 2 + 0.04], rot: [0, 0, 0] });
-    } else if (kind === "double-door") {
-      const x = dims.w / 4 - 0.05;
-      items.push({ pos: [-x, 0, dims.d / 2 + 0.04], rot: [0, 0, 0] });
-      items.push({ pos: [x, 0, dims.d / 2 + 0.04], rot: [0, 0, 0] });
-    } else {
-      const x = dims.w / 4 - 0.05;
-      // vertical long pulls
-      items.push({
-        pos: [-x + dims.w / 4 - 0.3, -0.2, dims.d / 2 + 0.04],
-        rot: [0, 0, Math.PI / 2],
-      });
-      items.push({
-        pos: [x - dims.w / 4 + 0.3, -0.2, dims.d / 2 + 0.04],
-        rot: [0, 0, Math.PI / 2],
-      });
-    }
-    return items;
-  }, [kind, dims]);
+    const items: {
+      pos: [number, number, number];
+      yaw: number;
+      pose: HandlePoseDebug;
+      mirror: boolean;
+    }[] = [];
 
-  const fittedHandleSize = handleWorldSize(kind, handleLengthMm);
+    if (kind === "drawer") {
+      const s = SPECS.drawer;
+      const topY = FLOOR_Y + s.plinthH + s.carcassH - REVEAL;
+      items.push({
+        pos: [0, topY, s.d / 2 + OVERHANG],
+        yaw: 0,
+        pose: mountDebug.left,
+        mirror: false,
+      });
+      return items;
+    }
+
+    if (kind === "double-door") {
+      const s = SPECS["double-door"];
+      const doorW = s.w / 2 - REVEAL * 1.5;
+      const doorBottom = FLOOR_Y + s.legH + (s.carcassH - s.doorH) / 2;
+      const y = doorBottom + s.doorH * 0.55;
+      const mountZ = s.d / 2 + OVERHANG;
+      items.push({
+        pos: [-s.w / 4 + doorW / 2, y, mountZ],
+        yaw: Math.PI / 2,
+        pose: mountDebug.left,
+        mirror: false,
+      });
+      items.push({
+        pos: [s.w / 4 - doorW / 2, y, mountZ],
+        yaw: -Math.PI / 2,
+        pose: mountDebug.right,
+        mirror: true,
+      });
+      return items;
+    }
+
+    const s = SPECS.wardrobe;
+    const doorW = s.w / 2 - REVEAL * 1.5;
+    const y = FLOOR_Y + 1.05;
+    const mountZ = s.d / 2 + OVERHANG;
+    items.push({
+      pos: [-s.w / 4 + doorW / 2, y, mountZ],
+      yaw: Math.PI / 2,
+      pose: mountDebug.left,
+      mirror: false,
+    });
+    items.push({
+      pos: [s.w / 4 - doorW / 2, y, mountZ],
+      yaw: -Math.PI / 2,
+      pose: mountDebug.right,
+      mirror: true,
+    });
+    return items;
+  }, [kind, mountDebug]);
 
   return (
     <group>
-      {/* Body */}
-      <mesh castShadow receiveShadow position={[0, dims.h / 2 - 1, -0.05]}>
-        <boxGeometry args={[dims.w + 0.04, dims.h, dims.d - 0.1]} />
-        <primitive object={trimMat} attach="material" />
-      </mesh>
+      {kind === "drawer" && <DrawerBank mats={mats} />}
+      {kind === "double-door" && <ShakerCupboard mats={mats} />}
+      {kind === "wardrobe" && <WardrobeCase mats={mats} />}
 
-      {/* Doors / drawer */}
-      {kind === "double-door" &&
-        [-1, 1].map((side, i) => (
-          <Door
-            key={i}
-            position={[
-              (side * dims.w) / 4,
-              dims.h / 2 - 1,
-              dims.d / 2 - 0.01,
-            ]}
-            size={[dims.w / 2 - 0.03, dims.h - 0.04, 0.04]}
-            material={woodMat}
-          />
-        ))}
-
-      {kind === "drawer" && (
-        <Door
-          position={[0, dims.h / 2 - 1, dims.d / 2 - 0.01]}
-          size={[dims.w - 0.04, dims.h - 0.04, 0.04]}
-          material={woodMat}
-        />
-      )}
-
-      {kind === "wardrobe" &&
-        [-1, 1].map((side, i) => (
-          <Door
-            key={i}
-            position={[
-              (side * dims.w) / 4,
-              dims.h / 2 - 1,
-              dims.d / 2 - 0.01,
-            ]}
-            size={[dims.w / 2 - 0.03, dims.h - 0.04, 0.04]}
-            material={woodMat}
-          />
-        ))}
-
-      {/* Floor plinth */}
-      <mesh castShadow receiveShadow position={[0, -1 + 0.06, 0]}>
-        <boxGeometry args={[dims.w - 0.1, 0.12, dims.d - 0.1]} />
-        <primitive object={trimMat} attach="material" />
-      </mesh>
-
-      {/* A thin shadow gap makes the cabinet read as a constructed object. */}
-      <mesh position={[0, dims.h - 1.015, dims.d / 2 - 0.01]}>
-        <boxGeometry args={[dims.w, 0.018, 0.018]} />
-        <meshStandardMaterial color="#090a0b" roughness={1} />
-      </mesh>
-
-      {kind === "drawer" && (
-        <RoundedBox
-          args={[dims.w + 0.18, 0.12, dims.d + 0.14]}
-          radius={0.025}
-          smoothness={3}
-          position={[0, dims.h - 0.94, -0.02]}
-          castShadow
-          receiveShadow
-        >
-          <meshPhysicalMaterial color="#b9b2a4" roughness={0.58} clearcoat={0.08} />
-        </RoundedBox>
-      )}
-
-      {/* Handles */}
       {handles.map((h, i) => (
         <FittedHandle
           key={`${shape}-${finish.id}-${i}`}
           position={h.pos}
-          rotation={h.rot}
+          yaw={h.yaw}
+          pose={h.pose}
+          mirror={h.mirror}
           shape={shape}
           finish={finish}
-          modelUrl={modelUrl}
+          modelUrl={resolvedModelUrl}
           textureUrl={textureUrl}
-          size={fittedHandleSize}
+          handleLengthMm={handleLengthMm}
+          mm={MM}
+          mountDebug={mountDebug}
         />
       ))}
-
-      {/* tiny maker's plate */}
-      <group position={[dims.w / 2 - 0.35, -0.95, dims.d / 2 - 0.01]}>
-        <mesh>
-          <planeGeometry args={[0.24, 0.06]} />
-          <meshStandardMaterial
-            color={finish.hex}
-            metalness={finish.metalness}
-            roughness={finish.roughness + 0.2}
-          />
-        </mesh>
-      </group>
     </group>
   );
 }
 
-function handleWorldSize(
-  kind: Props["cabinet"],
-  lengthMm: number
-): number {
-  // Scene widths represent the real cabinet widths described in the UI.
-  const cabinetWidthMm = kind === "double-door" ? 900 : 600;
-  const cabinetWidthWorld = kind === "drawer" ? 2.2 : kind === "wardrobe" ? 2 : 2.4;
-  return THREE.MathUtils.clamp(
-    (Math.max(24, lengthMm) / cabinetWidthMm) * cabinetWidthWorld,
-    0.1,
-    kind === "wardrobe" ? 0.82 : 0.64
-  );
+type CabinetMats = {
+  front: THREE.MeshPhysicalMaterial;
+  side: THREE.MeshPhysicalMaterial;
+  panel: THREE.MeshPhysicalMaterial;
+  plinth: THREE.MeshPhysicalMaterial;
+  stone: THREE.MeshPhysicalMaterial;
+};
+
+const WOOD_FINISH: Record<
+  WoodId,
+  {
+    base: string;
+    roughness: number;
+    clearcoat: number;
+    clearcoatRoughness: number;
+    envMapIntensity: number;
+  }
+> = {
+  walnut: {
+    base: "#6e4530",
+    roughness: 0.5,
+    clearcoat: 0.14,
+    clearcoatRoughness: 0.36,
+    envMapIntensity: 0.45,
+  },
+  oak: {
+    base: "#7d6548",
+    roughness: 0.58,
+    clearcoat: 0.08,
+    clearcoatRoughness: 0.48,
+    envMapIntensity: 0.38,
+  },
+  ash: {
+    base: "#d9c9a8",
+    roughness: 0.64,
+    clearcoat: 0.06,
+    clearcoatRoughness: 0.5,
+    envMapIntensity: 0.32,
+  },
+  ebony: {
+    base: "#2a2724",
+    roughness: 0.56,
+    clearcoat: 0.05,
+    clearcoatRoughness: 0.6,
+    envMapIntensity: 0.22,
+  },
+};
+
+function resolveWoodId(woodId: string | undefined, woodColor: string): WoodId {
+  if (woodId === "walnut" || woodId === "oak" || woodId === "ash" || woodId === "ebony") {
+    return woodId;
+  }
+  const n = woodColor.toLowerCase();
+  if (n === "#d9c9a8") return "ash";
+  if (n === "#12100d" || n === "#1c1a18" || n === "#2a2724") return "ebony";
+  if (n === "#6b5137" || n === "#8a7358" || n === "#7d6548") return "oak";
+  return "walnut";
 }
 
-function Door({
-  position,
-  size,
-  material,
-}: {
-  position: [number, number, number];
-  size: [number, number, number];
-  material: THREE.Material;
-}) {
-  return (
-    <group position={position}>
-      <mesh castShadow receiveShadow>
-        <boxGeometry args={size} />
-        <primitive object={material} attach="material" />
-      </mesh>
-      <ShakerFrame size={size} material={material} />
-    </group>
-  );
+function useCabinetMaterials(
+  woodColor: string,
+  woodId: string | undefined,
+  kind: CabinetKind
+): CabinetMats {
+  const mats = useMemo(() => {
+    const id = resolveWoodId(woodId, woodColor);
+    const look = WOOD_FINISH[id];
+    const frontGrain = kind === "drawer" ? "horizontal" : "vertical";
+    const frontTex = makeWoodTexture(look.base, frontGrain);
+    const sideTex = makeWoodTexture(look.base, "vertical");
+    const panelTex = makeWoodTexture(shift(look.base, -12), "vertical");
+
+    const physical = (
+      map: THREE.Texture,
+      extras: Partial<THREE.MeshPhysicalMaterialParameters> = {}
+    ) =>
+      new THREE.MeshPhysicalMaterial({
+        color: "#ffffff",
+        map,
+        roughness: look.roughness,
+        metalness: 0,
+        clearcoat: look.clearcoat,
+        clearcoatRoughness: look.clearcoatRoughness,
+        envMapIntensity: look.envMapIntensity,
+        ...extras,
+      });
+
+    return {
+      front: physical(frontTex),
+      side: physical(sideTex, {
+        roughness: Math.min(1, look.roughness + 0.05),
+        clearcoat: look.clearcoat * 0.7,
+      }),
+      panel: physical(panelTex, {
+        roughness: Math.min(1, look.roughness + 0.08),
+        clearcoat: look.clearcoat * 0.4,
+      }),
+      plinth: new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(look.base).multiplyScalar(0.35),
+        roughness: 0.8,
+        metalness: 0,
+      }),
+      stone: new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color("#cfc8bc"),
+        roughness: 0.42,
+        metalness: 0.02,
+        clearcoat: 0.18,
+        clearcoatRoughness: 0.3,
+      }),
+    };
+  }, [woodColor, woodId, kind]);
+
+  useEffect(() => {
+    return () => {
+      mats.front.map?.dispose();
+      mats.side.map?.dispose();
+      mats.panel.map?.dispose();
+      mats.front.dispose();
+      mats.side.dispose();
+      mats.panel.dispose();
+      mats.plinth.dispose();
+      mats.stone.dispose();
+    };
+  }, [mats]);
+
+  return mats;
 }
 
-function ShakerFrame({
-  size,
-  material,
-}: {
-  size: [number, number, number];
-  material: THREE.Material;
-}) {
-  const rail = Math.min(0.105, size[0] * 0.12, size[1] * 0.16);
-  const z = size[2] / 2 + 0.018;
+function DrawerBank({ mats }: { mats: CabinetMats }) {
+  const s = SPECS.drawer;
+  const carcassY = FLOOR_Y + s.plinthH + s.carcassH / 2;
+  const frontZ = s.d / 2 - DOOR_T / 2;
+  const gaps = REVEAL * 4;
+  const lowerH = (s.carcassH - gaps - s.drawerFrontMm * MM) / 2;
+  const fronts = [
+    { h: lowerH, y: FLOOR_Y + s.plinthH + REVEAL + lowerH / 2 },
+    {
+      h: lowerH,
+      y: FLOOR_Y + s.plinthH + REVEAL * 2 + lowerH + lowerH / 2,
+    },
+    {
+      h: s.drawerFrontMm * MM,
+      y:
+        FLOOR_Y +
+        s.plinthH +
+        s.carcassH -
+        REVEAL -
+        (s.drawerFrontMm * MM) / 2,
+    },
+  ];
+  const frontW = s.w - REVEAL * 2;
 
   return (
     <group>
-      <mesh position={[0, 0, z - 0.006]} receiveShadow>
-        <planeGeometry args={[Math.max(0.05, size[0] - rail * 2), Math.max(0.05, size[1] - rail * 2)]} />
-        <meshStandardMaterial color="#08090a" opacity={0.13} transparent roughness={1} />
+      <Plinth
+        w={s.w}
+        d={s.d}
+        h={s.plinthH}
+        inset={s.plinthInset}
+        material={mats.plinth}
+      />
+      <Carcass
+        w={s.w}
+        h={s.carcassH}
+        d={s.d}
+        y={carcassY}
+        material={mats.side}
+      />
+      <Interior
+        w={s.w - 8 * MM}
+        h={s.carcassH - 8 * MM}
+        z={s.d / 2 - DOOR_T - 4 * MM}
+        y={carcassY}
+      />
+      {fronts.map((front, i) => (
+        <group key={i}>
+          <SlabFront
+            w={frontW}
+            h={front.h}
+            t={DOOR_T}
+            position={[0, front.y, frontZ]}
+            material={mats.front}
+          />
+          {i < 2 && (
+            <mesh
+              position={[0, front.y + front.h / 2 - 3 * MM, s.d / 2 + 1 * MM]}
+              castShadow
+            >
+              <boxGeometry args={[frontW * 0.9, 3.2 * MM, 10 * MM]} />
+              <meshStandardMaterial color="#1c1814" roughness={0.9} />
+            </mesh>
+          )}
+        </group>
+      ))}
+      <mesh
+        castShadow
+        receiveShadow
+        position={[
+          0,
+          FLOOR_Y + s.plinthH + s.carcassH + s.topT / 2,
+          s.topOverhang * 0.35,
+        ]}
+      >
+        <boxGeometry
+          args={[s.w + s.topOverhang * 2, s.topT, s.d + s.topOverhang]}
+        />
+        <primitive object={mats.stone} attach="material" />
       </mesh>
+    </group>
+  );
+}
+
+function ShakerCupboard({ mats }: { mats: CabinetMats }) {
+  const s = SPECS["double-door"];
+  const carcassY = FLOOR_Y + s.legH + s.carcassH / 2;
+  const doorW = s.w / 2 - REVEAL * 1.5;
+  const doorY = FLOOR_Y + s.legH + (s.carcassH - s.doorH) / 2 + s.doorH / 2;
+  const doorZ = s.d / 2 - DOOR_T / 2;
+
+  return (
+    <group>
+      {[-1, 1].flatMap((sx) =>
+        [-1, 1].map((sz) => (
+          <mesh
+            key={`${sx}${sz}`}
+            castShadow
+            position={[
+              sx * (s.w / 2 - 36 * MM),
+              FLOOR_Y + s.legH / 2,
+              sz * (s.d / 2 - 36 * MM),
+            ]}
+          >
+            <cylinderGeometry args={[13 * MM, 17 * MM, s.legH, 12]} />
+            <primitive object={mats.plinth} attach="material" />
+          </mesh>
+        ))
+      )}
+      <Carcass
+        w={s.w}
+        h={s.carcassH}
+        d={s.d}
+        y={carcassY}
+        material={mats.side}
+      />
+      <Interior
+        w={s.w - 10 * MM}
+        h={s.doorH - 8 * MM}
+        z={s.d / 2 - DOOR_T - 4 * MM}
+        y={doorY}
+      />
       {[-1, 1].map((side) => (
-        <mesh key={`v-${side}`} position={[side * (size[0] / 2 - rail / 2), 0, z]} castShadow>
-          <boxGeometry args={[rail, Math.max(0.04, size[1] - 0.03), 0.035]} />
-          <primitive object={material} attach="material" />
-        </mesh>
+        <ShakerDoor
+          key={side}
+          w={doorW}
+          h={s.doorH}
+          t={DOOR_T}
+          position={[(side * s.w) / 4, doorY, doorZ]}
+          frame={mats.front}
+          panel={mats.panel}
+        />
       ))}
+      <RoundedBox
+        args={[s.w + s.topOverhang * 2, s.topT, s.d + s.topOverhang]}
+        radius={2.2 * MM}
+        smoothness={3}
+        position={[
+          0,
+          FLOOR_Y + s.legH + s.carcassH + s.topT / 2,
+          4 * MM,
+        ]}
+        castShadow
+        receiveShadow
+      >
+        <primitive object={mats.front} attach="material" />
+      </RoundedBox>
+    </group>
+  );
+}
+
+function WardrobeCase({ mats }: { mats: CabinetMats }) {
+  const s = SPECS.wardrobe;
+  const carcassY = FLOOR_Y + s.plinthH + s.carcassH / 2;
+  const doorW = s.w / 2 - REVEAL * 1.5;
+  const doorH = s.carcassH - REVEAL * 2;
+  const doorY = carcassY;
+  const doorZ = s.d / 2 - DOOR_T / 2;
+
+  return (
+    <group>
+      <Plinth
+        w={s.w}
+        d={s.d}
+        h={s.plinthH}
+        inset={s.plinthInset}
+        material={mats.plinth}
+      />
+      <Carcass
+        w={s.w}
+        h={s.carcassH}
+        d={s.d}
+        y={carcassY}
+        material={mats.side}
+      />
+      <Interior
+        w={s.w - 10 * MM}
+        h={doorH - 8 * MM}
+        z={s.d / 2 - DOOR_T - 6 * MM}
+        y={doorY}
+      />
       {[-1, 1].map((side) => (
-        <mesh key={`h-${side}`} position={[0, side * (size[1] / 2 - rail / 2), z]} castShadow>
-          <boxGeometry args={[Math.max(0.04, size[0] - rail * 2), rail, 0.035]} />
-          <primitive object={material} attach="material" />
-        </mesh>
+        <SlabFront
+          key={side}
+          w={doorW}
+          h={doorH}
+          t={DOOR_T}
+          position={[(side * s.w) / 4, doorY, doorZ]}
+          material={mats.front}
+        />
       ))}
+      <mesh
+        castShadow
+        receiveShadow
+        position={[
+          0,
+          FLOOR_Y + s.plinthH + s.carcassH + 8 * MM,
+          -4 * MM,
+        ]}
+      >
+        <boxGeometry args={[s.w + 8 * MM, 16 * MM, s.d + 6 * MM]} />
+        <primitive object={mats.side} attach="material" />
+      </mesh>
+      <mesh
+        castShadow
+        receiveShadow
+        position={[
+          0,
+          FLOOR_Y + s.plinthH + s.carcassH + s.corniceH / 2 + 14 * MM,
+          -2 * MM,
+        ]}
+      >
+        <boxGeometry args={[s.w + 28 * MM, s.corniceH, s.d + 18 * MM]} />
+        <primitive object={mats.front} attach="material" />
+      </mesh>
+    </group>
+  );
+}
+
+function Carcass({
+  w,
+  h,
+  d,
+  y,
+  material,
+}: {
+  w: number;
+  h: number;
+  d: number;
+  y: number;
+  material: THREE.Material;
+}) {
+  return (
+    <mesh castShadow receiveShadow position={[0, y, -10 * MM]}>
+      <boxGeometry args={[w, h, d - 20 * MM]} />
+      <primitive object={material} attach="material" />
+    </mesh>
+  );
+}
+
+function Plinth({
+  w,
+  d,
+  h,
+  inset,
+  material,
+}: {
+  w: number;
+  d: number;
+  h: number;
+  inset: number;
+  material: THREE.Material;
+}) {
+  return (
+    <mesh
+      castShadow
+      receiveShadow
+      position={[0, FLOOR_Y + h / 2, -inset * 0.45]}
+    >
+      <boxGeometry args={[w - inset * 0.7, h, d - inset]} />
+      <primitive object={material} attach="material" />
+    </mesh>
+  );
+}
+
+function Interior({
+  w,
+  h,
+  z,
+  y,
+}: {
+  w: number;
+  h: number;
+  z: number;
+  y: number;
+}) {
+  return (
+    <mesh position={[0, y, z]} receiveShadow>
+      <planeGeometry args={[w, h]} />
+      <meshStandardMaterial color="#140f0c" roughness={1} />
+    </mesh>
+  );
+}
+
+function SlabFront({
+  w,
+  h,
+  t,
+  position,
+  material,
+}: {
+  w: number;
+  h: number;
+  t: number;
+  position: [number, number, number];
+  material: THREE.Material;
+}) {
+  return (
+    <RoundedBox
+      args={[w, h, t]}
+      radius={Math.min(2.2 * MM, t * 0.35)}
+      smoothness={3}
+      position={position}
+      castShadow
+      receiveShadow
+    >
+      <primitive object={material} attach="material" />
+    </RoundedBox>
+  );
+}
+
+function ShakerDoor({
+  w,
+  h,
+  t,
+  position,
+  frame,
+  panel,
+}: {
+  w: number;
+  h: number;
+  t: number;
+  position: [number, number, number];
+  frame: THREE.Material;
+  panel: THREE.Material;
+}) {
+  const stile = 68 * MM;
+  const recess = 5 * MM;
+  const panelW = Math.max(20 * MM, w - stile * 2);
+  const panelH = Math.max(20 * MM, h - stile * 2);
+
+  return (
+    <group position={position}>
+      <mesh castShadow receiveShadow position={[-(w - stile) / 2, 0, 0]}>
+        <boxGeometry args={[stile, h, t]} />
+        <primitive object={frame} attach="material" />
+      </mesh>
+      <mesh castShadow receiveShadow position={[(w - stile) / 2, 0, 0]}>
+        <boxGeometry args={[stile, h, t]} />
+        <primitive object={frame} attach="material" />
+      </mesh>
+      <mesh castShadow receiveShadow position={[0, (h - stile) / 2, 0]}>
+        <boxGeometry args={[panelW, stile, t]} />
+        <primitive object={frame} attach="material" />
+      </mesh>
+      <mesh castShadow receiveShadow position={[0, -(h - stile) / 2, 0]}>
+        <boxGeometry args={[panelW, stile, t]} />
+        <primitive object={frame} attach="material" />
+      </mesh>
+      <mesh
+        castShadow
+        receiveShadow
+        position={[0, 0, -recess / 2]}
+      >
+        <boxGeometry args={[panelW - 2 * MM, panelH - 2 * MM, t - recess]} />
+        <primitive object={panel} attach="material" />
+      </mesh>
     </group>
   );
 }
 
 function FittedHandle({
   position,
-  rotation,
+  yaw,
+  pose,
+  mirror,
   shape,
   finish,
-  size,
+  handleLengthMm,
   modelUrl,
   textureUrl,
+  mm,
+  mountDebug,
 }: {
   position: [number, number, number];
-  rotation: [number, number, number];
+  yaw: number;
+  pose: HandlePoseDebug;
+  mirror: boolean;
   shape: HandleShape;
   finish: Finish;
-  size: number;
+  handleLengthMm: number;
   modelUrl?: string | null;
   textureUrl?: string | null;
+  mm: number;
+  mountDebug: HandleMountDebug;
 }) {
   const ref = useRef<THREE.Group>(null);
   const [pulse, setPulse] = useState(false);
+  const lengthWorld = Math.max(24, handleLengthMm) * mm;
+  const proceduralScale = useMemo(() => {
+    const base = baseShapeLength(shape);
+    return lengthWorld / base;
+  }, [shape, lengthWorld]);
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     if (!ref.current) return;
-    if (pulse) {
-      ref.current.scale.setScalar(THREE.MathUtils.lerp(ref.current.scale.x, 1.08, 0.15));
-    } else {
-      ref.current.scale.setScalar(THREE.MathUtils.lerp(ref.current.scale.x, 1, 0.15));
-    }
+    const target = pulse ? 1.04 : 1;
+    ref.current.scale.setScalar(
+      THREE.MathUtils.lerp(ref.current.scale.x, target, 0.15)
+    );
   });
+
+  const offset: [number, number, number] = [
+    position[0] + pose.offsetMm.x * mm,
+    position[1] + pose.offsetMm.y * mm,
+    position[2] + pose.offsetMm.z * mm,
+  ];
 
   return (
     <group
       ref={ref}
-      position={position}
-      rotation={rotation}
+      position={offset}
+      rotation={[
+        degToRad(pose.pitchDeg),
+        degToRad(pose.yawDeg),
+        degToRad(pose.rollDeg),
+      ]}
       onDoubleClick={(e) => {
         e.stopPropagation();
         setPulse((p) => !p);
@@ -460,21 +923,31 @@ function FittedHandle({
       onPointerOver={() => (document.body.style.cursor = "pointer")}
       onPointerOut={() => (document.body.style.cursor = "")}
     >
-      {modelUrl ? (
-        <UploadedHandleModel
-          url={modelUrl}
-          finish={finish}
-          textureUrl={textureUrl}
-          size={size}
-        />
-      ) : (
-        <HandleGeometry
-          shape={shape}
-          finish={finish}
-          textureUrl={textureUrl}
-          scale={size / baseShapeLength(shape)}
-        />
-      )}
+      <group rotation={[0, 0, yaw]}>
+        <group rotation={[-Math.PI / 2, 0, degToRad(pose.profileDeg)]}>
+          <group scale={[1, 1, mirror ? -1 : 1]}>
+            {mountDebug.showAxes && <axesHelper args={[0.12]} />}
+            {modelUrl ? (
+              <UploadedHandleModel
+                url={modelUrl}
+                finish={finish}
+                textureUrl={textureUrl}
+                lengthMm={handleLengthMm}
+                mm={mm}
+                heightMm={EDGE_PULL_HEIGHT_MM}
+                sectionWidthMm={sectionWidthMmForShape(shape)}
+              />
+            ) : (
+              <HandleGeometry
+                shape={shape}
+                finish={finish}
+                textureUrl={textureUrl}
+                scale={proceduralScale}
+              />
+            )}
+          </group>
+        </group>
+      </group>
     </group>
   );
 }
@@ -507,36 +980,20 @@ function FloorAndRoom({
 }) {
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.015, 0]} receiveShadow>
-        <planeGeometry args={[30, 30]} />
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, FLOOR_Y - 0.001, 0]}
+        receiveShadow
+      >
+        <circleGeometry args={[2.8, 64]} />
         <meshStandardMaterial
-          color={floorColor}
-          roughness={0.9}
-          metalness={0.0}
+          color={shift(floorColor, -6)}
+          roughness={0.86}
+          metalness={0.02}
         />
       </mesh>
-      {/* subtle back wall */}
-      <mesh position={[0, 1.2, -1.5]} receiveShadow>
-        <planeGeometry args={[30, 10]} />
-        <meshStandardMaterial color={shift(floorColor, -10)} roughness={1} />
-      </mesh>
-      {background === "studio" && <StudioSet floorColor={floorColor} />}
       {background === "apartment" && <ApartmentSet floorColor={floorColor} />}
-      {background === "workshop" && <WorkshopSet floorColor={floorColor} />}
-    </group>
-  );
-}
-
-function StudioSet({ floorColor }: { floorColor: string }) {
-  return (
-    <group>
-      <RoundedBox args={[1.25, 0.08, 0.7]} radius={0.03} smoothness={3} position={[-2.25, -0.95, -0.15]} receiveShadow>
-        <meshStandardMaterial color={shift(floorColor, 10)} roughness={0.92} />
-      </RoundedBox>
-      <mesh position={[-2.25, -0.3, -1.43]}>
-        <circleGeometry args={[0.46, 64]} />
-        <meshStandardMaterial color={shift(floorColor, 18)} roughness={0.95} />
-      </mesh>
+      {background === "workshop" && <WorkshopSet />}
     </group>
   );
 }
@@ -544,68 +1001,87 @@ function StudioSet({ floorColor }: { floorColor: string }) {
 function ApartmentSet({ floorColor }: { floorColor: string }) {
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, -0.08]} position={[0.25, -0.985, 0.1]} receiveShadow>
-        <planeGeometry args={[4.8, 3.8]} />
-        <meshStandardMaterial color="#817565" roughness={1} />
+      <mesh
+        rotation={[-Math.PI / 2, 0, -0.06]}
+        position={[0.08, FLOOR_Y + 0.004, 0.12]}
+        receiveShadow
+      >
+        <planeGeometry args={[2.4, 1.85]} />
+        <meshStandardMaterial color="#7a6d5c" roughness={1} />
       </mesh>
-      <group position={[-2.15, -0.42, -0.55]}>
-        <mesh castShadow position={[0, 0.28, 0]}>
-          <cylinderGeometry args={[0.38, 0.44, 0.1, 40]} />
+      <group position={[-1.12, FLOOR_Y, -0.22]}>
+        <mesh castShadow position={[0, 0.42, 0]}>
+          <cylinderGeometry args={[0.16, 0.19, 0.04, 32]} />
           <meshStandardMaterial color="#5a4432" roughness={0.65} />
         </mesh>
-        <mesh castShadow position={[0, -0.12, 0]}>
-          <cylinderGeometry args={[0.035, 0.035, 0.75, 16]} />
-          <meshStandardMaterial color="#252220" metalness={0.55} roughness={0.4} />
+        <mesh castShadow position={[0, 0.22, 0]}>
+          <cylinderGeometry args={[0.014, 0.014, 0.4, 12]} />
+          <meshStandardMaterial
+            color="#252220"
+            metalness={0.55}
+            roughness={0.4}
+          />
         </mesh>
-        <mesh position={[0, 0.85, 0]}>
-          <coneGeometry args={[0.28, 0.42, 40, 1, true]} />
-          <meshStandardMaterial color="#c8b99e" side={THREE.DoubleSide} roughness={0.9} />
+        <mesh position={[0, 0.64, 0]}>
+          <coneGeometry args={[0.13, 0.2, 32, 1, true]} />
+          <meshStandardMaterial
+            color="#c8b99e"
+            side={THREE.DoubleSide}
+            roughness={0.9}
+          />
         </mesh>
-        <pointLight position={[0, 0.78, 0]} color="#ffd39a" intensity={1.4} distance={3.5} />
+        <pointLight
+          position={[0, 0.6, 0]}
+          color="#ffd39a"
+          intensity={0.55}
+          distance={2.2}
+        />
       </group>
-      <mesh position={[1.85, 1.35, -1.46]}>
-        <boxGeometry args={[0.95, 1.15, 0.035]} />
+      <mesh position={[0.95, 1.15, -1.52]}>
+        <boxGeometry args={[0.48, 0.58, 0.02]} />
         <meshStandardMaterial color="#292623" roughness={0.7} />
       </mesh>
-      <mesh position={[1.85, 1.35, -1.435]}>
-        <planeGeometry args={[0.78, 0.98]} />
+      <mesh position={[0.95, 1.15, -1.505]}>
+        <planeGeometry args={[0.38, 0.48]} />
         <meshStandardMaterial color={shift(floorColor, 26)} roughness={1} />
       </mesh>
     </group>
   );
 }
 
-function WorkshopSet({ floorColor: _floorColor }: { floorColor: string }) {
+function WorkshopSet() {
   return (
-    <group>
-      <group position={[-2.35, -0.05, -0.7]}>
-        {[0, 0.62, 1.24].map((y) => (
-          <mesh key={y} position={[0, y, 0]} castShadow>
-            <boxGeometry args={[1.15, 0.055, 0.48]} />
-            <meshStandardMaterial color="#262a2c" metalness={0.65} roughness={0.45} />
-          </mesh>
-        ))}
-        {[-0.52, 0.52].map((x) => (
-          <mesh key={x} position={[x, 0.58, 0]} castShadow>
-            <boxGeometry args={[0.05, 1.7, 0.05]} />
-            <meshStandardMaterial color="#1a1c1d" metalness={0.75} roughness={0.4} />
-          </mesh>
-        ))}
-        <RoundedBox args={[0.54, 0.32, 0.38]} radius={0.025} smoothness={2} position={[-0.24, 0.78, 0]} castShadow>
-          <meshStandardMaterial color="#6c5030" roughness={0.85} />
-        </RoundedBox>
-      </group>
-      <mesh position={[1.9, 1.35, -1.45]}>
-        <planeGeometry args={[1.3, 1.5]} />
-        <meshStandardMaterial color="#34383a" roughness={0.8} />
-      </mesh>
+    <group position={[-1.18, FLOOR_Y + 0.08, -0.42]}>
+      {[0.18, 0.5, 0.82].map((y) => (
+        <mesh key={y} position={[0, y, 0]} castShadow>
+          <boxGeometry args={[0.62, 0.028, 0.26]} />
+          <meshStandardMaterial
+            color="#262a2c"
+            metalness={0.65}
+            roughness={0.45}
+          />
+        </mesh>
+      ))}
+      {[-0.28, 0.28].map((x) => (
+        <mesh key={x} position={[x, 0.52, 0]} castShadow>
+          <boxGeometry args={[0.022, 0.92, 0.022]} />
+          <meshStandardMaterial
+            color="#1a1c1d"
+            metalness={0.75}
+            roughness={0.4}
+          />
+        </mesh>
+      ))}
     </group>
   );
 }
 
 /* ------------------------------ Textures ------------------------------ */
 
-function makeWoodTexture(color: string): THREE.Texture {
+function makeWoodTexture(
+  color: string,
+  grain: "vertical" | "horizontal"
+): THREE.Texture {
   const c = document.createElement("canvas");
   c.width = 512;
   c.height = 512;
@@ -614,31 +1090,55 @@ function makeWoodTexture(color: string): THREE.Texture {
   const base = color;
   const dark = shift(color, -26);
   const light = shift(color, 20);
+  const tone = new THREE.Color(color);
+  const luma = tone.r * 0.3 + tone.g * 0.59 + tone.b * 0.11;
 
-  // Vertical gradient background
-  const g = ctx.createLinearGradient(0, 0, 0, 512);
-  g.addColorStop(0, light);
-  g.addColorStop(1, dark);
-  ctx.fillStyle = g;
+  const fill = ctx.createLinearGradient(0, 0, 0, 512);
+  fill.addColorStop(0, light);
+  fill.addColorStop(1, dark);
+  ctx.fillStyle = fill;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Vertical grain lines
   const random = seededRandom(parseInt(color.replace("#", ""), 16) || 1);
+  const darkAlpha = luma > 0.4 ? [0.04, 0.1] : [0.03, 0.06];
+  const lightAlpha = luma > 0.4 ? [0.015, 0.04] : [0.06, 0.14];
+
   for (let i = 0; i < 140; i++) {
-    const x = random() * 512;
-    const alpha = 0.04 + random() * 0.1;
+    const along = random() * 512;
+    const alpha = darkAlpha[0] + random() * darkAlpha[1];
     ctx.strokeStyle = `rgba(0,0,0,${alpha})`;
     ctx.lineWidth = 0.5 + random() * 1.5;
     ctx.beginPath();
-    ctx.moveTo(x, 0);
-    // wavy curve
-    for (let y = 0; y < 512; y += 16) {
-      ctx.lineTo(x + Math.sin(y * 0.02 + i) * 2, y);
+    if (grain === "vertical") {
+      ctx.moveTo(along, 0);
+      for (let y = 0; y < 512; y += 16) {
+        ctx.lineTo(along + Math.sin(y * 0.02 + i) * 2, y);
+      }
+    } else {
+      ctx.moveTo(0, along);
+      for (let x = 0; x < 512; x += 16) {
+        ctx.lineTo(x, along + Math.sin(x * 0.02 + i) * 2);
+      }
     }
     ctx.stroke();
   }
 
-  // Knots
+  for (let i = 0; i < (luma > 0.4 ? 18 : 36); i++) {
+    const along = random() * 512;
+    const alpha = lightAlpha[0] + random() * lightAlpha[1];
+    ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+    ctx.lineWidth = 0.8 + random();
+    ctx.beginPath();
+    if (grain === "vertical") {
+      ctx.moveTo(along, 0);
+      ctx.lineTo(along + 8, 512);
+    } else {
+      ctx.moveTo(0, along);
+      ctx.lineTo(512, along + 8);
+    }
+    ctx.stroke();
+  }
+
   for (let i = 0; i < 4; i++) {
     const x = random() * 512;
     const y = random() * 512;
@@ -653,8 +1153,8 @@ function makeWoodTexture(color: string): THREE.Texture {
   }
 
   const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(1, 1);
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 8;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }

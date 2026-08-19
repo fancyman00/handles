@@ -4,7 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion } from "motion/react";
 import type { Handle } from "@/lib/handles";
-import { getFinish } from "@/lib/handles";
+import { getFinish, translateCollection } from "@/lib/handles";
 import { formatPrice } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -57,7 +57,7 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
             <span className="text-[color:var(--color-brass)]">
               {String(index + 1).padStart(2, "0")}
             </span>
-            <span>{handle.collection}</span>
+            <span>{translateCollection(handle.collection, t)}</span>
           </div>
 
           {/* edition badge */}

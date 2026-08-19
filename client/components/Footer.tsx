@@ -64,9 +64,9 @@ export function Footer() {
             title={t("footer.colAtelier")}
             links={[
               [t("footer.lAteStory"), "/atelier"],
-              [t("footer.lAteMakers"), "/atelier#makers"],
-              [t("footer.lAteProcess"), "/atelier#process"],
-              [t("footer.lAtePress"), "/atelier"],
+              [t("footer.lAteMakers"), "/atelier#principles"],
+              [t("footer.lAteProcess"), "/atelier#principles"],
+              [t("footer.lAtePress"), "/atelier#care"],
             ]}
           />
           <FooterCol

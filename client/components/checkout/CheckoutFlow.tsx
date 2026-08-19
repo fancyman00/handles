@@ -10,7 +10,7 @@ import { createMedusaSdk } from "@/lib/sdk";
 import { CartMoney } from "@/components/cart/CartMoney";
 import { YandexPickupWidget } from "@/components/checkout/YandexPickupWidget";
 import { cn } from "@/lib/utils";
-import { YandexPayWidget } from "@/components/yandex-pay/YandexPayWidget";
+import { formatRuPhoneInput, parseRuPhone } from "@/lib/ru-phone";
 
 const LAST_ORDER_KEY = "handles_last_order";
 
@@ -80,7 +80,6 @@ export function CheckoutFlow() {
   const [paymentProviders, setPaymentProviders] = useState<
     HttpTypes.StorePaymentProvider[]
   >([]);
-  const [selectedPayment, setSelectedPayment] = useState<string>("");
   const [localError, setLocalError] = useState<string | null>(null);
   const [promoCode, setPromoCode] = useState("");
   const [promoError, setPromoError] = useState<string | null>(null);
@@ -105,24 +104,22 @@ export function CheckoutFlow() {
         address_1: addr.address_1 ?? f.address_1,
         city: addr.city ?? f.city,
         postal_code: addr.postal_code ?? f.postal_code,
-        phone: addr.phone ?? f.phone,
+        phone: addr.phone ? formatRuPhoneInput(addr.phone) : f.phone,
       }));
     }
   }, [cart]);
 
-  const preferredPaymentId = useMemo(() => {
+  const checkoutPaymentId = useMemo(() => {
+    const withoutYandex = paymentProviders.filter(
+      (p) => !p.id.includes("yandex-pay")
+    );
     return (
-      paymentProviders.find((p) => p.id.includes("yandex-pay"))?.id ??
-      paymentProviders[0]?.id ??
+      withoutYandex.find((p) => p.id.includes("manual"))?.id ||
+      withoutYandex.find((p) => p.id.includes("system_default"))?.id ||
+      withoutYandex[0]?.id ||
       ""
     );
   }, [paymentProviders]);
-
-  useEffect(() => {
-    if (preferredPaymentId && !selectedPayment) {
-      setSelectedPayment(preferredPaymentId);
-    }
-  }, [preferredPaymentId, selectedPayment]);
 
   const selectedShippingOption = shippingOptions.find(
     (option) => option.id === selectedShipping
@@ -247,12 +244,17 @@ export function CheckoutFlow() {
   const submitContact = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(null);
+    const phone = parseRuPhone(form.phone);
+    if (!phone) {
+      setLocalError(t("checkout.phoneInvalid"));
+      return;
+    }
     try {
       const contactAddress = {
         first_name: form.first_name,
         last_name: form.last_name,
         country_code: countryCode,
-        phone: form.phone,
+        phone,
       };
       await updateCart({
         email: form.email,
@@ -278,7 +280,6 @@ export function CheckoutFlow() {
         region_id: cart!.region_id ?? region?.id ?? "",
       });
       setPaymentProviders(payment_providers ?? []);
-      setSelectedPayment("");
 
       setStep(2);
     } catch (err) {
@@ -325,7 +326,7 @@ export function CheckoutFlow() {
           ? pickupPoint?.postalCode || undefined
           : form.postal_code,
         country_code: countryCode,
-        phone: form.phone,
+        phone: parseRuPhone(form.phone) ?? form.phone,
       };
       await updateCart({
         shipping_address: deliveryAddress,
@@ -354,35 +355,16 @@ export function CheckoutFlow() {
     }
   };
 
-  const createYandexPaymentUrl = async () => {
-    setLocalError(null);
-    const sessionData = await initiatePayment(selectedPayment, {
-        cart_id: cart!.id,
-        email: form.email,
-        phone: form.phone,
-        items: yandexPaymentItems(cart!),
-      });
-    const paymentUrl =
-      typeof sessionData?.yandex_pay_payment_url === "string"
-        ? sessionData.yandex_pay_payment_url
-        : "";
-    if (!paymentUrl) throw new Error(t("checkout.yandexPayRedirectError"));
-    return paymentUrl;
-  };
-
   const placeOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(null);
-    if (!selectedPayment) {
+    const providerId = checkoutPaymentId;
+    if (!providerId) {
       setLocalError(t("checkout.noPayment"));
       return;
     }
     try {
-
-      if (selectedPayment.includes("yandex-pay")) {
-        window.location.assign(await createYandexPaymentUrl());
-        return;
-      }
+      await initiatePayment(providerId);
       const result = await completeCheckout();
       if (!result.ok) {
         setLocalError(result.message);
@@ -502,9 +484,12 @@ export function CheckoutFlow() {
             <Field label={t("checkout.phone")}>
               <input
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 required
+                placeholder={t("checkout.phonePlaceholder")}
                 value={form.phone}
-                onChange={(e) => setField("phone", e.target.value)}
+                onChange={(e) => setField("phone", formatRuPhoneInput(e.target.value))}
                 className={inputClass}
               />
             </Field>
@@ -661,70 +646,9 @@ export function CheckoutFlow() {
             <h2 className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               {t("checkout.paymentMethod")}
             </h2>
-            {paymentProviders.length === 0 ? (
-              <p className="text-sm text-[color:var(--color-bone-2)]">
-                {t("checkout.noPayment")}
-              </p>
-            ) : (
-              <ul className="space-y-2">
-                {paymentProviders.map((p) => (
-                  <li key={p.id}>
-                    <label
-                      className={cn(
-                        "flex cursor-pointer items-center gap-3 rounded-[2px] border px-4 py-3 transition",
-                        selectedPayment === p.id
-                          ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/5"
-                          : "border-[color:var(--color-ink-3)] hover:border-[color:var(--color-brass)]/50"
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="payment"
-                        value={p.id}
-                        checked={selectedPayment === p.id}
-                        onChange={() => setSelectedPayment(p.id)}
-                      />
-                      <span className="font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone)]">
-                        {paymentProviderLabel(p.id)}
-                      </span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {selectedPayment.includes("system_default") && (
-              <p className="text-sm text-[color:var(--color-mute)]">
-                {t("checkout.manualHint")}
-              </p>
-            )}
-            {selectedPayment.includes("yandex-pay") && (
-              <div className="space-y-3 rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-4">
-                <p className="font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-mute)]">
-                  {t("checkout.yandexPayHint")}
-                </p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  <PaymentFeature title="Яндекс Пэй" detail="Карта и баллы Плюса" />
-                  <PaymentFeature title="Сплит" detail="Оплата частями" />
-                  <PaymentFeature
-                    title="СБП · QR"
-                    detail="Ожидает подключения"
-                    pending
-                  />
-                </div>
-                <p className="text-xs leading-relaxed text-[color:var(--color-mute)]">
-                  Для оплаты по СБП необходимо подключить QR-код в кабинете
-                  Яндекс Пэй и добавить токен Software-Authorization.
-                </p>
-                <YandexPayWidget
-                  amount={cart?.total ?? 0}
-                  interactive
-                  onPay={createYandexPaymentUrl}
-                  onError={(message) =>
-                    setLocalError(checkoutErrorMessage(message, t))
-                  }
-                />
-              </div>
-            )}
+            <p className="text-sm text-[color:var(--color-bone-2)]">
+              {t("checkout.manualHint")}
+            </p>
             <div className="flex gap-3">
               <button
                 type="button"
@@ -735,7 +659,7 @@ export function CheckoutFlow() {
               </button>
               <button
                 type="submit"
-                disabled={loading || !paymentProviders.length}
+                disabled={loading}
                 className="mt-4 flex-[2] rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] disabled:opacity-60"
               >
                 {loading ? t("checkout.placing") : t("checkout.placeOrder")}
@@ -890,12 +814,6 @@ function shippingOptionLabel(option: ShippingOptionRow) {
   return option.id;
 }
 
-function paymentProviderLabel(id: string) {
-  if (id.includes("yandex-pay")) return "Яндекс Пэй";
-  if (id.includes("system_default")) return "Оплата при подтверждении";
-  return id.replace(/^pp_/, "").replace(/_/g, " ");
-}
-
 function isCarrierOption(
   option: ShippingOptionRow | undefined,
   carrier: string
@@ -929,24 +847,6 @@ function isCarrierPickup(
     .map((value) => String(value ?? "").toLowerCase())
     .join(" ");
   return haystack.includes("pickup") || haystack.includes("пвз");
-}
-
-function yandexPaymentItems(cart: HttpTypes.StoreCart) {
-  const items = (cart.items ?? []).map((item) => ({
-    product_id: item.variant_id ?? item.id,
-    title: item.product_title ?? item.title ?? "Товар",
-    quantity: item.quantity ?? 1,
-    total: item.total ?? 0,
-  }));
-  if ((cart.shipping_total ?? 0) > 0) {
-    items.push({
-      product_id: "shipping-" + (cart.shipping_methods?.[0]?.id ?? "delivery"),
-      title: "Доставка",
-      quantity: 1,
-      total: cart.shipping_total ?? 0,
-    });
-  }
-  return items;
 }
 
 function checkoutErrorMessage(
@@ -984,32 +884,6 @@ function Field({
       </span>
       {children}
     </label>
-  );
-}
-
-function PaymentFeature({
-  title,
-  detail,
-  pending = false,
-}: {
-  title: string;
-  detail: string;
-  pending?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "rounded-[2px] border px-3 py-3",
-        pending
-          ? "border-dashed border-[color:var(--color-ink-3)] opacity-70"
-          : "border-[color:var(--color-brass)]/35 bg-[color:var(--color-brass)]/5"
-      )}
-    >
-      <p className="font-[family-name:var(--font-body)] text-sm font-medium text-[color:var(--color-bone)]">
-        {title}
-      </p>
-      <p className="mt-1 text-xs text-[color:var(--color-mute)]">{detail}</p>
-    </div>
   );
 }
 

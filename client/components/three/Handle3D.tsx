@@ -13,6 +13,7 @@ import { HandleGeometry } from "./HandleGeometry";
 import { SceneEnvironment } from "./SceneEnvironment";
 import { UploadedHandleModel } from "./UploadedHandleModel";
 import { getFinish, type Handle } from "@/lib/handles";
+import { defaultEdgePullModelUrl } from "@/lib/handle-spec";
 
 type Props = {
   handle: Handle;
@@ -79,9 +80,9 @@ export function Handle3D({
             speed={1.2}
           >
             <Spinner autoRotate={autoRotate} initialRotation={modelRotation}>
-              {handle.modelUrl ? (
+              {handle.modelUrl || defaultEdgePullModelUrl(handle.shape) ? (
                 <UploadedHandleModel
-                  url={handle.modelUrl}
+                  url={handle.modelUrl || defaultEdgePullModelUrl(handle.shape)!}
                   finish={finish}
                   textureUrl={handle.finishTextureUrl}
                   size={modelSize}

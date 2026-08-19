@@ -113,11 +113,20 @@ export function pickVariantForHandle(
   return variants[0];
 }
 
-export const DEFAULT_CENTRES_MM = [96, 104, 112, 120, 128, 160, 192, 224, 256, 288];
+export const DEFAULT_CENTRES_MM = [146, 196, 296, 396, 496, 596, 800, 1000, 1180];
 
 export function centresForHandle(handle: Handle): number[] {
-  if (handle.availableSizesMm?.length) return handle.availableSizesMm;
-  return DEFAULT_CENTRES_MM;
+  const fromProduct = handle.availableSizesMm?.filter((n) => Number.isFinite(n) && n > 0) ?? [];
+  if (fromProduct.length && !isLegacyCentreList(fromProduct)) {
+    return [...fromProduct].sort((a, b) => a - b);
+  }
+  return [...DEFAULT_CENTRES_MM];
+}
+
+function isLegacyCentreList(sizes: number[]): boolean {
+  const max = Math.max(...sizes);
+  const min = Math.min(...sizes);
+  return max <= 288 && min >= 96 && !sizes.includes(146) && !sizes.includes(1180);
 }
 
 export function colorsForHandle(handle: Handle): HandleColorOption[] {
@@ -147,8 +156,44 @@ export function handlePurchasable(handle: Handle): boolean {
   return Boolean(handle.variants?.length && handle.variants[0]?.id);
 }
 
+export const HANDLE_COLLECTION_IDS = ["concealed", "straight"] as const;
+export type HandleCollectionId = (typeof HANDLE_COLLECTION_IDS)[number];
+
+export function collectionIdForHandle(input: {
+  shape: HandleShape;
+  slug?: string;
+  name?: string;
+}): HandleCollectionId {
+  const slug = (input.slug ?? "").toLowerCase();
+  const name = (input.name ?? "").toLowerCase();
+  if (slug === "pryamaya" || /прям|straight/.test(name)) return "straight";
+  if (slug === "handles" || /скрыт|conceal|hidden/.test(name)) return "concealed";
+  if (input.shape === "architectural-bar") return "straight";
+  return "concealed";
+}
+
+export function collectionLabelKey(id: string) {
+  if (id === "straight") return "catalog.colStraight";
+  if (id === "concealed") return "catalog.colConcealed";
+  return "";
+}
+
+export function translateCollection(id: string, t: (key: string) => string) {
+  const key = collectionLabelKey(id);
+  if (!key) return id;
+  const label = t(key);
+  return label === key ? id : label;
+}
+
 export function uniqueCollectionsFrom(handles: Handle[]) {
-  return Array.from(new Set(handles.map((h) => h.collection)));
+  const ids = Array.from(new Set(handles.map((h) => h.collection)));
+  return ids.sort((a, b) => {
+    const rank = (id: string) => {
+      const i = HANDLE_COLLECTION_IDS.indexOf(id as HandleCollectionId);
+      return i === -1 ? HANDLE_COLLECTION_IDS.length : i;
+    };
+    return rank(a) - rank(b) || a.localeCompare(b);
+  });
 }
 
 export function getFinish(id: Finish["id"]) {

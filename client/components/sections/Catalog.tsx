@@ -5,6 +5,7 @@ import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import {
   colorsForHandle,
   getFinish,
+  translateCollection,
   type Finish,
   uniqueCollectionsFrom,
 } from "@/lib/handles";
@@ -122,7 +123,7 @@ export function Catalog({ handles }: { handles: Handle[] }) {
               label={t("catalog.collection")}
               options={[
                 { id: null, label: t("catalog.all") },
-                ...collections.map((c) => ({ id: c, label: c })),
+                ...collections.map((c) => ({ id: c, label: translateCollection(c, t) })),
               ]}
               active={collection}
               onChange={(v) => setCollection(v as string | null)}
@@ -248,7 +249,7 @@ function FilterRow<T extends string | null>({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <span className="w-24 shrink-0 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-mute)]">
+      <span className="w-32 shrink-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-mute)]">
         — {label}
       </span>
       <div className="flex flex-wrap items-center gap-2">
@@ -335,7 +336,7 @@ function IndexView({ items }: { items: Handle[] }) {
               </div>
             </div>
             <div className="col-span-3 hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:block">
-              {h.collection}
+              {translateCollection(h.collection, t)}
             </div>
             <div className="col-span-3 hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:block">
               {h.dimensions.length} × {h.dimensions.width} ×{" "}

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -37,12 +36,6 @@ export default function RootLayout({
         />
       </head>
       <body className="grain vignette min-h-screen antialiased">
-        {process.env.NEXT_PUBLIC_YANDEX_PAY_MERCHANT_ID ? (
-          <Script
-            src="https://pay.yandex.ru/sdk/v1/pay.js"
-            strategy="afterInteractive"
-          />
-        ) : null}
         <I18nProvider>
           <CartProvider>
             <CursorHalo />

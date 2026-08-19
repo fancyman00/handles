@@ -166,12 +166,16 @@ export default defineConfig({
         ],
       },
     },
-    ...(yandexPayEnabled
-      ? [
+    {
+      resolve: "@medusajs/medusa/payment",
+      options: {
+        providers: [
           {
-            resolve: "@medusajs/medusa/payment",
-            options: {
-              providers: [
+            resolve: "./src/modules/manual-payment",
+            id: "manual",
+          },
+          ...(yandexPayEnabled
+            ? [
                 {
                   resolve: "./src/modules/yandex-pay-payment",
                   id: "yandex-pay",
@@ -183,18 +187,21 @@ export default defineConfig({
                     storefrontUrl: STOREFRONT_URL,
                     availablePaymentMethods: (
                       process.env.YANDEX_PAY_METHODS || "SPLIT,CARD"
-                    ).split(",").map((method) => method.trim()).filter(Boolean),
+                    )
+                      .split(",")
+                      .map((method) => method.trim())
+                      .filter(Boolean),
                     timeoutMs: Number(process.env.YANDEX_PAY_TIMEOUT_MS || 10000),
                     taxCode: process.env.YANDEX_PAY_TAX_CODE
                       ? Number(process.env.YANDEX_PAY_TAX_CODE)
                       : undefined,
                   },
                 },
-              ],
-            },
-          },
-        ]
-      : []),
+              ]
+            : []),
+        ],
+      },
+    },
     {
       resolve: "@medusajs/medusa/file",
       options: {

@@ -8,7 +8,7 @@ import type { HandleShape, Finish } from "@/lib/handles";
 type Props = {
   shape: HandleShape;
   finish: Finish;
-  scale?: number;
+  scale?: number | [number, number, number];
   textureUrl?: string | null;
 };
 

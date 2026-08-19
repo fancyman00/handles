@@ -1,5 +1,6 @@
 "use client";
 
+import Script from "next/script";
 import { useEffect, useRef } from "react";
 
 type PaymentSession = {
@@ -138,5 +139,10 @@ export function YandexPayWidget({
   }, [amount, interactive]);
 
   if (!merchantId || !amount || amount <= 0) return null;
-  return <div ref={nodeRef} className={`yandex-pay-widget-host w-full ${className}`} />;
+  return (
+    <>
+      <Script src="https://pay.yandex.ru/sdk/v1/pay.js" strategy="afterInteractive" />
+      <div ref={nodeRef} className={`yandex-pay-widget-host w-full ${className}`} />
+    </>
+  );
 }

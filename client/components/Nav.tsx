@@ -16,6 +16,7 @@ export function Nav() {
     { href: "/catalog", label: t("nav.catalog"), idx: "01" },
     { href: "/studio", label: t("nav.studio"), idx: "02" },
     { href: "/atelier", label: t("nav.atelier"), idx: "03" },
+    { href: "/delivery-payment", label: t("nav.delivery"), idx: "04" },
   ];
 
   useEffect(() => {

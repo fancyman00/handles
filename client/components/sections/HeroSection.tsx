@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion } from "motion/react";
-import type { Handle } from "@/lib/handles";
+import { useMemo } from "react";
+import { colorsForHandle, translateCollection, type Handle } from "@/lib/handles";
 import { useI18n } from "@/lib/i18n/provider";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 
@@ -16,10 +17,26 @@ type Props = { handles: Handle[] };
 
 export function HeroSection({ handles }: Props) {
   const { t } = useI18n();
+  const totalHandles = handles.length;
   const feature =
-    handles.find((h) => h.slug === "crescent-lune") ??
+    handles.find((h) => h.slug === "handles") ??
+    handles.find((h) => h.slug === "pryamaya") ??
     handles.find((h) => h.feature) ??
     handles[0]!;
+  const colorOptions = useMemo(() => colorsForHandle(feature), [feature]);
+  const activeColor =
+    colorOptions.find((option) => option.id === feature.finish) ?? colorOptions[0];
+  const heroHandle = useMemo(
+    () => ({
+      ...feature,
+      finish: activeColor?.id ?? feature.finish,
+      finishTextureUrl: activeColor?.textureUrl ?? null,
+    }),
+    [feature, activeColor]
+  );
+  const finishLabel = activeColor?.label ?? t(`finishes.${heroHandle.finish}`);
+  const heroLabel = translateCollection(feature.collection, t);
+  const dimLabel = `${feature.dimensions.length} × ${feature.dimensions.width} × ${feature.dimensions.projection} ${t("common.mm")}`;
 
   return (
     <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-28">
@@ -29,7 +46,7 @@ export function HeroSection({ handles }: Props) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-        className="text-logo-neutral pointer-events-none absolute left-1/2 top-[22%] z-0 -translate-x-1/2 whitespace-nowrap font-[family-name:var(--font-display)] text-[26vw] font-light leading-none tracking-[-0.04em] select-none"
+        className="text-logo-neutral pointer-events-none absolute left-[42%] top-[10%] z-[5] hidden -translate-x-1/2 whitespace-nowrap font-[family-name:var(--font-display)] text-[18vw] font-light leading-none tracking-[-0.05em] opacity-35 select-none md:block"
         style={{ fontVariationSettings: "'opsz' 144, 'SOFT' 100, 'WONK' 1" }}
       >
         {t("brand.wordmark")}
@@ -64,7 +81,7 @@ export function HeroSection({ handles }: Props) {
       </div>
 
       <div className="relative z-10 mt-auto grid w-full grid-cols-1 items-end gap-10 pb-10 md:grid-cols-12 md:pb-16">
-        <div className="col-span-1 px-6 md:col-span-7 md:px-12">
+        <div className="relative col-span-1 z-10 px-6 md:col-span-7 md:px-12">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -122,33 +139,38 @@ export function HeroSection({ handles }: Props) {
             transition={{ duration: 1, delay: 1.4 }}
             className="mt-16 grid grid-cols-3 gap-8 border-t border-[color:var(--color-ink-3)] pt-6 md:max-w-xl"
           >
-            <Stat n={t("hero.stat1n")} label={t("hero.stat1l")} />
+            <Stat n={String(totalHandles)} label={t("hero.stat1l")} />
             <Stat n={t("hero.stat2n")} label={t("hero.stat2l")} />
             <Stat n={t("hero.stat3n")} label={t("hero.stat3l")} />
           </motion.div>
         </div>
 
-        <div className="relative col-span-1 px-6 md:col-span-5 md:px-6 md:pr-12">
+        <div className="relative col-span-1 z-0 px-6 md:col-span-5 md:px-6 md:pr-12">
           <motion.div
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.4, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="relative aspect-[3/4] w-full overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)]"
+            className="relative ml-auto aspect-[4/5] w-full max-w-[760px] overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)]"
           >
-            <Handle3D handle={feature} autoRotate />
+            <Handle3D
+              handle={heroHandle}
+              autoRotate
+              cameraPosition={[0, 0.3, 2.75]}
+              modelSize={1.95}
+            />
 
             <div className="pointer-events-none absolute left-4 top-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
               <div>{t("hero.hudLive")}</div>
               <div className="mt-2 max-w-[160px] text-[color:var(--color-bone-3)]">
-                {t("hero.hudSub")}
+                {heroHandle.name} · {heroLabel}
               </div>
             </div>
 
             <div className="pointer-events-none absolute bottom-4 right-4 text-right font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-bone-3)]">
-              <div>{t("hero.hudMat")}</div>
-              <div>{t("hero.hudDim")}</div>
+              <div>{finishLabel}</div>
+              <div>{dimLabel}</div>
               <div className="text-[color:var(--color-brass)]">
-                {t("hero.hudEdition")}
+                {t("hero.hudEdition")} {t("common.ships", { n: String(heroHandle.leadDays) })}
               </div>
             </div>
 
@@ -165,7 +187,7 @@ export function HeroSection({ handles }: Props) {
           </motion.div>
 
           <div className="mt-3 flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-mute)]">
-            <span>{t("hero.hudCaption")}</span>
+            <span>{heroHandle.name}</span>
             <span className="text-[color:var(--color-brass)]">
               {t("hero.hudCta")}
             </span>
@@ -176,7 +198,7 @@ export function HeroSection({ handles }: Props) {
       <div className="relative z-10 flex items-center justify-center pb-10 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-mute)]">
         <div className="flex items-center gap-3">
           <span className="animate-pulse">◉</span>
-          {t("hero.scroll")}
+          {t("hero.scroll", { n: String(totalHandles) })}
         </div>
       </div>
     </section>

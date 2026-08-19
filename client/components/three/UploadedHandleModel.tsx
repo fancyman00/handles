@@ -10,6 +10,10 @@ type Props = {
   finish: Finish;
   textureUrl?: string | null;
   size?: number;
+  lengthMm?: number;
+  mm?: number;
+  heightMm?: number;
+  sectionWidthMm?: number;
 };
 
 export function UploadedHandleModel(props: Props) {
@@ -31,6 +35,10 @@ function UploadedHandleModelBase({
   url,
   finish,
   size = 2.2,
+  lengthMm,
+  mm,
+  heightMm = 17,
+  sectionWidthMm = 32,
   texture,
 }: Props & { texture?: THREE.Texture }) {
   const gltf = useGLTF(url);
@@ -44,7 +52,9 @@ function UploadedHandleModelBase({
       map.needsUpdate = true;
     }
 
+    const helpers: THREE.Object3D[] = [];
     root.traverse((object) => {
+      if (object.name === "speredi" || object.name === "sboku") helpers.push(object);
       if (!(object instanceof THREE.Mesh)) return;
       const materials = Array.isArray(object.material)
         ? object.material
@@ -64,14 +74,40 @@ function UploadedHandleModelBase({
       object.castShadow = true;
       object.receiveShadow = true;
     });
+    for (const helper of helpers) helper.parent?.remove(helper);
 
-    const bounds = new THREE.Box3().setFromObject(root);
+    root.updateWorldMatrix(true, true);
+    const bounds = new THREE.Box3();
+    root.traverse((object) => {
+      if (!(object instanceof THREE.Mesh) || !object.geometry) return;
+      const geometry = object.geometry;
+      if (!geometry.boundingBox) geometry.computeBoundingBox();
+      if (!geometry.boundingBox) return;
+      const meshBounds = geometry.boundingBox.clone();
+      meshBounds.applyMatrix4(object.matrixWorld);
+      bounds.union(meshBounds);
+    });
     const center = bounds.getCenter(new THREE.Vector3());
     const dimensions = bounds.getSize(new THREE.Vector3());
     const longest = Math.max(dimensions.x, dimensions.y, dimensions.z) || 1;
+
+    if (lengthMm != null && mm != null) {
+      root.position.x -= center.x;
+      root.position.y -= bounds.min.y;
+      root.position.z -= bounds.max.z;
+      return {
+        root,
+        scale: [
+          (lengthMm * mm) / Math.max(dimensions.x, 1e-6),
+          (heightMm * mm) / Math.max(dimensions.y, 1e-6),
+          (sectionWidthMm * mm) / Math.max(dimensions.z, 1e-6),
+        ] as [number, number, number],
+      };
+    }
+
     root.position.sub(center);
     return { root, scale: size / longest };
-  }, [gltf.scene, finish, size, texture]);
+  }, [gltf.scene, finish, size, lengthMm, mm, heightMm, sectionWidthMm, texture]);
 
   return (
     <group scale={prepared.scale}>

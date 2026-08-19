@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Expand, RotateCcw, Shrink } from "lucide-react";
 import {
+  centresForHandle,
   colorsForHandle,
   getFinish,
   type Finish,
@@ -13,7 +14,17 @@ import {
 } from "@/lib/handles";
 import { cn, formatPrice } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
+import { defaultEdgePullModelUrl } from "@/lib/handle-spec";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
+import { HandleMountDebugPanel } from "@/components/three/HandleMountDebugPanel";
+import {
+  DEFAULT_HANDLE_MOUNT_DEBUG,
+  DEFAULT_DRAWER_HANDLE_MOUNT_DEBUG,
+  HANDLE_MOUNT_DEBUG_KEY,
+  HANDLE_DRAWER_MOUNT_DEBUG_KEY,
+  normalizeHandleMountDebug,
+  type HandleMountDebug,
+} from "@/lib/handle-mount-debug";
 
 const FurnitureScene = dynamic(
   () =>
@@ -23,11 +34,17 @@ const FurnitureScene = dynamic(
 
 type Cabinet = "drawer" | "double-door" | "wardrobe";
 
+const CABINET_SIZE_MM: Record<Cabinet, { w: number; d: number; h: number }> = {
+  drawer: { w: 600, d: 560, h: 870 },
+  "double-door": { w: 900, d: 420, h: 900 },
+  wardrobe: { w: 900, d: 580, h: 2220 },
+};
+
 const CABINET_WOODS: { id: string; color: string }[] = [
-  { id: "walnut", color: "#3d2b1e" },
-  { id: "oak", color: "#6b5137" },
+  { id: "walnut", color: "#6e4530" },
+  { id: "oak", color: "#8a7358" },
   { id: "ash", color: "#d9c9a8" },
-  { id: "ebony", color: "#12100d" },
+  { id: "ebony", color: "#1c1a18" },
 ];
 
 export function Studio({ handles }: { handles: Handle[] }) {
@@ -36,11 +53,43 @@ export function Studio({ handles }: { handles: Handle[] }) {
   const [wood, setWood] = useState(CABINET_WOODS[1]);
   const [selectedSlug, setSelectedSlug] = useState(handles[0]?.slug ?? "");
   const [finishId, setFinishId] = useState<Finish["id"]>(handles[0]?.finish ?? "brass");
+  const [selectedSizeMm, setSelectedSizeMm] = useState<number | undefined>(
+    handles[0]?.dimensions.length
+  );
   const [showSpec, setShowSpec] = useState(false);
   const [bg, setBg] = useState<"studio" | "apartment" | "workshop">("studio");
   const [resetKey, setResetKey] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showMountDebug, setShowMountDebug] = useState(true);
+  const [pairMountDebug, setPairMountDebug] = useState<HandleMountDebug>(DEFAULT_HANDLE_MOUNT_DEBUG);
+  const [drawerMountDebug, setDrawerMountDebug] = useState<HandleMountDebug>(DEFAULT_DRAWER_HANDLE_MOUNT_DEBUG);
   const sceneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const pairRaw = sessionStorage.getItem(HANDLE_MOUNT_DEBUG_KEY);
+      if (pairRaw) setPairMountDebug(normalizeHandleMountDebug(JSON.parse(pairRaw)));
+
+      const drawerRaw = sessionStorage.getItem(HANDLE_DRAWER_MOUNT_DEBUG_KEY);
+      if (drawerRaw) setDrawerMountDebug(normalizeHandleMountDebug(JSON.parse(drawerRaw)));
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useEffect(() => {
+    sessionStorage.setItem(
+      HANDLE_MOUNT_DEBUG_KEY,
+      JSON.stringify(pairMountDebug)
+    );
+  }, [pairMountDebug]);
+
+  useEffect(() => {
+    sessionStorage.setItem(
+      HANDLE_DRAWER_MOUNT_DEBUG_KEY,
+      JSON.stringify(drawerMountDebug)
+    );
+  }, [drawerMountDebug]);
 
   useEffect(() => {
     const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === sceneRef.current);
@@ -79,8 +128,27 @@ export function Studio({ handles }: { handles: Handle[] }) {
     [representativeHandle]
   );
   const textureUrl = finishOptions.find((option) => option.id === finishId)?.textureUrl;
+  const sizeOptions = useMemo(
+    () => centresForHandle(representativeHandle),
+    [representativeHandle]
+  );
+
+  useEffect(() => {
+    const options = sizeOptions;
+    const preferred = sizeOptions.includes(196)
+      ? 196
+      : representativeHandle.dimensions.length;
+    setSelectedSizeMm((current) => {
+      if (current != null && options.includes(current)) return current;
+      return options.includes(preferred) ? preferred : options[0];
+    });
+  }, [representativeHandle.slug, representativeHandle.dimensions.length, sizeOptions]);
   const cabinetOption = CABINETS.find((option) => option.id === cabinet)!;
+  const cabinetSize = CABINET_SIZE_MM[cabinet];
+  const cabinetSizeLabel = `${cabinetSize.w} × ${cabinetSize.d} × ${cabinetSize.h} ${t("common.mm")}`;
   const handleCount = cabinet === "drawer" ? 1 : 2;
+  const activeMountDebug =
+    cabinet === "drawer" ? drawerMountDebug : pairMountDebug;
 
   const toggleFullscreen = async () => {
     if (!sceneRef.current) return;
@@ -98,6 +166,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
       [t("studio.sDim"), `${representativeHandle.dimensions.length} × ${representativeHandle.dimensions.width} × ${representativeHandle.dimensions.projection} ${t("common.mm")}`],
       [t("studio.sWeight"), `${representativeHandle.weight} ${t("common.g")}`],
       [t("studio.sCabinet"), cabinetOption.label],
+      [t("studio.sFurn"), `${t("studio.sFurnAxes")} · ${cabinetSizeLabel}`],
       [t("studio.sWood"), WOOD_LABELS[wood.id]],
       [t("studio.sScene"), ENV_LABELS[bg]],
       [t("studio.sRef"), `LONSO-${representativeHandle.slug}`],
@@ -201,6 +270,9 @@ export function Studio({ handles }: { handles: Handle[] }) {
                 {cabinetOption.desc}
               </motion.p>
             </AnimatePresence>
+            <p className="mt-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-bone-3)]">
+              {t("studio.sFurnAxes")} · {cabinetSizeLabel}
+            </p>
 
             <SideHeader idx="02" title={t("studio.s2")} className="mt-8" />
             <div className="mt-3 grid grid-cols-4 gap-2">
@@ -267,18 +339,22 @@ export function Studio({ handles }: { handles: Handle[] }) {
         <div className="md:col-span-6">
           <div
             ref={sceneRef}
-            className="relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)] fullscreen:aspect-auto fullscreen:h-screen fullscreen:w-screen fullscreen:rounded-none fullscreen:border-0"
+            className="relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[#1c1e20] fullscreen:aspect-auto fullscreen:h-screen fullscreen:w-screen fullscreen:rounded-none fullscreen:border-0"
           >
             <FurnitureScene
               cabinet={cabinet}
               woodColor={wood.color}
+              woodId={wood.id}
               shape={shape}
               finish={finish}
               background={bg}
-              modelUrl={representativeHandle.modelUrl}
+              modelUrl={
+                defaultEdgePullModelUrl(shape) ?? representativeHandle.modelUrl
+              }
               textureUrl={textureUrl}
               resetKey={resetKey}
-              handleLengthMm={representativeHandle.dimensions.length}
+              handleLengthMm={selectedSizeMm ?? representativeHandle.dimensions.length}
+              mountDebug={activeMountDebug}
             />
 
             {/* HUD — top */}
@@ -295,6 +371,14 @@ export function Studio({ handles }: { handles: Handle[] }) {
                     {representativeHandle.dimensions.width} {t("common.mm")}
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setShowMountDebug((open) => !open)}
+                  className="pointer-events-auto grid h-8 place-items-center rounded-full border border-white/15 bg-[color:var(--color-ink)]/60 px-2.5 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
+                  aria-pressed={showMountDebug}
+                >
+                  Debug
+                </button>
                 <button
                   type="button"
                   onClick={() => setResetKey((value) => value + 1)}
@@ -316,10 +400,25 @@ export function Studio({ handles }: { handles: Handle[] }) {
               </div>
             </div>
 
+            {showMountDebug && (
+              <HandleMountDebugPanel
+                value={activeMountDebug}
+                onChange={(next) =>
+                  cabinet === "drawer"
+                    ? setDrawerMountDebug(next)
+                    : setPairMountDebug(next)
+                }
+                pair={cabinet !== "drawer"}
+              />
+            )}
+
             {/* HUD — bottom */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-4">
               <div className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
-                {t("studio.hudHint")}
+                <div className="text-[color:var(--color-bone-3)]">
+                  {t("studio.sFurnAxes")} · {cabinetSizeLabel}
+                </div>
+                <div className="mt-1">{t("studio.hudHint")}</div>
               </div>
               <div className="flex gap-2">
                 <button
@@ -363,6 +462,10 @@ export function Studio({ handles }: { handles: Handle[] }) {
                     <Spec
                       label={t("studio.sCabinet")}
                       value={CABINETS.find((c) => c.id === cabinet)!.label}
+                    />
+                    <Spec
+                      label={t("studio.sFurn")}
+                      value={`${t("studio.sFurnAxes")} · ${cabinetSizeLabel}`}
                     />
                     <Spec label={t("studio.sWood")} value={WOOD_LABELS[wood.id]} />
                     <Spec label={t("studio.sScene")} value={ENV_LABELS[bg]} />
@@ -452,6 +555,26 @@ export function Studio({ handles }: { handles: Handle[] }) {
                 </button>
                 );
               })}
+            </div>
+
+            <SideHeader idx="06" title={t("product.centres")} className="mt-8" />
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {sizeOptions.map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => setSelectedSizeMm(size)}
+                  aria-pressed={selectedSizeMm === size}
+                  className={cn(
+                    "rounded-[2px] border px-2 py-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] transition",
+                    selectedSizeMm === size
+                      ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/10 text-[color:var(--color-brass)]"
+                      : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-3)] hover:border-[color:var(--color-brass)]/50"
+                  )}
+                >
+                  {size} {t("common.mm")}
+                </button>
+              ))}
             </div>
 
             <div className="mt-8 border-t border-[color:var(--color-ink-3)] pt-4">

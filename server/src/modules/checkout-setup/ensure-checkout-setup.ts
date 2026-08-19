@@ -331,8 +331,16 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
   ).filter((row) => (row as { is_enabled?: boolean }).is_enabled !== false)
   const paymentIds = paymentProviders.map((row) => row.id)
   const preferredPayments = [
-    paymentIds.find((id) => id.includes("yandex-pay")),
+    paymentIds.find((id) => id.includes("manual") && !id.includes("yandex")),
+    paymentIds.find((id) => id.includes("system_default")),
   ].filter((id, index, all): id is string => Boolean(id) && all.indexOf(id) === index)
+    .slice(0, 1)
+
+  if (!preferredPayments.length) {
+    logger.warn(
+      `Checkout setup: no manual payment provider among ${paymentIds.join(", ") || "(none)"}`
+    )
+  }
 
   if (preferredPayments.length) {
     await updateRegionsWorkflow(container).run({

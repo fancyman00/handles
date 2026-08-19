@@ -1,9 +1,9 @@
 import { Atelier } from "@/components/sections/Atelier";
 
 export const metadata = {
-  title: "Atelier — LONSO",
+  title: "Details — LONSO",
   description:
-    "The makers, the buildings, the tools. A portrait of the six workshops behind Lonso.",
+    "Finishes, sizing, care and how to choose a piece — without invented origin stories.",
 };
 
 export default function AtelierPage() {

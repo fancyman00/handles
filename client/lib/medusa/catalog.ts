@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { StoreProduct, StoreProductVariant } from "@medusajs/types";
 import {
   FINISHES,
+  collectionIdForHandle,
   type Finish,
   type Handle,
   type HandleColorOption,
@@ -11,6 +12,11 @@ import {
 import { commerceConfigured } from "@/lib/medusa/config";
 import { resolveStoreRegion } from "@/lib/medusa/region";
 import { createMedusaSdk } from "@/lib/sdk";
+import {
+  EDGE_PULL_HEIGHT_MM,
+  defaultEdgePullModelUrl,
+  sectionWidthMmForShape,
+} from "@/lib/handle-spec";
 
 export { commerceConfigured };
 
@@ -61,6 +67,41 @@ function parseShape(v: string | undefined): HandleShape {
   if (!v) return DEFAULT_SHAPE;
   const s = v.trim() as HandleShape;
   return SHAPE_SET.has(s) ? s : DEFAULT_SHAPE;
+}
+
+function resolveShape(
+  md: Record<string, unknown> | null | undefined,
+  modelUrl: string | null
+): HandleShape {
+  const url = `${modelUrl ?? ""} ${metaString(md, "handles_model_url") ?? ""}`;
+  if (/ruchka_pryamaya/i.test(url)) return "architectural-bar";
+  if (/ruchka\.glb/i.test(url)) return "arc-bow";
+  return parseShape(metaString(md, "handles_shape"));
+}
+
+function specDimensions(
+  parsed: { length: number; width: number; projection: number },
+  shape: HandleShape
+): { length: number; width: number; projection: number } {
+  return {
+    length: parsed.length >= 146 ? parsed.length : 196,
+    width: EDGE_PULL_HEIGHT_MM,
+    projection: sectionWidthMmForShape(shape),
+  };
+}
+
+function resolveModelUrl(
+  md: Record<string, unknown> | null | undefined,
+  product: StoreProduct,
+  shape: HandleShape
+): string | null {
+  return (
+    storefrontAssetUrl(metaString(md, "handles_model_url")) ??
+    (product.thumbnail && /\.(glb|gltf)(\?|$)/i.test(product.thumbnail)
+      ? product.thumbnail
+      : null) ??
+    defaultEdgePullModelUrl(shape)
+  );
 }
 
 function parseFinish(v: string | undefined): Finish["id"] {
@@ -161,15 +202,15 @@ function parseDimensions(md: Record<string, unknown> | null | undefined): {
     try {
       const o = JSON.parse(raw) as Record<string, unknown>;
       return {
-        length: Number(o.length) || 96,
-        width: Number(o.width) || 16,
-        projection: Number(o.projection) || 30,
+        length: Number(o.length) || 196,
+        width: Number(o.width) || 32,
+        projection: Number(o.projection) || 17,
       };
     } catch {
       /* fall through */
     }
   }
-  return { length: 96, width: 16, projection: 30 };
+  return { length: 196, width: 32, projection: 17 };
 }
 
 function parseMaterials(md: Record<string, unknown> | null | undefined): string[] {
@@ -301,33 +342,38 @@ export function mapStoreProductToHandle(
   const created = product.created_at ? new Date(product.created_at).getFullYear() : undefined;
   const year = Number(metaString(md, "handles_year")) || created || new Date().getFullYear();
 
-  const dimensions = parseDimensions(md);
+  const modelUrl = resolveModelUrl(md, product, parseShape(metaString(md, "handles_shape")));
+  const shape = resolveShape(md, modelUrl);
+  const dimensions = specDimensions(parseDimensions(md), shape);
   const tags = parseTags(product);
   const desc = product.description ? stripHtml(product.description) : null;
-
-  const modelUrl =
-    storefrontAssetUrl(metaString(md, "handles_model_url")) ??
-    (product.thumbnail && /\.(glb|gltf)(\?|$)/i.test(product.thumbnail)
-      ? product.thumbnail
-      : null);
+  const materials = parseMaterials(md).filter((m) => m && m !== "—");
+  const designer = metaString(md, "handles_designer");
+  const madeIn = metaString(md, "handles_made_in");
+  const rawWeight = product.weight != null ? Number(product.weight) : NaN;
 
   return {
     slug,
     name: product.title?.trim() || slug,
-    collection:
-      metaString(md, "handles_collection") ?? product.collection?.title ?? "Catalog",
-    designer: metaString(md, "handles_designer") ?? "—",
+    collection: collectionIdForHandle({
+      shape,
+      slug,
+      name: product.title?.trim() || slug,
+    }),
+    designer: designer && designer !== "—" ? designer : "LONSO",
     year,
     price,
     currency,
-    shape: parseShape(metaString(md, "handles_shape")),
+    shape,
     finish,
     dimensions,
-    weight: product.weight != null ? Number(product.weight) : 80,
+    weight: Number.isFinite(rawWeight) && rawWeight !== 80 ? rawWeight : shape === "arc-bow" ? 160 : 140,
     edition: metaString(md, "handles_edition") ?? null,
-    madeIn: metaString(md, "handles_made_in") ?? "—",
+    madeIn: madeIn && madeIn !== "—" ? madeIn : "Россия",
     leadDays: Number(metaString(md, "handles_lead_days")) || 7,
-    materials: parseMaterials(md),
+    materials: materials.length
+      ? materials
+      : ["Алюминиевый профиль", "Порошковое покрытие"],
     tags,
     feature: parseBool(metaString(md, "handles_feature")),
     medusaProductId: product.id,
@@ -389,7 +435,8 @@ export async function fetchMedusaCatalogHandles(): Promise<Handle[] | null> {
       if (fb !== fa) return fb - fa;
       return (b.year - a.year) || a.slug.localeCompare(b.slug);
     });
-  } catch {
+  } catch (err) {
+    console.error("[catalog] Medusa fetch failed", err);
     return null;
   }
 }

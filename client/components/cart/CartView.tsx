@@ -5,7 +5,6 @@ import { useCart } from "@/lib/cart/context";
 import { useI18n } from "@/lib/i18n/provider";
 import { CartMoney } from "@/components/cart/CartMoney";
 import { cn } from "@/lib/utils";
-import { YandexPayWidget } from "@/components/yandex-pay/YandexPayWidget";
 
 export function CartView() {
   const { t } = useI18n();
@@ -166,11 +165,6 @@ export function CartView() {
               </dd>
             </div>
           </dl>
-
-          <YandexPayWidget
-            amount={cart?.total}
-            className="mt-5"
-          />
 
           {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
 

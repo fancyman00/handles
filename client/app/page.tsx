@@ -30,7 +30,7 @@ export default async function Home() {
       />
       <FeaturedGrid handles={handles} />
       <ManifestoSection />
-      <FinishLibrary />
+      <FinishLibrary handles={handles} />
       <ProcessSection />
       <StudioCTASection handles={handles} />
       <ArchiveSection handles={handles} />

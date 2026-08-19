@@ -1,4 +1,5 @@
 import Medusa from "@medusajs/js-sdk";
+import { getMedusaPublishableKey } from "@/lib/medusa/config";
 
 export function createMedusaSdk() {
   const baseUrl =
@@ -7,11 +8,9 @@ export function createMedusaSdk() {
     process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ??
     "http://localhost:9000";
 
-  const publishableKey = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
-
   return new Medusa({
     baseUrl,
-    publishableKey,
+    publishableKey: getMedusaPublishableKey(),
     debug: process.env.NODE_ENV === "development",
   });
 }

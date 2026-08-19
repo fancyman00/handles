@@ -8,6 +8,8 @@
 #   export COMPOSE_FILE=docker-compose.yml:docker-compose.local.yml
 
 NEXT_PUBLIC_MEDUSA_BACKEND_URL=http://localhost:9000
+# Required: copy from Medusa Admin → Settings → Publishable API Keys.
+# An empty value makes the storefront throw "Medusa catalog is unavailable".
 NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=
 NEXT_PUBLIC_DEFAULT_REGION=ru
 
