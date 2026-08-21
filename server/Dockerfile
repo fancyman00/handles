@@ -17,6 +17,14 @@ COPY medusa-config.ts tsconfig.json ./
 COPY src ./src
 COPY static/uploads/.gitkeep static/uploads/.gitkeep
 
+# Admin UI bakes the backend URL at build time (Vite / Medusa admin).
+ARG MEDUSA_BACKEND_URL=https://xn--80aimpg.xn--k1aecbo.xn--p1ai
+ARG VITE_BACKEND_URL=https://xn--80aimpg.xn--k1aecbo.xn--p1ai
+ARG STOREFRONT_URL=https://xn--k1aecbo.xn--p1ai
+ENV MEDUSA_BACKEND_URL=$MEDUSA_BACKEND_URL \
+    VITE_BACKEND_URL=$VITE_BACKEND_URL \
+    STOREFRONT_URL=$STOREFRONT_URL
+
 # Keep CLI scripts and Admin extensions. The local Compose override runs Medusa
 # in development mode, where Vite reads `src/admin` at runtime.
 RUN cp -r src/scripts /tmp/handles-scripts \

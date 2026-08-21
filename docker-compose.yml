@@ -39,6 +39,10 @@ services:
     build:
       context: ./server
       dockerfile: Dockerfile
+      args:
+        MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL:-https://xn--80aimpg.xn--k1aecbo.xn--p1ai}
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-https://xn--80aimpg.xn--k1aecbo.xn--p1ai}
+        STOREFRONT_URL: ${STOREFRONT_URL:-https://xn--k1aecbo.xn--p1ai}
     container_name: handles_medusa_backend
     restart: unless-stopped
     depends_on:
