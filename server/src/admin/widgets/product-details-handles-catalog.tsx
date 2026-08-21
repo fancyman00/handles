@@ -397,7 +397,10 @@ const ProductHandlesCatalogWidget = ({
           </label>
         </div>
 
-        <Field label="Межосевые размеры, мм — через запятую"><Input value={sizes} onChange={(event) => setSizes(event.target.value)} placeholder="96, 128, 160, 192" /></Field>
+        <Field label="Длины ручки, мм — через запятую"><Input value={sizes} onChange={(event) => setSizes(event.target.value)} placeholder="146, 196, 296, 396" /></Field>
+        <Text size="small" className="text-ui-fg-subtle">
+          Крепление по длине (метаданные <code>handles_mounting</code>): 146→128, 196→160, 296→256, 396→320, 496→416, 596→512+центр, 800→каждые 384, 1000→каждые 480, 1180→каждые 380. Сохраняется автоматически.
+        </Text>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Префикс SKU"><Input value={skuPrefix} onChange={(event) => setSkuPrefix(event.target.value)} placeholder="MERIDIAN" /></Field>
           <Field label="Цена по умолчанию"><Input type="number" min={0.01} step="0.01" value={basePrice} onChange={(event) => setBasePrice(event.target.value)} /></Field>

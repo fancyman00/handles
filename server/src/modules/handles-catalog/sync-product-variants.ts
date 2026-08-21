@@ -13,6 +13,12 @@ import {
   buildDesiredVariants,
   productOptionsPayload,
 } from "./build-variant-matrix"
+import {
+  DEFAULT_HANDLES_MOUNTING,
+  METADATA_MOUNTING,
+  parseMountingFromMetadata,
+  serializeMounting,
+} from "./mounting-guide"
 import { parseCatalogConfig, serializeColors, serializeSizes } from "./parse-config"
 
 type AdminProduct = {
@@ -78,6 +84,12 @@ export async function syncProductVariants(
   }
   if (overrides?.sizePricesJson) md.handles_size_prices = overrides.sizePricesJson
   if (overrides?.skuPrefix) md.handles_sku_prefix = overrides.skuPrefix
+
+  // Always persist the length→fastening cheat sheet on the product.
+  const mounting = parseMountingFromMetadata(md)
+  md[METADATA_MOUNTING] = serializeMounting(
+    mounting.length ? mounting : [...DEFAULT_HANDLES_MOUNTING]
+  )
 
   const handleSlug = (product.handle ?? "HANDLE").replace(/[^a-z0-9-]/gi, "-")
   const config = parseCatalogConfig(md, handleSlug)

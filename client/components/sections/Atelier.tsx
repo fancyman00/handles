@@ -2,11 +2,12 @@
 
 import { motion } from "motion/react";
 import { Reveal, RevealLines } from "@/components/Reveal";
+import { MountingTable } from "@/components/MountingTable";
 import { useI18n } from "@/lib/i18n/provider";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 
 export function Atelier() {
-  const { t } = useI18n();
+  const { t, tList } = useI18n();
 
   const principles = [
     { id: "01", title: t("atelier.p1t"), body: t("atelier.p1b") },
@@ -101,8 +102,108 @@ export function Atelier() {
       </section>
 
       <section
+        id="choose"
+        className="border-t border-[color:var(--color-ink-3)] py-24"
+      >
+        <div className="mx-auto max-w-[1600px] px-6 md:px-12">
+          <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
+            {t("atelier.chooseKicker")}
+          </p>
+          <h2 className="max-w-4xl font-[family-name:var(--font-editorial)] text-5xl italic leading-[0.95] tracking-tight text-[color:var(--color-bone)] md:text-7xl">
+            {t("atelier.chooseTitle")}
+          </h2>
+          <p className="mt-6 max-w-2xl font-[family-name:var(--font-body)] text-lg leading-relaxed text-[color:var(--color-bone-2)]">
+            {t("atelier.chooseBody")}
+          </p>
+
+          <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {[
+              { t: "atelier.c1t", b: "atelier.c1b" },
+              { t: "atelier.c2t", b: "atelier.c2b" },
+              { t: "atelier.c3t", b: "atelier.c3b" },
+              { t: "atelier.c4t", b: "atelier.c4b" },
+            ].map((item, i) => (
+              <motion.article
+                key={item.t}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-8% 0px" }}
+                transition={{ duration: 0.7, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                className="border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-5"
+              >
+                <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
+                  {String(i + 1).padStart(2, "0")}
+                </p>
+                <h3 className="mt-4 font-[family-name:var(--font-editorial)] text-2xl italic leading-tight text-[color:var(--color-bone)]">
+                  {t(item.t)}
+                </h3>
+                <p className="mt-3 font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)]">
+                  {t(item.b)}
+                </p>
+              </motion.article>
+            ))}
+          </div>
+
+          <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {[
+              { title: "atelier.ckKitchen", items: "atelier.ckKitchenItems" },
+              { title: "atelier.ckCabinet", items: "atelier.ckCabinetItems" },
+              { title: "atelier.ckKids", items: "atelier.ckKidsItems" },
+            ].map((list) => (
+              <div
+                key={list.title}
+                className="border border-[color:var(--color-ink-3)] p-6"
+              >
+                <h3 className="font-[family-name:var(--font-editorial)] text-3xl italic tracking-tight text-[color:var(--color-bone)]">
+                  {t(list.title)}
+                </h3>
+                <ul className="mt-5 space-y-3">
+                  {tList(list.items).map((line) => (
+                    <li
+                      key={line}
+                      className="flex gap-3 font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)]"
+                    >
+                      <span className="mt-2 h-px w-4 shrink-0 bg-[color:var(--color-brass)]" />
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="sizing"
+        className="border-t border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] py-24"
+      >
+        <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-12 px-6 md:grid-cols-12 md:px-12">
+          <div className="md:col-span-5">
+            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+              <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
+              {t("atelier.sizeKicker")}
+            </p>
+            <h2 className="font-[family-name:var(--font-editorial)] text-5xl italic leading-[0.95] tracking-tight text-[color:var(--color-bone)] md:text-6xl">
+              {t("atelier.sizeTitle")}
+            </h2>
+            <p className="mt-6 max-w-md font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]">
+              {t("atelier.sizeBody")}
+            </p>
+            <p className="mt-4 max-w-md font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-mute)]">
+              {t("atelier.sizeNote")}
+            </p>
+          </div>
+          <div className="md:col-span-7">
+            <MountingTable />
+          </div>
+        </div>
+      </section>
+
+      <section
         id="care"
-        className="border-t border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] py-28"
+        className="border-t border-[color:var(--color-ink-3)] py-28"
       >
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-12 px-6 md:grid-cols-2 md:px-12">
           <div>

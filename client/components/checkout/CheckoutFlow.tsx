@@ -499,7 +499,7 @@ export function CheckoutFlow() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-4 w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] disabled:opacity-60"
+              className="mt-4 w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
             >
               {t("checkout.saveAddress")}
             </button>
@@ -633,7 +633,7 @@ export function CheckoutFlow() {
                   !shippingOptions.length ||
                   (needsYandexPickup && !selectedPickupPoint)
                 }
-                className="mt-4 flex-[2] rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] disabled:opacity-60"
+                className="mt-4 flex-[2] rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
               >
                 {t("checkout.stepPayment")} →
               </button>
@@ -660,7 +660,7 @@ export function CheckoutFlow() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-4 flex-[2] rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] disabled:opacity-60"
+                className="mt-4 flex-[2] rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
               >
                 {loading ? t("checkout.placing") : t("checkout.placeOrder")}
               </button>

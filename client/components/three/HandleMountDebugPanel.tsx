@@ -16,9 +16,15 @@ type Props = {
   value: HandleMountDebug;
   onChange: (next: HandleMountDebug) => void;
   pair: boolean;
+  defaults?: HandleMountDebug;
 };
 
-export function HandleMountDebugPanel({ value, onChange, pair }: Props) {
+export function HandleMountDebugPanel({
+  value,
+  onChange,
+  pair,
+  defaults = DEFAULT_HANDLE_MOUNT_DEBUG,
+}: Props) {
   const [copied, setCopied] = useState(false);
   const [slot, setSlot] = useState<Slot>("left");
   const active: Slot = pair ? slot : "left";
@@ -47,7 +53,16 @@ export function HandleMountDebugPanel({ value, onChange, pair }: Props) {
         </span>
         <button
           type="button"
-          onClick={() => onChange({ ...DEFAULT_HANDLE_MOUNT_DEBUG })}
+          onClick={() =>
+            onChange({
+              ...defaults,
+              left: { ...defaults.left, offsetMm: { ...defaults.left.offsetMm } },
+              right: {
+                ...defaults.right,
+                offsetMm: { ...defaults.right.offsetMm },
+              },
+            })
+          }
           className="text-[9px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)]"
         >
           Reset

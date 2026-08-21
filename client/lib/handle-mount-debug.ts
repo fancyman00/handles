@@ -38,17 +38,22 @@ export const DEFAULT_DRAWER_HANDLE_MOUNT_DEBUG: HandleMountDebug = {
   showAxes: false,
   left: {
     pitchDeg: 90,
-    yawDeg: -91,
+    yawDeg: 0,
     rollDeg: 0,
     profileDeg: 0,
     offsetMm: { x: -15.5, y: -16.5, z: 24 },
   },
-  // Drawer view uses only `left`, but we keep a complete object shape.
-  right: DEFAULT_HANDLE_MOUNT_DEBUG.right,
+  right: {
+    pitchDeg: -180,
+    yawDeg: 89,
+    rollDeg: -180,
+    profileDeg: 0,
+    offsetMm: { x: 16.5, y: -16.5, z: 8 },
+  },
 };
 
 export const HANDLE_DRAWER_MOUNT_DEBUG_KEY =
-  "lonso-handle-mount-debug-drawer-v1";
+  "lonso-handle-mount-debug-drawer-v2";
 
 export function degToRad(deg: number) {
   return (deg * Math.PI) / 180;
@@ -70,19 +75,22 @@ export function poseFacingPartner(pose: HandlePoseDebug): HandlePoseDebug {
   };
 }
 
-export function normalizeHandleMountDebug(raw: unknown): HandleMountDebug {
+export function normalizeHandleMountDebug(
+  raw: unknown,
+  base: HandleMountDebug = DEFAULT_HANDLE_MOUNT_DEBUG
+): HandleMountDebug {
   const parsed = (raw ?? {}) as Record<string, unknown>;
   if (parsed.left && parsed.right) {
     return {
       showAxes: parsed.showAxes === true,
-      left: mergePose(DEFAULT_HANDLE_MOUNT_DEBUG.left, parsed.left),
-      right: mergePose(DEFAULT_HANDLE_MOUNT_DEBUG.right, parsed.right),
+      left: mergePose(base.left, parsed.left),
+      right: mergePose(base.right, parsed.right),
     };
   }
   return {
     showAxes: false,
-    left: { ...DEFAULT_HANDLE_MOUNT_DEBUG.left, offsetMm: { ...DEFAULT_HANDLE_MOUNT_DEBUG.left.offsetMm } },
-    right: { ...DEFAULT_HANDLE_MOUNT_DEBUG.right, offsetMm: { ...DEFAULT_HANDLE_MOUNT_DEBUG.right.offsetMm } },
+    left: { ...base.left, offsetMm: { ...base.left.offsetMm } },
+    right: { ...base.right, offsetMm: { ...base.right.offsetMm } },
   };
 }
 

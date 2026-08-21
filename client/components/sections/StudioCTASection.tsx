@@ -53,7 +53,7 @@ export function StudioCTASection({ handles }: Props) {
           <div className="mt-10 flex flex-wrap gap-4">
             <Link
               href="/studio"
-              className="group inline-flex items-center gap-3 rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:bg-transparent hover:text-[color:var(--color-brass)]"
+              className="group inline-flex items-center gap-3 rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-transparent hover:text-[color:var(--color-brass)]"
             >
               {t("studioCTA.open")}
               <span>↗</span>

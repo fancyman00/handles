@@ -171,7 +171,7 @@ export function CartView() {
           <Link
             href="/checkout"
             className={cn(
-              "mt-8 flex w-full items-center justify-center rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-brass-deep)]"
+              "mt-8 flex w-full items-center justify-center rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-brass-deep)]"
             )}
           >
             {t("cart.checkout")}

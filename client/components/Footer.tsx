@@ -65,8 +65,8 @@ export function Footer() {
             links={[
               [t("footer.lAteStory"), "/atelier"],
               [t("footer.lAteMakers"), "/atelier#principles"],
-              [t("footer.lAteProcess"), "/atelier#principles"],
-              [t("footer.lAtePress"), "/atelier#care"],
+              [t("footer.lAteProcess"), "/atelier#choose"],
+              [t("footer.lAtePress"), "/atelier#sizing"],
             ]}
           />
           <FooterCol

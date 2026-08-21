@@ -17,6 +17,7 @@ import {
   defaultEdgePullModelUrl,
   sectionWidthMmForShape,
 } from "@/lib/handle-spec";
+import { parseMountingGuide } from "@/lib/handle-mounting";
 
 export { commerceConfigured };
 
@@ -380,6 +381,7 @@ export function mapStoreProductToHandle(
     variants: mappedVariants.length ? mappedVariants : undefined,
     availableColors: parseColorsMetadata(md),
     availableSizesMm: parseSizesMetadata(md),
+    mountingGuide: parseMountingGuide(md?.handles_mounting),
     defaultVariantId: variantId,
     thumbnailUrl: storefrontAssetUrl(product.thumbnail),
     imageUrls:

@@ -16,7 +16,12 @@ import {
 import { formatPrice } from "@/lib/utils";
 import { AddToBagButton } from "@/components/cart/AddToBagButton";
 import { HandleCard } from "@/components/HandleCard";
+import { MountingTable } from "@/components/MountingTable";
 import { Reveal } from "@/components/Reveal";
+import {
+  formatMountingLabel,
+  mountingForLength,
+} from "@/lib/handle-mounting";
 import { useI18n } from "@/lib/i18n/provider";
 
 const Handle3D = dynamic(
@@ -79,6 +84,11 @@ export function ProductDetail({ handle, allHandles }: Props) {
   const selectedVariant = pickVariantForHandle(handle, finishId, centres);
   const unitPrice = selectedVariant?.price ?? handle.price;
   const unitCurrency = selectedVariant?.currency ?? handle.currency;
+  const mountingGuide = handle.mountingGuide;
+  const selectedMounting = mountingForLength(centres, mountingGuide);
+  const mountingLabel = selectedMounting
+    ? formatMountingLabel(selectedMounting, t, t("common.mm"))
+    : null;
 
   return (
     <div className="pt-28">
@@ -259,7 +269,8 @@ export function ProductDetail({ handle, allHandles }: Props) {
 
           {/* Specs */}
           <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-[color:var(--color-ink-3)] pt-6 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em]">
-            <Spec label={t("product.length")} value={`${handle.dimensions.length} ${t("common.mm")}`} />
+            <Spec label={t("product.length")} value={`${centres} ${t("common.mm")}`} />
+            <Spec label={t("product.mounting")} value={mountingLabel ?? "—"} />
             <Spec label={t("product.width")} value={`${handle.dimensions.width} ${t("common.mm")}`} />
             <Spec label={t("product.projection")} value={`${handle.dimensions.projection} ${t("common.mm")}`} />
             <Spec label={t("product.weight")} value={`${handle.weight} ${t("common.g")}`} />
@@ -269,13 +280,12 @@ export function ProductDetail({ handle, allHandles }: Props) {
               label={t("product.lead")}
               value={t("common.ships", { n: String(handle.leadDays) })}
             />
-            <Spec label={t("product.designer")} value={handle.designer} />
           </div>
 
-          {/* Centres picker */}
+          {/* Length picker + fastening */}
           <div className="mt-8 border-t border-[color:var(--color-ink-3)] pt-6">
-            <div className="mb-3 flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
-              <span>{t("product.centres")}</span>
+            <div className="mb-3 flex items-center justify-between gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+              <span>{t("product.sizeLength")}</span>
               <span className="text-[color:var(--color-brass)]">
                 {centres} {t("common.mm")}
               </span>
@@ -302,6 +312,31 @@ export function ProductDetail({ handle, allHandles }: Props) {
                 );
               })}
             </div>
+            {mountingLabel ? (
+              <p className="mt-4 font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)]">
+                <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]">
+                  {t("product.mounting")}
+                </span>
+                <span className="mx-2 text-[color:var(--color-mute)]">·</span>
+                {mountingLabel}
+              </p>
+            ) : null}
+            <p className="mt-2 font-[family-name:var(--font-body)] text-sm text-[color:var(--color-mute)]">
+              {t("product.mountingHint")}{" "}
+              <Link
+                href="/atelier#sizing"
+                className="text-[color:var(--color-brass)] underline-offset-4 hover:underline"
+              >
+                {t("product.mountingGuide")}
+              </Link>
+            </p>
+            <MountingTable
+              className="mt-5"
+              compact
+              entries={mountingGuide}
+              sizesMm={sizeOptions}
+              highlightMm={centres}
+            />
           </div>
 
           {/* Purchase */}

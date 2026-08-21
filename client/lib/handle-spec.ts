@@ -9,7 +9,7 @@ export const STRAIGHT_SECTION_WIDTH_MM = 32;
 /** Arched edge-pull cross-section width. */
 export const ARC_SECTION_WIDTH_MM = 39;
 
-/** Mounting-centre lengths from the industrial-design spec. */
+/** Overall handle lengths from the industrial-design spec. */
 export const EDGE_PULL_LENGTHS_MM = [
   146, 196, 296, 396, 496, 596, 800, 1000, 1180,
 ] as const;

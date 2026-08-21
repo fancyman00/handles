@@ -33,6 +33,8 @@ const REVEAL = 2.4 * MM;
 const OVERHANG = 1.6 * MM;
 
 type CabinetKind = "drawer" | "double-door" | "wardrobe";
+/** Double-door only: stile meeting pulls vs top-edge pulls like the bedside table. */
+export type DoorHandleLayout = "stile" | "edge-top";
 type WoodId = "walnut" | "oak" | "ash" | "ebony";
 
 type Props = {
@@ -46,6 +48,8 @@ type Props = {
   resetKey?: number;
   handleLengthMm?: number;
   mountDebug?: HandleMountDebug;
+  /** Used when `cabinet === "double-door"`. */
+  doorHandleLayout?: DoorHandleLayout;
 };
 
 const SPECS = {
@@ -78,6 +82,29 @@ const SPECS = {
   },
 } as const;
 
+/** Shared drawer-front layout so handles sit on the same planes as the carcass. */
+function drawerFronts() {
+  const s = SPECS.drawer;
+  const gaps = REVEAL * 4;
+  const lowerH = (s.carcassH - gaps - s.drawerFrontMm * MM) / 2;
+  return [
+    { h: lowerH, y: FLOOR_Y + s.plinthH + REVEAL + lowerH / 2 },
+    {
+      h: lowerH,
+      y: FLOOR_Y + s.plinthH + REVEAL * 2 + lowerH + lowerH / 2,
+    },
+    {
+      h: s.drawerFrontMm * MM,
+      y:
+        FLOOR_Y +
+        s.plinthH +
+        s.carcassH -
+        REVEAL -
+        (s.drawerFrontMm * MM) / 2,
+    },
+  ] as const;
+}
+
 export function FurnitureScene({
   cabinet,
   woodColor,
@@ -89,6 +116,7 @@ export function FurnitureScene({
   resetKey = 0,
   handleLengthMm = 196,
   mountDebug = DEFAULT_HANDLE_MOUNT_DEBUG,
+  doorHandleLayout = "stile",
 }: Props) {
   const lookAtY =
     cabinet === "wardrobe" ? 1.08 : cabinet === "drawer" ? 0.52 : 0.48;
@@ -127,6 +155,7 @@ export function FurnitureScene({
           textureUrl={textureUrl}
           handleLengthMm={handleLengthMm}
           mountDebug={mountDebug}
+          doorHandleLayout={doorHandleLayout}
         />
 
         <SceneEnvironment
@@ -236,6 +265,7 @@ function Cabinet({
   textureUrl,
   handleLengthMm,
   mountDebug,
+  doorHandleLayout,
 }: {
   kind: CabinetKind;
   woodColor: string;
@@ -246,6 +276,7 @@ function Cabinet({
   textureUrl?: string | null;
   handleLengthMm: number;
   mountDebug: HandleMountDebug;
+  doorHandleLayout: DoorHandleLayout;
 }) {
   const mats = useCabinetMaterials(woodColor, woodId, kind);
   const resolvedModelUrl = modelUrl ?? defaultEdgePullModelUrl(shape);
@@ -260,13 +291,16 @@ function Cabinet({
 
     if (kind === "drawer") {
       const s = SPECS.drawer;
-      const topY = FLOOR_Y + s.plinthH + s.carcassH - REVEAL;
-      items.push({
-        pos: [0, topY, s.d / 2 + OVERHANG],
-        yaw: 0,
-        pose: mountDebug.left,
-        mirror: false,
-      });
+      const mountZ = s.d / 2 + OVERHANG;
+      // Top of each front — same relative mount as the tuned top-drawer pose.
+      for (const front of drawerFronts()) {
+        items.push({
+          pos: [0, front.y + front.h / 2, mountZ],
+          yaw: 0,
+          pose: mountDebug.left,
+          mirror: false,
+        });
+      }
       return items;
     }
 
@@ -274,8 +308,24 @@ function Cabinet({
       const s = SPECS["double-door"];
       const doorW = s.w / 2 - REVEAL * 1.5;
       const doorBottom = FLOOR_Y + s.legH + (s.carcassH - s.doorH) / 2;
-      const y = doorBottom + s.doorH * 0.55;
       const mountZ = s.d / 2 + OVERHANG;
+
+      if (doorHandleLayout === "edge-top") {
+        // Top edge of each door — same orientation as the bedside table.
+        const topY = doorBottom + s.doorH;
+        const xs = [-s.w / 4, s.w / 4] as const;
+        for (const x of xs) {
+          items.push({
+            pos: [x, topY, mountZ],
+            yaw: 0,
+            pose: mountDebug.left,
+            mirror: false,
+          });
+        }
+        return items;
+      }
+
+      const y = doorBottom + s.doorH * 0.55;
       items.push({
         pos: [-s.w / 4 + doorW / 2, y, mountZ],
         yaw: Math.PI / 2,
@@ -308,7 +358,7 @@ function Cabinet({
       mirror: true,
     });
     return items;
-  }, [kind, mountDebug]);
+  }, [kind, mountDebug, doorHandleLayout]);
 
   return (
     <group>
@@ -318,7 +368,7 @@ function Cabinet({
 
       {handles.map((h, i) => (
         <FittedHandle
-          key={`${shape}-${finish.id}-${i}`}
+          key={`${shape}-${finish.id}-${doorHandleLayout}-${i}`}
           position={h.pos}
           yaw={h.yaw}
           pose={h.pose}
@@ -468,24 +518,7 @@ function DrawerBank({ mats }: { mats: CabinetMats }) {
   const s = SPECS.drawer;
   const carcassY = FLOOR_Y + s.plinthH + s.carcassH / 2;
   const frontZ = s.d / 2 - DOOR_T / 2;
-  const gaps = REVEAL * 4;
-  const lowerH = (s.carcassH - gaps - s.drawerFrontMm * MM) / 2;
-  const fronts = [
-    { h: lowerH, y: FLOOR_Y + s.plinthH + REVEAL + lowerH / 2 },
-    {
-      h: lowerH,
-      y: FLOOR_Y + s.plinthH + REVEAL * 2 + lowerH + lowerH / 2,
-    },
-    {
-      h: s.drawerFrontMm * MM,
-      y:
-        FLOOR_Y +
-        s.plinthH +
-        s.carcassH -
-        REVEAL -
-        (s.drawerFrontMm * MM) / 2,
-    },
-  ];
+  const fronts = drawerFronts();
   const frontW = s.w - REVEAL * 2;
 
   return (
@@ -511,24 +544,14 @@ function DrawerBank({ mats }: { mats: CabinetMats }) {
         y={carcassY}
       />
       {fronts.map((front, i) => (
-        <group key={i}>
-          <SlabFront
-            w={frontW}
-            h={front.h}
-            t={DOOR_T}
-            position={[0, front.y, frontZ]}
-            material={mats.front}
-          />
-          {i < 2 && (
-            <mesh
-              position={[0, front.y + front.h / 2 - 3 * MM, s.d / 2 + 1 * MM]}
-              castShadow
-            >
-              <boxGeometry args={[frontW * 0.9, 3.2 * MM, 10 * MM]} />
-              <meshStandardMaterial color="#1c1814" roughness={0.9} />
-            </mesh>
-          )}
-        </group>
+        <SlabFront
+          key={i}
+          w={frontW}
+          h={front.h}
+          t={DOOR_T}
+          position={[0, front.y, frontZ]}
+          material={mats.front}
+        />
       ))}
       <mesh
         castShadow

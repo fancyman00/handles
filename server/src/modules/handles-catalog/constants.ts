@@ -15,7 +15,7 @@ export const DEFAULT_HANDLES_COLORS: HandlesColorDef[] = [
   { id: "copper", label: "Copper" },
 ]
 
-/** Mounting centres (mm) from the edge-pull industrial-design spec. */
+/** Overall handle lengths (mm) offered as Size option values. */
 export const DEFAULT_HANDLES_SIZES_MM = [
   146, 196, 296, 396, 496, 596, 800, 1000, 1180,
 ] as const
@@ -27,3 +27,11 @@ export const METADATA_SIZE_PRICES = "handles_size_prices"
 export const METADATA_SKU_PREFIX = "handles_sku_prefix"
 export const METADATA_VARIANT_FINISH = "handles_finish"
 export const METADATA_VARIANT_SIZE_MM = "handles_size_mm"
+
+export {
+  DEFAULT_HANDLES_MOUNTING,
+  METADATA_MOUNTING,
+  parseMountingFromMetadata,
+  serializeMounting,
+  type HandleMountingEntry,
+} from "./mounting-guide"

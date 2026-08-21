@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.admin.json",
     "moysklad:token": "medusa exec ./src/scripts/get-moysklad-token.ts",
     "seed:handles": "medusa exec ./src/scripts/seed-handles-catalog.ts",
+    "seed:mounting": "medusa exec ./src/scripts/seed-mounting-guide.ts",
     "seed:checkout": "medusa exec ./src/scripts/seed-checkout.ts",
     "admin:reset-password": "medusa exec ./src/scripts/reset-admin-password.ts"
   },

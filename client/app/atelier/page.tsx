@@ -3,7 +3,7 @@ import { Atelier } from "@/components/sections/Atelier";
 export const metadata = {
   title: "Details — LONSO",
   description:
-    "Finishes, sizing, care and how to choose a piece — without invented origin stories.",
+    "How to choose a handle: centres, length, style, finish — plus the size and fastening chart.",
 };
 
 export default function AtelierPage() {

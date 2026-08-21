@@ -1,15 +1,32 @@
 import Medusa from "@medusajs/js-sdk";
 import { getMedusaPublishableKey } from "@/lib/medusa/config";
 
-export function createMedusaSdk() {
-  const baseUrl =
+function isLocalHostname(hostname: string) {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+}
+
+/**
+ * Browser on production must hit same-origin `/api` (nginx → Medusa).
+ * Medusa JS SDK does `new URL(baseUrl)`, so the value must be absolute —
+ * a relative `/api` throws and the cart never fires.
+ * SSR inside Docker uses `MEDUSA_STORE_API_URL=http://medusa:9000`.
+ */
+function getMedusaBaseUrl() {
+  if (typeof window !== "undefined" && !isLocalHostname(window.location.hostname)) {
+    return `${window.location.origin}/api`;
+  }
+
+  return (
     process.env.MEDUSA_STORE_API_URL ??
     process.env.MEDUSA_BACKEND_URL ??
     process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ??
-    "http://localhost:9000";
+    "http://localhost:9000"
+  );
+}
 
+export function createMedusaSdk() {
   return new Medusa({
-    baseUrl,
+    baseUrl: getMedusaBaseUrl(),
     publishableKey: getMedusaPublishableKey(),
     debug: process.env.NODE_ENV === "development",
   });

@@ -50,6 +50,9 @@ const CABINET_WOODS: { id: string; color: string }[] = [
 export function Studio({ handles }: { handles: Handle[] }) {
   const { t } = useI18n();
   const [cabinet, setCabinet] = useState<Cabinet>("double-door");
+  const [doorHandleLayout, setDoorHandleLayout] = useState<"stile" | "edge-top">(
+    "stile"
+  );
   const [wood, setWood] = useState(CABINET_WOODS[1]);
   const [selectedSlug, setSelectedSlug] = useState(handles[0]?.slug ?? "");
   const [finishId, setFinishId] = useState<Finish["id"]>(handles[0]?.finish ?? "brass");
@@ -63,6 +66,8 @@ export function Studio({ handles }: { handles: Handle[] }) {
   const [pairMountDebug, setPairMountDebug] = useState<HandleMountDebug>(DEFAULT_HANDLE_MOUNT_DEBUG);
   const [drawerMountDebug, setDrawerMountDebug] = useState<HandleMountDebug>(DEFAULT_DRAWER_HANDLE_MOUNT_DEBUG);
   const sceneRef = useRef<HTMLDivElement>(null);
+  const rightPanelRef = useRef<HTMLDivElement>(null);
+  const [sceneHeight, setSceneHeight] = useState<number | null>(null);
 
   useEffect(() => {
     try {
@@ -70,7 +75,14 @@ export function Studio({ handles }: { handles: Handle[] }) {
       if (pairRaw) setPairMountDebug(normalizeHandleMountDebug(JSON.parse(pairRaw)));
 
       const drawerRaw = sessionStorage.getItem(HANDLE_DRAWER_MOUNT_DEBUG_KEY);
-      if (drawerRaw) setDrawerMountDebug(normalizeHandleMountDebug(JSON.parse(drawerRaw)));
+      if (drawerRaw) {
+        setDrawerMountDebug(
+          normalizeHandleMountDebug(
+            JSON.parse(drawerRaw),
+            DEFAULT_DRAWER_HANDLE_MOUNT_DEBUG
+          )
+        );
+      }
     } catch {
       /* ignore */
     }
@@ -94,6 +106,28 @@ export function Studio({ handles }: { handles: Handle[] }) {
     const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === sceneRef.current);
     document.addEventListener("fullscreenchange", syncFullscreen);
     return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  useEffect(() => {
+    const panel = rightPanelRef.current;
+    if (!panel) return;
+
+    const apply = () => {
+      if (window.matchMedia("(min-width: 768px)").matches) {
+        setSceneHeight(Math.round(panel.getBoundingClientRect().height));
+      } else {
+        setSceneHeight(null);
+      }
+    };
+
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(panel);
+    window.addEventListener("resize", apply);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", apply);
+    };
   }, []);
 
   const finish = useMemo(() => getFinish(finishId), [finishId]);
@@ -139,9 +173,11 @@ export function Studio({ handles }: { handles: Handle[] }) {
   const cabinetOption = CABINETS.find((option) => option.id === cabinet)!;
   const cabinetSize = CABINET_SIZE_MM[cabinet];
   const cabinetSizeLabel = `${cabinetSize.w} × ${cabinetSize.d} × ${cabinetSize.h} ${t("common.mm")}`;
-  const handleCount = cabinet === "drawer" ? 1 : 2;
-  const activeMountDebug =
-    cabinet === "drawer" ? drawerMountDebug : pairMountDebug;
+  const handleCount = cabinet === "drawer" ? 3 : 2;
+  const usesDrawerMount =
+    cabinet === "drawer" ||
+    (cabinet === "double-door" && doorHandleLayout === "edge-top");
+  const activeMountDebug = usesDrawerMount ? drawerMountDebug : pairMountDebug;
 
   const toggleFullscreen = async () => {
     if (!sceneRef.current) return;
@@ -266,6 +302,37 @@ export function Studio({ handles }: { handles: Handle[] }) {
               {t("studio.sFurnAxes")} · {cabinetSizeLabel}
             </p>
 
+            {cabinet === "double-door" && (
+              <div className="mt-4">
+                <p className="mb-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+                  {t("studio.handleLayout")}
+                </p>
+                <div className="grid grid-cols-1 gap-1.5">
+                  {(
+                    [
+                      ["stile", "studio.layoutStile"],
+                      ["edge-top", "studio.layoutEdgeTop"],
+                    ] as const
+                  ).map(([id, labelKey]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setDoorHandleLayout(id)}
+                      aria-pressed={doorHandleLayout === id}
+                      className={cn(
+                        "rounded-[2px] border px-3 py-2 text-left font-[family-name:var(--font-body)] text-xs transition",
+                        doorHandleLayout === id
+                          ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/10 text-[color:var(--color-brass)]"
+                          : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-2)] hover:border-[color:var(--color-brass)]/40"
+                      )}
+                    >
+                      {t(labelKey)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <SideHeader idx="02" title={t("studio.s2")} className="mt-8" />
             <div className="mt-3 grid grid-cols-4 gap-2">
               {CABINET_WOODS.map((w) => (
@@ -311,7 +378,12 @@ export function Studio({ handles }: { handles: Handle[] }) {
         <div className="md:col-span-6">
           <div
             ref={sceneRef}
-            className="relative aspect-[4/3] w-full max-h-[min(70vh,520px)] overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[#1c1e20] fullscreen:aspect-auto fullscreen:h-screen fullscreen:max-h-none fullscreen:w-screen fullscreen:rounded-none fullscreen:border-0 3xl:aspect-[4/5] 3xl:max-h-none"
+            style={
+              !isFullscreen && sceneHeight
+                ? { height: sceneHeight }
+                : undefined
+            }
+            className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[#1c1e20] fullscreen:aspect-auto fullscreen:h-screen fullscreen:w-screen fullscreen:rounded-none fullscreen:border-0 md:aspect-auto"
           >
             <FurnitureScene
               cabinet={cabinet}
@@ -326,6 +398,9 @@ export function Studio({ handles }: { handles: Handle[] }) {
               resetKey={resetKey}
               handleLengthMm={selectedSizeMm ?? representativeHandle.dimensions.length}
               mountDebug={activeMountDebug}
+              doorHandleLayout={
+                cabinet === "double-door" ? doorHandleLayout : "stile"
+              }
             />
 
             {/* HUD — top */}
@@ -375,11 +450,16 @@ export function Studio({ handles }: { handles: Handle[] }) {
               <HandleMountDebugPanel
                 value={activeMountDebug}
                 onChange={(next) =>
-                  cabinet === "drawer"
+                  usesDrawerMount
                     ? setDrawerMountDebug(next)
                     : setPairMountDebug(next)
                 }
-                pair={cabinet !== "drawer"}
+                pair={!usesDrawerMount}
+                defaults={
+                  usesDrawerMount
+                    ? DEFAULT_DRAWER_HANDLE_MOUNT_DEBUG
+                    : DEFAULT_HANDLE_MOUNT_DEBUG
+                }
               />
             )}
 
@@ -452,7 +532,10 @@ export function Studio({ handles }: { handles: Handle[] }) {
 
         {/* Right — handle / finish */}
         <aside className="md:col-span-3 md:sticky md:top-28 md:h-fit">
-          <div className="rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-5">
+          <div
+            ref={rightPanelRef}
+            className="rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-5"
+          >
             <SideHeader idx="03" title={t("studio.s4")} />
             <div className="mt-4 grid grid-cols-2 gap-2">
               {handles.map((handle) => (
@@ -527,7 +610,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
               })}
             </div>
 
-            <SideHeader idx="05" title={t("product.centres")} className="mt-8" />
+            <SideHeader idx="05" title={t("product.sizeLength")} className="mt-8" />
             <div className="mt-3 grid grid-cols-3 gap-2">
               {sizeOptions.map((size) => (
                 <button

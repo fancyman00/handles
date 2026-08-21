@@ -1,3 +1,5 @@
+import type { HandleMountingEntry } from "@/lib/handle-mounting";
+
 export type Finish = {
   id: string;
   label: string;
@@ -39,7 +41,7 @@ export type HandleVariant = {
   sku?: string | null;
   /** From variant metadata `handles_finish` or product default */
   finish?: Finish["id"];
-  /** Mounting centres (mm) from `handles_size_mm` or Size option */
+  /** Overall length option (mm) from `handles_size_mm` or Size option */
   sizeMm?: number;
   title?: string;
   price: number;
@@ -75,8 +77,10 @@ export type Handle = {
   variants?: HandleVariant[];
   /** From product metadata `handles_colors` */
   availableColors?: HandleColorOption[];
-  /** From product metadata `handles_sizes` (mm) */
+  /** From product metadata `handles_sizes` (mm) — overall handle length */
   availableSizesMm?: number[];
+  /** Length → fastening cheat sheet from `handles_mounting` */
+  mountingGuide?: HandleMountingEntry[];
   defaultVariantId?: string;
   /** Plain text for SEO / PDP when i18n copy is absent */
   description?: string | null;

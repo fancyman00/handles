@@ -117,7 +117,7 @@ export function HeroSection({ handles }: Props) {
           >
             <Link
               href="/catalog"
-              className="group relative inline-flex items-center gap-3 rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:bg-transparent hover:text-[color:var(--color-brass)]"
+              className="group relative inline-flex items-center gap-3 rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-transparent hover:text-[color:var(--color-brass)]"
             >
               {t("hero.cta")}
               <span>→</span>
