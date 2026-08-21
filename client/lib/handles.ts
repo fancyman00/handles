@@ -10,6 +10,13 @@ export type Finish = {
 
 export const FINISHES: Finish[] = [
   { id: "matte-black", label: "Matte Black", hex: "#171717", metalness: 0.15, roughness: 0.82 },
+  {
+    id: "matte-black-premium",
+    label: "Matte Black Premium",
+    hex: "#171717",
+    metalness: 0.15,
+    roughness: 0.82,
+  },
   { id: "matte-white", label: "Matte White", hex: "#e8e5dd", metalness: 0.05, roughness: 0.78 },
   { id: "matte-gold", label: "Matte Gold", hex: "#b49756", metalness: 0.82, roughness: 0.48 },
   { id: "brushed-silver", label: "Brushed Silver", hex: "#aeb2b2", metalness: 0.92, roughness: 0.38 },

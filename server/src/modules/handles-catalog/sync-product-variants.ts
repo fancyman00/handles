@@ -48,6 +48,7 @@ export async function syncProductVariants(
     sizesJson?: string
     basePriceMajor?: number
     sizePricesJson?: string
+    colorSizePricesJson?: string
     skuPrefix?: string
     metadata?: Record<string, string>
   }
@@ -83,6 +84,9 @@ export async function syncProductVariants(
     md.handles_base_price = String(overrides.basePriceMajor)
   }
   if (overrides?.sizePricesJson) md.handles_size_prices = overrides.sizePricesJson
+  if (overrides?.colorSizePricesJson) {
+    md.handles_color_size_prices = overrides.colorSizePricesJson
+  }
   if (overrides?.skuPrefix) md.handles_sku_prefix = overrides.skuPrefix
 
   // Always persist the length→fastening cheat sheet on the product.

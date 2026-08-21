@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useState } from "react"
 import { sdk } from "../lib/sdk"
 
 import {
+  DEFAULT_COLOR_SIZE_PRICES_RUB,
   DEFAULT_HANDLES_COLORS,
   DEFAULT_HANDLES_SIZES_MM,
   type HandlesColorDef,
@@ -14,8 +15,10 @@ import {
 import {
   parseCatalogConfig,
   serializeColors,
+  serializeColorSizePrices,
   serializeSizePrices,
   serializeSizes,
+  type ColorSizePrices,
 } from "../../modules/handles-catalog/parse-config"
 
 const SHAPES = [
@@ -30,6 +33,7 @@ const SHAPES = [
 
 const FINISHES = [
   "matte-black",
+  "matte-black-premium",
   "matte-white",
   "matte-gold",
   "brushed-silver",
@@ -128,6 +132,25 @@ const ProductHandlesCatalogWidget = ({
       ])
     )
   )
+  const [colorSizePrices, setColorSizePrices] = useState<
+    Record<string, Record<string, string>>
+  >(() =>
+    Object.fromEntries(
+      initial.colors.map((color) => [
+        color.id,
+        Object.fromEntries(
+          initial.sizesMm.map((size) => [
+            String(size),
+            String(
+              initial.colorSizePricesMajor[color.id]?.[String(size)] ??
+                initial.sizePricesMajor[String(size)] ??
+                initial.basePriceMajor
+            ),
+          ])
+        ),
+      ])
+    )
+  )
   const [skuPrefix, setSkuPrefix] = useState(initial.skuPrefix)
   const [details, setDetails] = useState<DetailsForm>(() => readDetails(product))
   const [photos, setPhotos] = useState<string[]>(
@@ -147,6 +170,23 @@ const ProductHandlesCatalogWidget = ({
         config.sizesMm.map((size) => [
           String(size),
           String(config.sizePricesMajor[String(size)] ?? config.basePriceMajor),
+        ])
+      )
+    )
+    setColorSizePrices(
+      Object.fromEntries(
+        config.colors.map((color) => [
+          color.id,
+          Object.fromEntries(
+            config.sizesMm.map((size) => [
+              String(size),
+              String(
+                config.colorSizePricesMajor[color.id]?.[String(size)] ??
+                  config.sizePricesMajor[String(size)] ??
+                  config.basePriceMajor
+              ),
+            ])
+          ),
         ])
       )
     )
@@ -178,14 +218,36 @@ const ProductHandlesCatalogWidget = ({
       const parsedSizePrices = Object.fromEntries(
         parsedSizes.map((size) => [String(size), Number(sizePrices[String(size)] ?? price)])
       )
+      const parsedColorSizePrices: ColorSizePrices = Object.fromEntries(
+        colors.map((color) => {
+          const colorId = color.id.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-")
+          return [
+            colorId,
+            Object.fromEntries(
+              parsedSizes.map((size) => [
+                String(size),
+                Number(
+                  colorSizePrices[color.id]?.[String(size)] ??
+                    sizePrices[String(size)] ??
+                    price
+                ),
+              ])
+            ),
+          ]
+        })
+      )
       if (!details.title.trim()) throw new Error("Укажите название товара.")
       if (!Number.isFinite(price) || price <= 0) throw new Error("Укажите цену больше нуля.")
       if (!colors.length || colors.some((color) => !color.id.trim() || !color.label.trim())) {
         throw new Error("У каждого покрытия должны быть код и название.")
       }
       if (!parsedSizes.length) throw new Error("Добавьте хотя бы один размер.")
-      if (Object.values(parsedSizePrices).some((value) => !Number.isFinite(value) || value <= 0)) {
-        throw new Error("Укажите корректную цену для каждого размера.")
+      if (
+        Object.values(parsedColorSizePrices).some((row) =>
+          Object.values(row).some((value) => !Number.isFinite(value) || value <= 0)
+        )
+      ) {
+        throw new Error("Укажите корректную цену для каждого покрытия и размера.")
       }
 
       await sdk.admin.product.update(product.id, {
@@ -214,6 +276,7 @@ const ProductHandlesCatalogWidget = ({
             sizesJson: serializeSizes(parsedSizes),
             basePriceMajor: price,
             sizePricesJson: serializeSizePrices(parsedSizePrices),
+            colorSizePricesJson: serializeColorSizePrices(parsedColorSizePrices),
             skuPrefix: skuPrefix.trim().toUpperCase(),
             metadata: {
               handles_shape: details.shape,
@@ -407,27 +470,53 @@ const ProductHandlesCatalogWidget = ({
         </div>
 
         <div className="border-ui-border-base rounded-md border p-3">
-          <Label>Индивидуальная цена по размеру</Label>
+          <Label>Цены: покрытие × длина</Label>
           <Text size="small" className="text-ui-fg-subtle mt-1">
-            Цена применяется ко всем покрытиям выбранного размера.
+            Каждая ячейка — цена варианта (покрытие + размер). Можно загрузить прайс-лист кнопкой ниже.
           </Text>
-          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
-            {parsedSizes.map((size) => (
-              <Field key={size} label={`${size} мм`}>
-                <Input
-                  type="number"
-                  min={0.01}
-                  step="0.01"
-                  value={sizePrices[String(size)] ?? basePrice}
-                  onChange={(event) =>
-                    setSizePrices((current) => ({
-                      ...current,
-                      [String(size)]: event.target.value,
-                    }))
-                  }
-                />
-              </Field>
-            ))}
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+              <thead>
+                <tr>
+                  <th className="border-ui-border-base border-b px-2 py-1 font-medium">Размер</th>
+                  {colors.map((color) => (
+                    <th key={color.id} className="border-ui-border-base border-b px-2 py-1 font-medium">
+                      {color.label || color.id}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {parsedSizes.map((size) => (
+                  <tr key={size}>
+                    <td className="border-ui-border-base border-b px-2 py-1 whitespace-nowrap">{size} мм</td>
+                    {colors.map((color) => (
+                      <td key={`${color.id}-${size}`} className="border-ui-border-base border-b px-1 py-1">
+                        <Input
+                          type="number"
+                          min={0.01}
+                          step="0.01"
+                          value={
+                            colorSizePrices[color.id]?.[String(size)] ??
+                            sizePrices[String(size)] ??
+                            basePrice
+                          }
+                          onChange={(event) =>
+                            setColorSizePrices((current) => ({
+                              ...current,
+                              [color.id]: {
+                                ...(current[color.id] ?? {}),
+                                [String(size)]: event.target.value,
+                              },
+                            }))
+                          }
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
 
@@ -436,7 +525,43 @@ const ProductHandlesCatalogWidget = ({
         {error ? <Text size="small" className="text-ui-fg-error">{error}</Text> : null}
 
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="secondary" onClick={() => { setColors([...DEFAULT_HANDLES_COLORS]); setSizes(DEFAULT_HANDLES_SIZES_MM.join(", ")) }}>Стандартные 3 × 10</Button>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setColors([...DEFAULT_HANDLES_COLORS])
+              setSizes(DEFAULT_HANDLES_SIZES_MM.join(", "))
+            }}
+          >
+            Стандартные покрытия
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              const defaults = DEFAULT_COLOR_SIZE_PRICES_RUB
+              setSizes(DEFAULT_HANDLES_SIZES_MM.join(", "))
+              setColorSizePrices(
+                Object.fromEntries(
+                  colors.map((color) => [
+                    color.id,
+                    Object.fromEntries(
+                      DEFAULT_HANDLES_SIZES_MM.map((size) => [
+                        String(size),
+                        String(
+                          defaults[color.id]?.[String(size)] ??
+                            sizePrices[String(size)] ??
+                            basePrice
+                        ),
+                      ])
+                    ),
+                  ])
+                )
+              )
+            }}
+          >
+            Прайс LONSO
+          </Button>
           <Button type="button" variant="primary" isLoading={isPending} onClick={() => saveAndSync()}>Сохранить и обновить варианты</Button>
         </div>
       </div>

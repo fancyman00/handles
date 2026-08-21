@@ -6,6 +6,7 @@ type Body = {
   sizesJson?: string
   basePriceMajor?: number
   sizePricesJson?: string
+  colorSizePricesJson?: string
   skuPrefix?: string
   metadata?: Record<string, unknown>
 }
@@ -47,6 +48,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       sizesJson: body.sizesJson,
       basePriceMajor: body.basePriceMajor,
       sizePricesJson: body.sizePricesJson,
+      colorSizePricesJson: body.colorSizePricesJson,
       skuPrefix: body.skuPrefix,
       metadata,
     })

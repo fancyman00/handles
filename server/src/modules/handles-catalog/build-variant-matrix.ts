@@ -5,7 +5,7 @@ import {
   OPTION_SIZE,
 } from "./constants"
 import type { HandlesCatalogConfig } from "./parse-config"
-import { sizeOptionValue } from "./parse-config"
+import { priceForColorSize, sizeOptionValue } from "./parse-config"
 
 export type DesiredVariant = {
   title: string
@@ -21,12 +21,11 @@ export function buildDesiredVariants(
   currencyCode: string
 ): DesiredVariant[] {
   const out: DesiredVariant[] = []
-  // Medusa v2 stores prices in major units (for example, 8600 = ₽8,600).
-  const basePrice = config.basePriceMajor
 
   for (const color of config.colors) {
     for (const sizeMm of config.sizesMm) {
-      const sizePrice = config.sizePricesMajor[String(sizeMm)] ?? basePrice
+      // Medusa v2 stores prices in major units (for example, 8600 = ₽8,600).
+      const sizePrice = priceForColorSize(config, color.id, sizeMm)
       const sizeLabel = sizeOptionValue(sizeMm)
       const sku = `${config.skuPrefix}-${color.id}-${sizeMm}`.toUpperCase()
       out.push({
