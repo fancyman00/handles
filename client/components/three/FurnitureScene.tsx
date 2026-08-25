@@ -15,7 +15,6 @@ import { SceneEnvironment } from "./SceneEnvironment";
 import { UploadedHandleModel } from "./UploadedHandleModel";
 import {
   EDGE_PULL_HEIGHT_MM,
-  defaultEdgePullModelUrl,
   sectionWidthMmForShape,
 } from "@/lib/handle-spec";
 import {
@@ -24,6 +23,7 @@ import {
   type HandleMountDebug,
   type HandlePoseDebug,
 } from "@/lib/handle-mount-debug";
+import type { HandleMaterialTuning } from "@/lib/handle-surface-debug";
 
 /** World units are metres so lights, shadows and handles stay 1:1. */
 const MM = 0.001;
@@ -50,6 +50,7 @@ type Props = {
   mountDebug?: HandleMountDebug;
   /** Used when `cabinet === "double-door"`. */
   doorHandleLayout?: DoorHandleLayout;
+  surfaceTuning?: HandleMaterialTuning;
 };
 
 const SPECS = {
@@ -117,6 +118,7 @@ export function FurnitureScene({
   handleLengthMm = 196,
   mountDebug = DEFAULT_HANDLE_MOUNT_DEBUG,
   doorHandleLayout = "stile",
+  surfaceTuning,
 }: Props) {
   const lookAtY =
     cabinet === "wardrobe" ? 1.08 : cabinet === "drawer" ? 0.52 : 0.48;
@@ -156,6 +158,7 @@ export function FurnitureScene({
           handleLengthMm={handleLengthMm}
           mountDebug={mountDebug}
           doorHandleLayout={doorHandleLayout}
+          surfaceTuning={surfaceTuning}
         />
 
         <SceneEnvironment
@@ -266,6 +269,7 @@ function Cabinet({
   handleLengthMm,
   mountDebug,
   doorHandleLayout,
+  surfaceTuning,
 }: {
   kind: CabinetKind;
   woodColor: string;
@@ -277,9 +281,10 @@ function Cabinet({
   handleLengthMm: number;
   mountDebug: HandleMountDebug;
   doorHandleLayout: DoorHandleLayout;
+  surfaceTuning?: HandleMaterialTuning;
 }) {
   const mats = useCabinetMaterials(woodColor, woodId, kind);
-  const resolvedModelUrl = modelUrl ?? defaultEdgePullModelUrl(shape);
+  const resolvedModelUrl = modelUrl;
 
   const handles = useMemo(() => {
     const items: {
@@ -380,6 +385,7 @@ function Cabinet({
           handleLengthMm={handleLengthMm}
           mm={MM}
           mountDebug={mountDebug}
+          surfaceTuning={surfaceTuning}
         />
       ))}
     </group>
@@ -860,6 +866,7 @@ function FittedHandle({
   textureUrl,
   mm,
   mountDebug,
+  surfaceTuning,
 }: {
   position: [number, number, number];
   yaw: number;
@@ -872,6 +879,7 @@ function FittedHandle({
   textureUrl?: string | null;
   mm: number;
   mountDebug: HandleMountDebug;
+  surfaceTuning?: HandleMaterialTuning;
 }) {
   const ref = useRef<THREE.Group>(null);
   const [pulse, setPulse] = useState(false);
@@ -917,9 +925,8 @@ function FittedHandle({
             {mountDebug.showAxes && <axesHelper args={[0.12]} />}
             {modelUrl ? (
               <UploadedHandleModel
+                key={modelUrl}
                 url={modelUrl}
-                finish={finish}
-                textureUrl={textureUrl}
                 lengthMm={handleLengthMm}
                 mm={mm}
                 heightMm={EDGE_PULL_HEIGHT_MM}
@@ -930,6 +937,7 @@ function FittedHandle({
                 shape={shape}
                 finish={finish}
                 textureUrl={textureUrl}
+                surfaceTuning={surfaceTuning}
                 scale={proceduralScale}
               />
             )}

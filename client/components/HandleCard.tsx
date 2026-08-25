@@ -3,8 +3,9 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import type { Handle } from "@/lib/handles";
-import { getFinish, translateCollection } from "@/lib/handles";
+import { getFinish, profileLabelKey } from "@/lib/handles";
 import { formatPrice } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -43,7 +44,7 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
       className="group relative"
     >
       <Link
-        href={`/handle/${handle.slug}`}
+        href={`/handle/${handle.slug}?finish=${encodeURIComponent(handle.finish)}`}
         className="block"
       >
         <div
@@ -53,11 +54,11 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
           }}
         >
           {/* numeric badge */}
-          <div className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)]">
+          <div className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-2 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
             <span className="text-[color:var(--color-brass)]">
               {String(index + 1).padStart(2, "0")}
             </span>
-            <span>{translateCollection(handle.collection, t)}</span>
+            <span>{t(profileLabelKey(handle))}</span>
           </div>
 
           {/* edition badge */}
@@ -76,7 +77,7 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
                 className="h-full w-full object-cover"
               />
             ) : (
-              <Handle3D
+              <VisibleHandle3D
                 handle={handle}
                 controls={false}
                 autoRotate={false}
@@ -89,8 +90,15 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
             )}
           </div>
 
+          {/* Finish name inside the card */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[color:var(--color-ink)]/90 via-[color:var(--color-ink)]/50 to-transparent px-4 pb-4 pt-10">
+            <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone)]">
+              {t(`finishes.${finish.id}`)}
+            </p>
+          </div>
+
           {/* rising detail strip on hover */}
-          <div className="absolute inset-x-0 bottom-0 z-10 translate-y-full bg-[color:var(--color-ink-2)]/95 px-4 py-3 backdrop-blur transition-transform duration-500 group-hover:translate-y-0">
+          <div className="absolute inset-x-0 bottom-0 z-20 translate-y-full bg-[color:var(--color-ink-2)]/95 px-4 py-3 backdrop-blur transition-transform duration-500 group-hover:translate-y-0">
             <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)]">
               <span>{t("common.viewPiece")}</span>
               <span className="text-[color:var(--color-brass)]">
@@ -111,10 +119,10 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
         <div className="mt-4 flex items-baseline justify-between gap-3">
           <div>
             <h3 className="font-[family-name:var(--font-editorial)] text-2xl italic leading-tight tracking-tight text-[color:var(--color-bone)]">
-              {handle.name}
+              {t(profileLabelKey(handle))}
             </h3>
             <p className="mt-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
-              {t(`finishes.${finish.id}`)} · {handle.designer}
+              {t("catalog.perPiece")}
             </p>
           </div>
           <div className="text-right">
@@ -128,6 +136,37 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
         </div>
       </Link>
     </motion.div>
+  );
+}
+
+function VisibleHandle3D(props: {
+  handle: Handle;
+  controls?: boolean;
+  autoRotate?: boolean;
+  cameraPosition?: [number, number, number];
+  modelRotation?: [number, number, number];
+  modelSize?: number;
+  height?: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "120px 0px", threshold: 0.01 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className="h-full w-full">
+      {visible ? <Handle3D {...props} /> : null}
+    </div>
   );
 }
 

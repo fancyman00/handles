@@ -18,8 +18,14 @@ export function sectionWidthMmForShape(shape: HandleShape): number {
   return shape === "arc-bow" ? ARC_SECTION_WIDTH_MM : STRAIGHT_SECTION_WIDTH_MM;
 }
 
-export function defaultEdgePullModelUrl(shape: HandleShape): string | null {
-  if (shape === "arc-bow") return "/models/ruchka.glb";
-  if (shape === "architectural-bar") return "/models/ruchka_pryamaya.glb";
-  return null;
+/** GLB baked for the selected finish, else the product-level model. */
+export function modelUrlForColor(
+  handle: {
+    modelUrl?: string | null;
+    availableColors?: { id: string; modelUrl?: string }[];
+  },
+  finishId: string
+): string | null {
+  const color = handle.availableColors?.find((option) => option.id === finishId);
+  return color?.modelUrl ?? handle.modelUrl ?? null;
 }

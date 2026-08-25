@@ -14,7 +14,6 @@ import { resolveStoreRegion } from "@/lib/medusa/region";
 import { createMedusaSdk } from "@/lib/sdk";
 import {
   EDGE_PULL_HEIGHT_MM,
-  defaultEdgePullModelUrl,
   sectionWidthMmForShape,
 } from "@/lib/handle-spec";
 import { parseMountingGuide } from "@/lib/handle-mounting";
@@ -50,13 +49,20 @@ function metaString(
 }
 
 /** Proxy uploaded Medusa assets through the storefront so WebGL never hits CORS. */
+const ASSET_CACHE_BUST =
+  process.env.MEDUSA_ASSET_VERSION ??
+  process.env.NEXT_PUBLIC_MEDUSA_ASSET_VERSION ??
+  "20260825-gold-same-brush";
+
 function storefrontAssetUrl(value: string | null | undefined): string | null {
   if (!value) return null;
+  if (/\/models\//i.test(value)) return null;
   const marker = "/static/uploads/";
   const markerIndex = value.indexOf(marker);
   if (markerIndex < 0) return value;
   const asset = value.slice(markerIndex + marker.length).split(/[?#]/, 1)[0];
-  return asset ? `/medusa-static/${asset}` : value;
+  if (!asset) return value;
+  return `/medusa-static/${asset}?v=${ASSET_CACHE_BUST}`;
 }
 
 function parseBool(v: string | undefined): boolean {
@@ -94,14 +100,13 @@ function specDimensions(
 function resolveModelUrl(
   md: Record<string, unknown> | null | undefined,
   product: StoreProduct,
-  shape: HandleShape
+  _shape: HandleShape
 ): string | null {
   return (
     storefrontAssetUrl(metaString(md, "handles_model_url")) ??
     (product.thumbnail && /\.(glb|gltf)(\?|$)/i.test(product.thumbnail)
       ? product.thumbnail
-      : null) ??
-    defaultEdgePullModelUrl(shape)
+      : null)
   );
 }
 
@@ -150,7 +155,15 @@ function parseColorsMetadata(
         const textureUrl = storefrontAssetUrl(
           String(o.textureUrl ?? o.texture_url ?? "").trim()
         );
-        out.push({ id, label, ...(textureUrl ? { textureUrl } : {}) });
+        const modelUrl = storefrontAssetUrl(
+          String(o.modelUrl ?? o.model_url ?? "").trim()
+        );
+        out.push({
+          id,
+          label,
+          ...(textureUrl ? { textureUrl } : {}),
+          ...(modelUrl ? { modelUrl } : {}),
+        });
       }
     }
     return out.length ? out : undefined;
@@ -370,8 +383,8 @@ export function mapStoreProductToHandle(
     dimensions,
     weight: Number.isFinite(rawWeight) && rawWeight !== 80 ? rawWeight : shape === "arc-bow" ? 160 : 140,
     edition: metaString(md, "handles_edition") ?? null,
-    madeIn: madeIn && madeIn !== "—" ? madeIn : "Россия",
-    leadDays: Number(metaString(md, "handles_lead_days")) || 7,
+    madeIn: madeIn && madeIn !== "—" ? madeIn : "Китай",
+    leadDays: Number(metaString(md, "handles_lead_days")) || 1,
     materials: materials.length
       ? materials
       : ["Алюминиевый профиль", "Порошковое покрытие"],

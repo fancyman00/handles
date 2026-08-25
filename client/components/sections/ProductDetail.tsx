@@ -3,12 +3,15 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import {
   FINISHES,
   centresForHandle,
   colorsForHandle,
+  getFinish,
   pickVariantForHandle,
+  profileLabelKey,
   translateCollection,
   type Finish,
   type Handle,
@@ -33,14 +36,20 @@ type Props = { handle: Handle; allHandles: Handle[] };
 
 export function ProductDetail({ handle, allHandles }: Props) {
   const { t } = useI18n();
+  const searchParams = useSearchParams();
   const colorOptions = useMemo(() => colorsForHandle(handle), [handle]);
   const sizeOptions = useMemo(() => centresForHandle(handle), [handle]);
-  const [finishId, setFinishId] = useState<Finish["id"]>(
-    () =>
+  const [finishId, setFinishId] = useState<Finish["id"]>(() => {
+    const fromQuery = searchParams.get("finish");
+    if (fromQuery && colorOptions.some((option) => option.id === fromQuery)) {
+      return fromQuery;
+    }
+    return (
       colorOptions.find((option) => option.id === handle.finish)?.id ??
       colorOptions[0]?.id ??
       handle.finish
-  );
+    );
+  });
   const [autoRotate, setAutoRotate] = useState(true);
   const [media, setMedia] = useState<"3d" | string>("3d");
   const [centres, setCentres] = useState(() => {
@@ -48,25 +57,19 @@ export function ProductDetail({ handle, allHandles }: Props) {
     if (sizeOptions.includes(preferred)) return preferred;
     return sizeOptions[Math.min(4, sizeOptions.length - 1)] ?? 128;
   });
-  const [qty, setQty] = useState(4);
+  const [qty, setQty] = useState(1);
+
+  const finish = useMemo(() => getFinish(finishId), [finishId]);
 
   const current = useMemo(
     () => ({
       ...handle,
       finish: finishId,
-      finishTextureUrl:
-        colorOptions.find((option) => option.id === finishId)?.textureUrl ?? null,
+      modelUrl: colorOptions.find((option) => option.id === finishId)?.modelUrl ?? handle.modelUrl,
+      finishTextureUrl: null,
     }),
     [handle, finishId, colorOptions]
   );
-
-  const catalogIndex =
-    Math.max(
-      -1,
-      allHandles.findIndex((h) => h.slug === handle.slug)
-    ) + 1;
-  const displayIndex =
-    catalogIndex > 0 ? catalogIndex : 1;
 
   const descKey = `handles.${handle.slug}-d`;
   const translatedDesc = t(descKey);
@@ -110,7 +113,11 @@ export function ProductDetail({ handle, allHandles }: Props) {
         <div className="relative md:col-span-7">
           <div className="sticky top-28 aspect-square overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)]">
             {media === "3d" ? (
-              <Handle3D handle={current} autoRotate={autoRotate} />
+              <Handle3D
+                handle={current}
+                autoRotate={autoRotate}
+                lengthMm={centres}
+              />
             ) : (
               <img
                 src={media}
@@ -132,7 +139,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
               </svg>
             </div>
 
-            <div className="absolute left-4 top-4 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]">
+            <div className="absolute left-4 top-4 flex items-center gap-3 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone)] backdrop-blur-sm">
               <span className="h-2 w-2 rounded-full bg-[color:var(--color-brass)] shadow-[0_0_12px_rgba(122,128,136,0.9)]" />
               {t("product.live")}
             </div>
@@ -182,14 +189,26 @@ export function ProductDetail({ handle, allHandles }: Props) {
           <Reveal>
             <p className="mb-4 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
-              {translateCollection(handle.collection, t)} · {t("catalog.nf")}
-              {String(displayIndex).padStart(2, "0")}
+              {t(profileLabelKey(handle))}
             </p>
-            <h1 className="font-[family-name:var(--font-editorial)] text-6xl leading-[0.92] tracking-tight text-[color:var(--color-bone)] md:text-7xl">
-              {handle.name}
+            <h1 className="font-[family-name:var(--font-editorial)] text-5xl leading-[0.92] tracking-tight text-[color:var(--color-bone)] md:text-6xl">
+              {t("product.titleTemplate", {
+                profile: t(profileLabelKey(handle)),
+                finish: t(`finishes.${finishId}`),
+                length: String(centres),
+              })}
             </h1>
+            <p className="mt-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+              {t("product.subtitleTemplate", {
+                length: String(centres),
+                mounting: mountingLabel ?? "—",
+              })}
+            </p>
             <p className="mt-4 font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]">
               {description}
+            </p>
+            <p className="mt-3 font-[family-name:var(--font-body)] text-sm text-[color:var(--color-mute)]">
+              {t("product.originNote")}
             </p>
           </Reveal>
 
@@ -225,7 +244,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
                   transition={{ duration: 0.3 }}
                   className="text-[color:var(--color-brass)]"
                 >
-                  {colorOptions.find((option) => option.id === finishId)?.label ?? finishId}
+                  {t(`finishes.${finishId}`)}
                 </motion.span>
               </AnimatePresence>
             </div>
@@ -237,7 +256,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
                   <button
                     key={opt.id}
                     type="button"
-                    title={opt.label}
+                    title={t(`finishes.${opt.id}`)}
                     onMouseEnter={() => setFinishId(opt.id)}
                     onFocus={() => setFinishId(opt.id)}
                     onClick={() => setFinishId(opt.id)}
@@ -384,11 +403,19 @@ export function ProductDetail({ handle, allHandles }: Props) {
             sizeMm={centres}
             quantity={qty}
           />
+          <Link
+            href="/contacts#help"
+            className="mt-3 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]"
+          >
+            {t("product.helpSize")} →
+          </Link>
 
-          <div className="mt-8 grid grid-cols-3 gap-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+          <div className="mt-8 grid grid-cols-2 gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] sm:grid-cols-3">
             <Perk icon="◎" label={t("product.perk1")} />
-            <Perk icon="↻" label={t("product.perk2")} />
+            <Perk icon="↺" label={t("product.perk2")} />
             <Perk icon="✦" label={t("product.perk3")} />
+            <Perk icon="+" label={t("product.perk4")} />
+            <Perk icon="=" label={t("product.perk5")} />
           </div>
 
           {handle.materials.length > 0 && handle.materials[0] !== "—" ? (

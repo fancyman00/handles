@@ -27,4 +27,19 @@ jobs:
             git reset --hard origin/main
             docker compose down
             docker compose up -d --build
+            # Seed catalog finish GLBs into Medusa uploads volume (gitignored path).
+            FINISH_DIR="client/public/models/finishes"
+            if [ -d "$FINISH_DIR" ]; then
+              for f in \
+                ruchka-brushed-silver.glb \
+                ruchka-matte-gold.glb \
+                ruchka_pryamaya-brushed-silver.glb \
+                ruchka_pryamaya-matte-gold.glb
+              do
+                if [ -f "$FINISH_DIR/$f" ]; then
+                  docker compose cp "$FINISH_DIR/$f" medusa:/app/static/uploads/"$f"
+                  echo "seeded $f"
+                fi
+              done
+            fi
             docker compose ps

@@ -1,57 +1,90 @@
 "use client";
 
-import { useMemo } from "react";
-import { useTexture } from "@react-three/drei";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import type { HandleShape, Finish } from "@/lib/handles";
+import type { HandleMaterialTuning } from "@/lib/handle-surface-debug";
+import {
+  buildHandleMaterial,
+  type HandleSurface,
+  type HandleSurfaceMaps,
+} from "@/lib/handle-surface";
+import { applySurfaceTuning } from "@/lib/handle-surface-debug";
+import { HandleSurfaceMaps as SurfaceMaps } from "./HandleSurfaceMaps";
 
 type Props = {
   shape: HandleShape;
   finish: Finish;
   scale?: number | [number, number, number];
   textureUrl?: string | null;
+  surfaceTuning?: HandleMaterialTuning;
 };
 
 /** Returns a group<THREE.Object3D> specific to the shape. */
 export function HandleGeometry(props: Props) {
-  return props.textureUrl ? (
-    <TexturedHandleGeometry {...props} textureUrl={props.textureUrl} />
-  ) : (
-    <HandleGeometryBase {...props} />
+  return (
+    <SurfaceMaps finishId={props.finish.id}>
+      {(maps, surface) => (
+        <HandleGeometryBase {...props} maps={maps} surface={surface} />
+      )}
+    </SurfaceMaps>
   );
-}
-
-function TexturedHandleGeometry(props: Props & { textureUrl: string }) {
-  const texture = useTexture(props.textureUrl);
-  return <HandleGeometryBase {...props} texture={texture} />;
 }
 
 function HandleGeometryBase({
   shape,
   finish,
   scale = 1,
-  texture,
-}: Props & { texture?: THREE.Texture }) {
-  const material = useMemo(() => {
-    const map = texture?.clone();
-    if (map) {
-      map.colorSpace = THREE.SRGBColorSpace;
-      map.wrapS = map.wrapT = THREE.RepeatWrapping;
-      map.repeat.set(2, 2);
-      map.needsUpdate = true;
-    }
-    return new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(map ? "#ffffff" : finish.hex),
-      map,
-      metalness: finish.metalness,
-      roughness: finish.roughness,
-      clearcoat: finish.metalness > 0.7 ? 0.4 : 0.1,
-      clearcoatRoughness: 0.25,
-      envMapIntensity: 1.2,
-    });
-  }, [finish, texture]);
+  maps,
+  surface,
+  surfaceTuning,
+}: Props & { maps: HandleSurfaceMaps; surface: HandleSurface }) {
+  const resolvedSurface = useMemo(
+    () =>
+      surfaceTuning ? applySurfaceTuning(surface, surfaceTuning) : surface,
+    [surface, surfaceTuning]
+  );
+  const resolvedFinish = useMemo(
+    () =>
+      surfaceTuning
+        ? {
+            ...finish,
+            metalness: surfaceTuning.metalness,
+            roughness: surfaceTuning.roughness,
+          }
+        : finish,
+    [finish, surfaceTuning]
+  );
+  const material = useMemo(
+    () =>
+      buildHandleMaterial({
+        finish: resolvedFinish,
+        surface: resolvedSurface,
+        maps,
+        lengthMm: 220,
+      }),
+    [resolvedFinish, resolvedSurface, maps]
+  );
 
-  const nodes = useMemo(() => buildShape(shape), [shape]);
+  const nodes = useMemo(
+    () => buildShape(shape),
+    [shape]
+  );
+
+  useEffect(
+    () => () => {
+      for (const map of [
+        material.map,
+        material.metalnessMap,
+        material.roughnessMap,
+        material.normalMap,
+      ]) {
+        map?.dispose();
+      }
+      material.dispose();
+    },
+    [material]
+  );
 
   return (
     <group scale={scale}>

@@ -30,7 +30,8 @@ export function HeroSection({ handles }: Props) {
     () => ({
       ...feature,
       finish: activeColor?.id ?? feature.finish,
-      finishTextureUrl: activeColor?.textureUrl ?? null,
+      modelUrl: activeColor?.modelUrl ?? feature.modelUrl,
+      finishTextureUrl: null,
     }),
     [feature, activeColor]
   );
@@ -159,14 +160,14 @@ export function HeroSection({ handles }: Props) {
               modelSize={1.95}
             />
 
-            <div className="pointer-events-none absolute left-4 top-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
+            <div className="pointer-events-none absolute left-4 top-4 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-bone)] backdrop-blur-sm">
               <div>{t("hero.hudLive")}</div>
               <div className="mt-2 max-w-[160px] text-[color:var(--color-bone-3)]">
                 {heroHandle.name} · {heroLabel}
               </div>
             </div>
 
-            <div className="pointer-events-none absolute bottom-4 right-4 text-right font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-bone-3)]">
+            <div className="pointer-events-none absolute bottom-4 right-4 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 text-right font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
               <div>{finishLabel}</div>
               <div>{dimLabel}</div>
               <div className="text-[color:var(--color-brass)]">
