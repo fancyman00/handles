@@ -18,6 +18,8 @@ const OPTION_NAMES = {
   manual: "Самовывоз / договорная доставка",
   yandexPickup: "Яндекс Доставка — ПВЗ",
   yandexCourier: "Яндекс Доставка — курьер",
+  ozonPickup: "Ozon — ПВЗ",
+  ozonCourier: "Ozon — курьер",
 } as const
 
 const STORE_RULES = [
@@ -72,6 +74,7 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
   const manualProviderId =
     providerIds.find((id) => id.includes("manual")) ?? "manual_manual"
   const yandexProviderId = providerIds.find((id) => id.includes("yandex"))
+  const ozonProviderId = providerIds.find((id) => id.includes("ozon"))
 
   let [stockLocation] = await stockLocationModule.listStockLocations(
     { name: WAREHOUSE_NAME },
@@ -288,6 +291,40 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
         label: "Курьер",
         description: "Курьер Яндекс Доставки до двери",
         code: "yandex-courier",
+      },
+      rules: STORE_RULES,
+    })
+  }
+
+  if (ozonProviderId && !existingNames.has(OPTION_NAMES.ozonPickup)) {
+    calculatedOptions.push({
+      name: OPTION_NAMES.ozonPickup,
+      price_type: "calculated",
+      provider_id: ozonProviderId,
+      service_zone_id: serviceZoneId,
+      shipping_profile_id: shippingProfile.id,
+      data: { id: "ozon-pickup", delivery_type: "pickup" },
+      type: {
+        label: "ПВЗ",
+        description: "Пункт выдачи Ozon",
+        code: "ozon-pickup",
+      },
+      rules: STORE_RULES,
+    })
+  }
+
+  if (ozonProviderId && !existingNames.has(OPTION_NAMES.ozonCourier)) {
+    calculatedOptions.push({
+      name: OPTION_NAMES.ozonCourier,
+      price_type: "calculated",
+      provider_id: ozonProviderId,
+      service_zone_id: serviceZoneId,
+      shipping_profile_id: shippingProfile.id,
+      data: { id: "ozon-courier", delivery_type: "courier" },
+      type: {
+        label: "Курьер",
+        description: "Курьер Ozon до двери",
+        code: "ozon-courier",
       },
       rules: STORE_RULES,
     })

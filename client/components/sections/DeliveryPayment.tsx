@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import Link from "next/link";
 import { Reveal, RevealLines } from "@/components/Reveal";
 import { useI18n } from "@/lib/i18n/provider";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
@@ -11,6 +12,7 @@ export function DeliveryPayment() {
     { id: "01", title: t("delivery.s1t"), body: t("delivery.s1b") },
     { id: "02", title: t("delivery.s2t"), body: t("delivery.s2b") },
     { id: "03", title: t("delivery.s3t"), body: t("delivery.s3b") },
+    { id: "04", title: t("delivery.s4t"), body: t("delivery.s4b") },
   ];
 
   return (
@@ -50,7 +52,7 @@ export function DeliveryPayment() {
 
       <section className="border-t border-[color:var(--color-ink-3)] py-24">
         <div className="mx-auto max-w-[1600px] px-6 md:px-12">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
             {items.map((item) => (
               <motion.article
                 key={item.id}
@@ -88,6 +90,12 @@ export function DeliveryPayment() {
             <p className="max-w-3xl font-[family-name:var(--font-body)] text-lg leading-relaxed text-[color:var(--color-bone-2)]">
               {t("delivery.noteBody")}
             </p>
+            <Link
+              href="/legal/returns"
+              className="mt-6 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]"
+            >
+              {t("delivery.returnsLink")} →
+            </Link>
           </div>
         </div>
       </section>

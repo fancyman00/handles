@@ -4,7 +4,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { id } = await params;
-  return { title: `Order ${id.slice(-8)} — LONSO` };
+  return { title: `Заказ ${id.slice(-8)} — LONSO` };
 }
 
 export default async function OrderPage({ params }: Props) {

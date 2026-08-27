@@ -7,9 +7,9 @@ import { I18nProvider } from "@/lib/i18n/provider";
 import { CartProvider } from "@/lib/cart/context";
 
 export const metadata: Metadata = {
-  title: "LONSO — Atelier of Furniture Hardware",
+  title: "Торцевые мебельные ручки LONSO — официальный сайт",
   description:
-    "LONSO crafts sculptural hardware for architects and the obsessed. Brass, bronze, oxidised steel — hand-finished, one at a time.",
+    "Торцевые ручки LONSO: два профиля, девять длин и пять покрытий. Точная геометрия, скруглённые торцы, цена за одну ручку от 1 штуки.",
   icons: {
     icon: [
       { url: "/favicon.ico", type: "image/svg+xml" },
@@ -20,8 +20,10 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: "LONSO — Atelier of Furniture Hardware",
-    description: "Sculptural hardware for architects and the obsessed.",
+    locale: "ru_RU",
+    title: "Торцевые мебельные ручки LONSO — официальный сайт",
+    description:
+      "Два профиля, девять длин и пять покрытий. Российский бренд, производство по спецификации LONSO, заказ от 1 штуки.",
   },
 };
 
@@ -35,7 +37,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="ru" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

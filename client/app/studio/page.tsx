@@ -2,9 +2,9 @@ import { Studio } from "@/components/sections/Studio";
 import { getCatalogHandles } from "@/lib/medusa/catalog";
 
 export const metadata = {
-  title: "Studio — LONSO",
+  title: "3D-примерка ручек LONSO",
   description:
-    "The LONSO 3D studio. Place a piece on a cabinet, swap finishes, and export specifications.",
+    "Примерить торцевую ручку LONSO на мебели в 3D: два профиля и пять покрытий.",
 };
 
 export const dynamic = "force-dynamic";

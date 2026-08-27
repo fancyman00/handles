@@ -9,7 +9,15 @@ import type {
   FulfillmentOrderDTO,
   ValidateFulfillmentDataContext,
 } from "@medusajs/framework/types"
-import { OzonDeliveryClient, type OzonDeliveryOptions } from "./client"
+import {
+  OzonDeliveryClient,
+  type OzonDeliveryOptions,
+} from "./client"
+import {
+  extractOzonQuote,
+  resolveOzonSkuMap,
+  resolveOzonWarehouseId,
+} from "./helpers"
 
 type OzonSelection = Record<string, unknown> & {
   map_point_id?: number | string
@@ -20,6 +28,7 @@ type OzonSelection = Record<string, unknown> & {
   delivery_type?: string
   logistic_date_from?: string
   logistic_date_to?: string
+  quoted_amount?: number | string
   order_number?: string
   posting_number?: string
 }
@@ -28,7 +37,10 @@ export default class OzonFulfillmentService extends AbstractFulfillmentProviderS
   static identifier = "ozon"
   private readonly client: OzonDeliveryClient
 
-  constructor(_container: Record<string, unknown>, options: OzonDeliveryOptions) {
+  constructor(
+    _container: Record<string, unknown>,
+    private readonly options: OzonDeliveryOptions
+  ) {
     super()
     this.client = new OzonDeliveryClient(options)
   }
@@ -58,11 +70,24 @@ export default class OzonFulfillmentService extends AbstractFulfillmentProviderS
     _context: ValidateFulfillmentDataContext
   ) {
     const service = String(optionData.id ?? "")
+    const pickup = service === "ozon-pickup"
+    if (pickup && !positiveInteger(data.map_point_id)) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Выберите пункт выдачи Ozon."
+      )
+    }
+    if (!positiveInteger(data.warehouse_id) || !positiveInteger(data.delivery_method_id)) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Сначала рассчитайте доставку Ozon для выбранного адреса или ПВЗ."
+      )
+    }
     return {
       ...data,
       carrier: "ozon",
       service,
-      delivery_type: service === "ozon-pickup" ? "pickup" : "courier",
+      delivery_type: pickup ? "pickup" : "courier",
     }
   }
 
@@ -70,18 +95,77 @@ export default class OzonFulfillmentService extends AbstractFulfillmentProviderS
     return data.id === "ozon-pickup" || data.id === "ozon-courier"
   }
 
-  // Ozon checkout depends on Ozon SKU, warehouse and a short-lived delivery slot.
-  // The selected slot is attached by the storefront and used at fulfillment time.
   async canCalculate(): Promise<boolean> {
-    return false
+    return true
   }
 
   async calculatePrice(
-    _optionData: Record<string, unknown>,
-    _data: Record<string, unknown>,
-    _context: CalculateShippingOptionPriceContext
+    optionData: Record<string, unknown>,
+    data: OzonSelection,
+    context: CalculateShippingOptionPriceContext
   ): Promise<CalculatedShippingOptionPrice> {
-    throw new Error("Ozon price is taken from the selected Ozon checkout option.")
+    const pickup = optionData.id === "ozon-pickup"
+    const quoted = numberValue(data.quoted_amount, NaN)
+    if (Number.isFinite(quoted) && quoted >= 0) {
+      return {
+        calculated_amount: quoted,
+        is_calculated_price_tax_inclusive: true,
+      }
+    }
+
+    // During option listing Medusa asks for a price before the customer picks a PVZ/slot.
+    if (pickup && !positiveInteger(data.map_point_id)) {
+      return { calculated_amount: 0, is_calculated_price_tax_inclusive: true }
+    }
+    const shippingAddress = asRecord(context.shipping_address)
+    if (!pickup && !hasAddress(shippingAddress)) {
+      return { calculated_amount: 0, is_calculated_price_tax_inclusive: true }
+    }
+
+    const warehouseId = await resolveOzonWarehouseId(this.client, this.options, data)
+    const cartItems = (context.items ?? []) as unknown as Record<string, unknown>[]
+    const skuMap = await resolveOzonSkuMap(this.client, cartItems)
+    const items = cartItems.map((item) => {
+      const offer = stringValue(item.sku)
+      const sku = skuMap.get(offer.toUpperCase())
+      if (!sku) {
+        throw new MedusaError(
+          MedusaError.Types.INVALID_DATA,
+          `Ozon SKU не найден для артикула ${offer || "(пусто)"}. Создайте карточку в кабинете Ozon с тем же offer_id или задайте metadata.ozon_sku.`
+        )
+      }
+      return {
+        sku,
+        quantity: Math.max(1, Math.round(numberValue(item.quantity, 1))),
+      }
+    })
+
+    const response = await this.client.deliveryCheckout({
+      delivery_schema: "FBS",
+      warehouse_id: warehouseId,
+      items,
+      delivery: pickup
+        ? { pick_up: { map_point_id: positiveInteger(data.map_point_id) } }
+        : {
+            courier: {
+              address: formatAddress(shippingAddress),
+              city: stringValue(shippingAddress?.city),
+              country: "RU",
+            },
+          },
+    })
+
+    const quote = extractOzonQuote(response, pickup ? "PVZ" : "COURIER")
+    if (!quote) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Ozon не вернул доступный вариант доставки для выбранного адреса."
+      )
+    }
+    return {
+      calculated_amount: quote.amount,
+      is_calculated_price_tax_inclusive: true,
+    }
   }
 
   async createFulfillment(
@@ -100,12 +184,18 @@ export default class OzonFulfillmentService extends AbstractFulfillmentProviderS
     }
 
     const rows = items as Record<string, unknown>[]
+    const skuMap = await resolveOzonSkuMap(this.client, rows)
     const ozonItems = rows.map((item) => {
-      const sku = positiveInteger(item.sku)
+      const offer = stringValue(item.sku)
+      const sku =
+        positiveInteger(item.ozon_sku) ||
+        positiveInteger(recordValue(item.metadata)?.ozon_sku) ||
+        skuMap.get(offer.toUpperCase()) ||
+        0
       if (!sku) {
         throw new MedusaError(
           MedusaError.Types.INVALID_DATA,
-          `Ozon SKU is missing for item ${String(item.title ?? item.id ?? "")}.`
+          `Ozon SKU is missing for item ${String(item.title ?? item.id ?? offer)}.`
         )
       }
       const amount = numberValue(item.unit_price)
@@ -124,7 +214,14 @@ export default class OzonFulfillmentService extends AbstractFulfillmentProviderS
       },
       delivery: data.map_point_id
         ? { pick_up: { map_point_id: positiveInteger(data.map_point_id) } }
-        : { courier: { address: formatAddress(address) } },
+        : {
+            courier: {
+              address: formatAddress(address),
+              city: stringValue(address?.city),
+              country: "RU",
+              house_number: stringValue(address?.address_2) || "1",
+            },
+          },
       delivery_schema: allowValue(data.delivery_schema, ["FBO", "FBS"], "FBS"),
       splits: [
         {
@@ -196,6 +293,14 @@ function formatAddress(address: Record<string, unknown> | undefined) {
     .map(stringValue)
     .filter(Boolean)
     .join(", ")
+}
+
+function hasAddress(address: Record<string, unknown> | undefined) {
+  return Boolean(stringValue(address?.city) && stringValue(address?.address_1))
+}
+
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+  return recordValue(value)
 }
 
 function normalizePhone(phone: string) {

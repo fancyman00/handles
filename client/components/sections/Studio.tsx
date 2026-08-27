@@ -14,7 +14,7 @@ import {
 } from "@/lib/handles";
 import { cn, formatPrice } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
-import { defaultEdgePullModelUrl } from "@/lib/handle-spec";
+import { modelUrlForColor } from "@/lib/handle-spec";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 import { HandleMountDebugPanel } from "@/components/three/HandleMountDebugPanel";
 import {
@@ -391,10 +391,8 @@ export function Studio({ handles }: { handles: Handle[] }) {
               woodId={wood.id}
               shape={shape}
               finish={finish}
-              modelUrl={
-                defaultEdgePullModelUrl(shape) ?? representativeHandle.modelUrl
-              }
-              textureUrl={textureUrl}
+              modelUrl={modelUrlForColor(representativeHandle, finishId)}
+              textureUrl={null}
               resetKey={resetKey}
               handleLengthMm={selectedSizeMm ?? representativeHandle.dimensions.length}
               mountDebug={activeMountDebug}
@@ -417,14 +415,16 @@ export function Studio({ handles }: { handles: Handle[] }) {
                     {representativeHandle.dimensions.width} {t("common.mm")}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowMountDebug((open) => !open)}
-                  className="pointer-events-auto grid h-8 place-items-center rounded-full border border-white/15 bg-[color:var(--color-ink)]/60 px-2.5 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
-                  aria-pressed={showMountDebug}
-                >
-                  Debug
-                </button>
+                {process.env.NEXT_PUBLIC_LONSO_DEBUG === "1" && (
+                  <button
+                    type="button"
+                    onClick={() => setShowMountDebug((open) => !open)}
+                    className="pointer-events-auto grid h-8 place-items-center rounded-full border border-white/15 bg-[color:var(--color-ink)]/60 px-2.5 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
+                    aria-pressed={showMountDebug}
+                  >
+                    Debug
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setResetKey((value) => value + 1)}
@@ -446,7 +446,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
               </div>
             </div>
 
-            {showMountDebug && (
+            {process.env.NEXT_PUBLIC_LONSO_DEBUG === "1" && showMountDebug && (
               <HandleMountDebugPanel
                 value={activeMountDebug}
                 onChange={(next) =>

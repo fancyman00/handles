@@ -18,11 +18,11 @@ const {
 const { ContainerRegistrationKeys } = require("@medusajs/framework/utils")
 
 const COLOR_LABELS = {
-  "matte-gold": "Золото",
-  "matte-black": "Чёрный",
+  "matte-gold": "Золото брашированное",
+  "matte-black": "Чёрный брашированный",
   "brushed-silver": "Хром",
-  "matte-white": "Белый (премиум)",
-  "matte-black-premium": "Чёрный (премиум)",
+  "matte-white": "Белый",
+  "matte-black-premium": "Чёрный шагрень",
 }
 
 const COLOR_ORDER = [
@@ -33,7 +33,7 @@ const COLOR_ORDER = [
   "matte-black-premium",
 ]
 
-function rewriteTextureUrl(url) {
+function rewriteAssetUrl(url) {
   if (!url) return undefined
   const marker = "/static/uploads/"
   const idx = url.indexOf(marker)
@@ -62,7 +62,13 @@ function parseExistingColors(raw) {
         if (!id) return null
         const label = String(item.label ?? id).trim()
         const textureUrl = String(item.textureUrl ?? "").trim()
-        return { id, label, ...(textureUrl ? { textureUrl } : {}) }
+        const modelUrl = String(item.modelUrl ?? "").trim()
+        return {
+          id,
+          label,
+          ...(textureUrl ? { textureUrl } : {}),
+          ...(modelUrl ? { modelUrl } : {}),
+        }
       })
       .filter(Boolean)
   } catch {
@@ -72,18 +78,20 @@ function parseExistingColors(raw) {
 
 function buildColors(existing) {
   const byId = new Map(existing.map((color) => [color.id.trim().toLowerCase(), color]))
-  const blackTexture = rewriteTextureUrl(byId.get("matte-black")?.textureUrl)
+  const blackTexture = rewriteAssetUrl(byId.get("matte-black")?.textureUrl)
 
   return COLOR_ORDER.map((id) => {
     const prev = byId.get(id)
     const textureUrl =
       id === "matte-black-premium"
-        ? rewriteTextureUrl(prev?.textureUrl) || blackTexture
-        : rewriteTextureUrl(prev?.textureUrl)
+        ? rewriteAssetUrl(prev?.textureUrl) || blackTexture
+        : rewriteAssetUrl(prev?.textureUrl)
+    const modelUrl = rewriteAssetUrl(prev?.modelUrl)
     return {
       id,
       label: COLOR_LABELS[id] ?? prev?.label ?? id,
       ...(textureUrl ? { textureUrl } : {}),
+      ...(modelUrl ? { modelUrl } : {}),
     }
   })
 }

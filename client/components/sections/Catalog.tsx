@@ -1,10 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import {
+  centresForHandle,
   colorsForHandle,
   getFinish,
+  isCatalogFinishId,
   translateCollection,
   type Finish,
   uniqueCollectionsFrom,
@@ -21,24 +24,47 @@ type Sort = "curated" | "new" | "price-asc" | "price-desc";
 
 export function Catalog({ handles }: { handles: Handle[] }) {
   const { t } = useI18n();
+  const searchParams = useSearchParams();
   const collections = useMemo(() => uniqueCollectionsFrom(handles), [handles]);
   const finishes = useMemo(() => {
     const options = new Map<string, { id: Finish["id"]; label: string; dot: string }>();
     for (const handle of handles) {
       for (const color of colorsForHandle(handle)) {
-        if (!options.has(color.id)) {
-          options.set(color.id, {
-            id: color.id,
-            label: color.label,
-            dot: getFinish(color.id).hex,
-          });
-        }
+        if (!isCatalogFinishId(color.id) || options.has(color.id)) continue;
+        options.set(color.id, {
+          id: color.id,
+          label: t(`finishes.${color.id}`),
+          dot: getFinish(color.id).hex,
+        });
       }
     }
     return Array.from(options.values());
+  }, [handles, t]);
+  const lengths = useMemo(() => {
+    const set = new Set<number>();
+    for (const handle of handles) {
+      for (const n of centresForHandle(handle)) set.add(n);
+    }
+    return Array.from(set).sort((a, b) => a - b);
   }, [handles]);
-  const [collection, setCollection] = useState<string | null>(null);
-  const [finish, setFinish] = useState<Finish["id"] | null>(null);
+
+  const initialProfile = searchParams.get("profile");
+  const initialFinish = searchParams.get("finish");
+  const initialLength = Number(searchParams.get("length"));
+
+  const [collection, setCollection] = useState<string | null>(() =>
+    initialProfile && collections.includes(initialProfile) ? initialProfile : null
+  );
+  const [finish, setFinish] = useState<Finish["id"] | null>(() =>
+    initialFinish && finishes.some((f) => f.id === initialFinish)
+      ? initialFinish
+      : null
+  );
+  const [lengthMm, setLengthMm] = useState<number | null>(() =>
+    Number.isFinite(initialLength) && lengths.includes(initialLength)
+      ? initialLength
+      : null
+  );
   const [sort, setSort] = useState<Sort>("curated");
   const [view, setView] = useState<"grid" | "index">("grid");
 
@@ -49,6 +75,9 @@ export function Catalog({ handles }: { handles: Handle[] }) {
       list = list.filter((h) =>
         colorsForHandle(h).some((color) => color.id === finish)
       );
+    }
+    if (lengthMm != null) {
+      list = list.filter((h) => centresForHandle(h).includes(lengthMm));
     }
     switch (sort) {
       case "new":
@@ -62,19 +91,21 @@ export function Catalog({ handles }: { handles: Handle[] }) {
         break;
     }
     return list;
-  }, [collection, finish, sort, handles]);
+  }, [collection, finish, lengthMm, sort, handles]);
 
   const displayed = useMemo(
     () =>
       filtered.flatMap((handle) => {
-        const colors = finish
+        const colors = (finish
           ? colorsForHandle(handle).filter((color) => color.id === finish)
-          : colorsForHandle(handle);
+          : colorsForHandle(handle)
+        ).filter((color) => isCatalogFinishId(color.id));
 
         return colors.map((color) => ({
           ...handle,
           finish: color.id,
-          finishTextureUrl: color.textureUrl ?? null,
+          modelUrl: color.modelUrl ?? handle.modelUrl,
+          finishTextureUrl: null,
         }));
       }),
     [filtered, finish]
@@ -141,6 +172,18 @@ export function Catalog({ handles }: { handles: Handle[] }) {
               active={finish}
               onChange={(v) => setFinish(v as Finish["id"] | null)}
             />
+            <FilterRow
+              label={t("catalog.length")}
+              options={[
+                { id: null, label: t("catalog.all") },
+                ...lengths.map((n) => ({
+                  id: String(n),
+                  label: `${n} ${t("common.mm")}`,
+                })),
+              ]}
+              active={lengthMm == null ? null : String(lengthMm)}
+              onChange={(v) => setLengthMm(v == null ? null : Number(v))}
+            />
 
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[color:var(--color-ink-3)] pt-6">
               <div className="flex flex-wrap items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
@@ -148,12 +191,13 @@ export function Catalog({ handles }: { handles: Handle[] }) {
                   {t("catalog.showing")} {displayed.length} {t("catalog.of")}{" "}
                   {totalDisplayed}
                 </span>
-                {(collection || finish) && (
+                {(collection || finish || lengthMm != null) && (
                   <button
                     type="button"
                     onClick={() => {
                       setCollection(null);
                       setFinish(null);
+                      setLengthMm(null);
                     }}
                     className="text-[color:var(--color-brass)]"
                   >
@@ -320,7 +364,7 @@ function IndexView({ items }: { items: Handle[] }) {
           transition={{ duration: 0.5, delay: (i % 10) * 0.03 }}
         >
           <Link
-            href={`/handle/${h.slug}`}
+            href={`/handle/${h.slug}?finish=${encodeURIComponent(h.finish)}`}
             className="group grid grid-cols-12 items-center gap-4 py-6 transition hover:bg-[color:var(--color-ink-2)]/60"
           >
             <div className="col-span-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
@@ -329,10 +373,10 @@ function IndexView({ items }: { items: Handle[] }) {
             </div>
             <div className="col-span-4 md:col-span-3">
               <div className="font-[family-name:var(--font-editorial)] text-3xl italic leading-none tracking-tight text-[color:var(--color-bone)] transition group-hover:text-[color:var(--color-brass)]">
-                {h.name}
+                {translateCollection(h.collection, t)}
               </div>
               <div className="mt-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
-                {h.designer} · {h.year}
+                {t(`finishes.${h.finish}`)} · {t("catalog.perPiece")}
               </div>
             </div>
             <div className="col-span-3 hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:block">

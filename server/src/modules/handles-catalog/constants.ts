@@ -5,8 +5,10 @@ export const OPTION_SIZE = "Size"
 export type HandlesColorDef = {
   id: string
   label: string
-  /** Optional uploaded texture used by the storefront 3D material. */
+  /** Optional swatch image for color chips (not applied onto the 3D mesh). */
   textureUrl?: string
+  /** Per-finish GLB stored in Medusa uploads. */
+  modelUrl?: string
 }
 
 export const DEFAULT_HANDLES_COLORS: HandlesColorDef[] = [

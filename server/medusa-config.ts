@@ -137,7 +137,14 @@ export default defineConfig({
                     apiUrl: process.env.OZON_DELIVERY_API_URL || "https://api-seller.ozon.ru",
                     clientId: process.env.OZON_CLIENT_ID,
                     apiKey: process.env.OZON_API_KEY,
+                    warehouseId: process.env.OZON_WAREHOUSE_ID
+                      ? Number(process.env.OZON_WAREHOUSE_ID)
+                      : undefined,
                     timeoutMs: Number(process.env.OZON_DELIVERY_TIMEOUT_MS || 10000),
+                    defaultWeightGrams: Number(process.env.DELIVERY_DEFAULT_WEIGHT_GRAMS || 1000),
+                    defaultLengthCm: Number(process.env.DELIVERY_DEFAULT_LENGTH_CM || 30),
+                    defaultWidthCm: Number(process.env.DELIVERY_DEFAULT_WIDTH_CM || 20),
+                    defaultHeightCm: Number(process.env.DELIVERY_DEFAULT_HEIGHT_CM || 10),
                   },
                 },
               ]

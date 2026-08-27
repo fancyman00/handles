@@ -2,7 +2,12 @@ export type OzonDeliveryOptions = {
   apiUrl: string
   clientId: string
   apiKey: string
+  warehouseId?: number
   timeoutMs?: number
+  defaultWeightGrams?: number
+  defaultLengthCm?: number
+  defaultWidthCm?: number
+  defaultHeightCm?: number
 }
 
 type OzonError = {
@@ -28,8 +33,24 @@ export class OzonDeliveryClient {
     return this.request<Record<string, unknown>>("/v2/delivery/checkout", body)
   }
 
+  deliveryMap(body: Record<string, unknown> = {}) {
+    return this.request<Record<string, unknown>>("/v1/delivery/map", body)
+  }
+
   listPickupPoints(body: Record<string, unknown> = {}) {
     return this.request<Record<string, unknown>>("/v1/delivery/point/list", body)
+  }
+
+  pickupPointInfo(body: Record<string, unknown>) {
+    return this.request<Record<string, unknown>>("/v1/delivery/point/info", body)
+  }
+
+  listWarehouses(body: Record<string, unknown> = {}) {
+    return this.request<Record<string, unknown>>("/v2/warehouse/list", body)
+  }
+
+  productInfoList(body: Record<string, unknown>) {
+    return this.request<Record<string, unknown>>("/v3/product/info/list", body)
   }
 
   createOrder(body: Record<string, unknown>) {
@@ -78,4 +99,34 @@ export class OzonDeliveryClient {
       clearTimeout(timeout)
     }
   }
+}
+
+export function ozonOptionsFromEnv(): OzonDeliveryOptions {
+  const warehouseId = Number(process.env.OZON_WAREHOUSE_ID)
+  return {
+    apiUrl: process.env.OZON_DELIVERY_API_URL || "https://api-seller.ozon.ru",
+    clientId: process.env.OZON_CLIENT_ID || "",
+    apiKey: process.env.OZON_API_KEY || "",
+    warehouseId:
+      Number.isSafeInteger(warehouseId) && warehouseId > 0 ? warehouseId : undefined,
+    timeoutMs: numberFromEnv("OZON_DELIVERY_TIMEOUT_MS", 10_000),
+    defaultWeightGrams: numberFromEnv("DELIVERY_DEFAULT_WEIGHT_GRAMS", 1_000),
+    defaultLengthCm: numberFromEnv("DELIVERY_DEFAULT_LENGTH_CM", 30),
+    defaultWidthCm: numberFromEnv("DELIVERY_DEFAULT_WIDTH_CM", 20),
+    defaultHeightCm: numberFromEnv("DELIVERY_DEFAULT_HEIGHT_CM", 10),
+  }
+}
+
+export function ozonDeliveryEnabledFromEnv() {
+  const flag = process.env.OZON_DELIVERY_ENABLED
+  if (flag === "true") return true
+  if (flag === "false") return false
+  return Boolean(
+    process.env.OZON_CLIENT_ID?.trim() && process.env.OZON_API_KEY?.trim()
+  )
+}
+
+function numberFromEnv(name: string, fallback: number) {
+  const value = Number(process.env[name])
+  return Number.isFinite(value) && value > 0 ? value : fallback
 }

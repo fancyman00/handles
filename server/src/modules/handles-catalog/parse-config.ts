@@ -54,7 +54,15 @@ export function parseColorsFromMetadata(
         const id = String(o.id ?? o.value ?? "").trim().toLowerCase()
         const label = String(o.label ?? o.title ?? id).trim()
         const textureUrl = String(o.textureUrl ?? o.texture_url ?? "").trim()
-        if (id) out.push({ id, label, ...(textureUrl ? { textureUrl } : {}) })
+        const modelUrl = String(o.modelUrl ?? o.model_url ?? "").trim()
+        if (id) {
+          out.push({
+            id,
+            label,
+            ...(textureUrl ? { textureUrl } : {}),
+            ...(modelUrl ? { modelUrl } : {}),
+          })
+        }
       }
     }
     return out.length ? out : [...DEFAULT_HANDLES_COLORS]

@@ -48,8 +48,8 @@ FINISHES = (
 TILES = {
     "silver": 1.45,
     "gold": 1.45,
-    "black-brush": 1.55,
-    "black-shagreen": 2.2,
+    "black-brush": 1.8,
+    "black-shagreen": 3.0,
     "white-matte": 1.35,
 }
 
@@ -135,12 +135,11 @@ def load_image(path: Path, name: str, non_color: bool) -> bpy.types.Image:
     img.colorspace_settings.name = "Non-Color" if non_color else "sRGB"
     # Touch pixels to force Blender to decode the file into memory.
     try:
-        _ = img.size[0] * img.size[1]
         if len(img.pixels) < 64:
             raise RuntimeError("empty pixels")
     except Exception as exc:
         raise RuntimeError(f"image failed to load: {path}") from exc
-    # JPEG sources → temporary PNG so glTF AUTO does not recompress normals as JPEG.
+    # JPEG sources → temporary PNG so glTF AUTO keeps sharper normals.
     if path.suffix.lower() in {".jpg", ".jpeg"}:
         tmp = Path(tempfile.gettempdir()) / f"handles-{name}.png"
         img.filepath_raw = str(tmp)
@@ -150,7 +149,7 @@ def load_image(path: Path, name: str, non_color: bool) -> bpy.types.Image:
         img = bpy.data.images.load(str(tmp), check_existing=False)
         img.name = name
         img.colorspace_settings.name = "Non-Color" if non_color else "sRGB"
-        if not img.has_data:
+        if len(img.pixels) < 64:
             raise RuntimeError(f"png rewrite failed: {path}")
     try:
         img.pack()
@@ -244,11 +243,14 @@ def build_paint_material(
     color: tuple[float, float, float, float],
     metallic: float,
     roughness: float,
-    normal_path: Path,
+    normal_path: Path | None,
     normal_strength: float,
     anisotropic: float = 0.0,
+    specular: float = 0.35,
+    coat_weight: float = 0.0,
+    coat_roughness: float = 0.4,
 ) -> bpy.types.Material:
-    """Powder / paint finish: flat albedo + micro normal, no noisy diffuse map."""
+    """Powder / paint finish: flat albedo + optional micro normal."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     if hasattr(mat, "displacement_method"):
@@ -266,48 +268,59 @@ def build_paint_material(
     if "Anisotropic" in bsdf.inputs:
         bsdf.inputs["Anisotropic"].default_value = anisotropic
     if "Specular IOR Level" in bsdf.inputs:
-        # Painted powder reflects less than bare metal.
-        bsdf.inputs["Specular IOR Level"].default_value = 0.35
+        bsdf.inputs["Specular IOR Level"].default_value = specular
+    if "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = coat_weight
+    if "Coat Roughness" in bsdf.inputs:
+        bsdf.inputs["Coat Roughness"].default_value = coat_roughness
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
-    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
-    tex_coord.location = (-460, 120)
-    nrm_tex = nt.nodes.new("ShaderNodeTexImage")
-    nrm_tex.location = (-240, 160)
-    nrm_tex.image = load_image(normal_path, f"{name}-normal", True)
-    nrm_tex.extension = "REPEAT"
-    nt.links.new(tex_coord.outputs["UV"], nrm_tex.inputs["Vector"])
-    nrm = nt.nodes.new("ShaderNodeNormalMap")
-    nrm.location = (40, 160)
-    nrm.inputs["Strength"].default_value = normal_strength
-    nt.links.new(nrm_tex.outputs["Color"], nrm.inputs["Color"])
-    nt.links.new(nrm.outputs["Normal"], bsdf.inputs["Normal"])
+    if normal_path is not None:
+        tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+        tex_coord.location = (-460, 120)
+        nrm_tex = nt.nodes.new("ShaderNodeTexImage")
+        nrm_tex.location = (-240, 160)
+        nrm_tex.image = load_image(normal_path, f"{name}-normal", True)
+        nrm_tex.extension = "REPEAT"
+        nt.links.new(tex_coord.outputs["UV"], nrm_tex.inputs["Vector"])
+        nrm = nt.nodes.new("ShaderNodeNormalMap")
+        nrm.location = (40, 160)
+        nrm.inputs["Strength"].default_value = normal_strength
+        nt.links.new(nrm_tex.outputs["Color"], nrm.inputs["Color"])
+        nt.links.new(nrm.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
 
 def build_black_brush_material() -> bpy.types.Material:
-    # Directed brush under deep powder black.
+    # Light powder gloss; skip steel brush normal — it reads as blotchy spots on black.
+    # Micro paint normal only, plus mild anisotropy for directed sheen.
     return build_paint_material(
         "black-brushed-powder",
         BLACK_BRUSH_COLOR,
         metallic=0.06,
-        roughness=0.68,
-        normal_path=SILVER_NORMAL,
-        normal_strength=0.58,
-        anisotropic=0.3,
+        roughness=0.44,
+        normal_path=PAINT_NORMAL,
+        normal_strength=0.14,
+        anisotropic=0.28,
+        specular=0.55,
+        coat_weight=0.1,
+        coat_roughness=0.36,
     )
 
 
 def build_black_shagreen_material() -> bpy.types.Material:
-    # Fine orange-peel / shagreen powder coat.
+    # Glossier powder with denser orange-peel grain.
     return build_paint_material(
         "black-shagreen-powder",
         BLACK_SHAGREEN_COLOR,
-        metallic=0.03,
-        roughness=0.6,
+        metallic=0.06,
+        roughness=0.38,
         normal_path=SHAGREEN_NORMAL,
-        normal_strength=0.68,
+        normal_strength=1.15,
         anisotropic=0.0,
+        specular=0.58,
+        coat_weight=0.2,
+        coat_roughness=0.26,
     )
 
 
@@ -500,8 +513,8 @@ def main(only: set[str] | None = None) -> None:
                 not SILVER_NORMAL.exists() or not SILVER_MR.exists()
             ):
                 raise SystemExit("missing Poliigon brushed maps")
-            if kind == "black-brush" and not SILVER_NORMAL.exists():
-                raise SystemExit("missing brush normal")
+            if kind == "black-brush" and not PAINT_NORMAL.exists():
+                raise SystemExit("missing paint normal")
             if kind == "black-shagreen" and not SHAGREEN_NORMAL.exists():
                 raise SystemExit("missing shagreen normal")
             if kind == "white-matte" and not PAINT_NORMAL.exists():

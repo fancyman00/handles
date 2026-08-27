@@ -2,8 +2,8 @@ import { CheckoutFlow } from "@/components/checkout/CheckoutFlow";
 import { LocalizedPageTitle } from "@/components/LocalizedPageTitle";
 
 export const metadata = {
-  title: "Checkout — LONSO",
-  description: "Complete your order.",
+  title: "Оформление заказа — LONSO",
+  description: "Оформление заказа торцевых ручек LONSO. Доставка и оплата через менеджера.",
 };
 
 export default function CheckoutPage() {

@@ -271,6 +271,7 @@ const ProductHandlesCatalogWidget = ({
                 id: color.id.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-"),
                 label: color.label.trim(),
                 ...(color.textureUrl ? { textureUrl: color.textureUrl } : {}),
+                ...(color.modelUrl ? { modelUrl: color.modelUrl } : {}),
               }))
             ),
             sizesJson: serializeSizes(parsedSizes),

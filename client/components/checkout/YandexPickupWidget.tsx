@@ -31,9 +31,11 @@ const SCRIPT_ID = "yandex-delivery-pvz-widget";
 const SCRIPT_URL = "/yandex-delivery-widget.js?proxy=2";
 
 export function YandexPickupWidget({
+  city = "Москва",
   selectedPoint,
   onSelect,
 }: {
+  city?: string;
   selectedPoint: YandexWidgetPickupPoint | null;
   onSelect: (point: YandexWidgetPickupPoint) => void;
 }) {
@@ -42,6 +44,7 @@ export function YandexPickupWidget({
   const [error, setError] = useState<string | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const widgetCity = city.trim() || "Москва";
 
   useEffect(() => {
     let active = true;
@@ -55,7 +58,7 @@ export function YandexPickupWidget({
         window.YaDelivery.createWidget({
           containerId,
           params: {
-            city: "Москва",
+            city: widgetCity,
             size: { height: "480px", width: "100%" },
             show_select_button: true,
             filter: {
@@ -125,7 +128,7 @@ export function YandexPickupWidget({
       document.removeEventListener("YaNddWidgetLoad", start);
       existing?.removeEventListener("load", start);
     };
-  }, [containerId]);
+  }, [containerId, widgetCity]);
 
   return (
     <div className="space-y-3">

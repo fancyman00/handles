@@ -2,8 +2,8 @@ import { CartView } from "@/components/cart/CartView";
 import { LocalizedPageTitle } from "@/components/LocalizedPageTitle";
 
 export const metadata = {
-  title: "Bag — LONSO",
-  description: "Your shopping bag.",
+  title: "Корзина — LONSO",
+  description: "Корзина торцевых ручек LONSO. Цена за одну ручку, количество от 1 штуки.",
 };
 
 export default function CartPage() {

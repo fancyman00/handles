@@ -192,21 +192,20 @@ Backend регистрирует два fulfillment-провайдера:
 - `fp_ozon_ozon` — варианты `ozon-pickup` (ПВЗ) и `ozon-courier` (курьер);
 - `fp_yandex_yandex` — варианты `yandex-pickup` (ПВЗ) и `yandex-courier` (курьер).
 
-Провайдер появляется только когда соответствующий флаг `*_ENABLED=true` и заполнены
-реквизиты. После перезапуска backend откройте **Settings → Locations & Shipping**
-в Medusa Admin:
+Провайдер появляется, когда заполнены реквизиты (или явно `*_ENABLED=true`).
+`seed:checkout` создаёт shipping options автоматически, если провайдер зарегистрирован.
+Можно также настроить вручную в **Settings → Locations & Shipping**.
 
-1. Выберите склад и подключите к нему Ozon и Yandex.
-2. В зоне доставки России создайте нужные shipping options, например
-   **«Ozon — ПВЗ»** и **«Яндекс Доставка — курьер»**.
-3. Выберите соответствующий service code. Для Яндекса используйте calculated price:
-   цена будет получена из API при добавлении способа в корзину. Для Ozon цена пока
-   задаётся фиксированно, а выбранный склад и таймслот должны прийти из Ozon checkout.
+Активные варианты появляются на шаге доставки в checkout:
 
-Активные варианты автоматически появятся на шаге доставки в checkout. Для Яндекс ПВЗ
-checkout загружает точки выбранного города и сохраняет `pickup_point_id` в shipping
-method. При создании fulfillment backend регистрирует заказ в Яндекс Доставке; отмена
-fulfillment вызывает отмену заявки перевозчика.
+- **Яндекс ПВЗ** — встроенный виджет карты; в shipping method пишется `pickup_point_id`.
+- **Ozon ПВЗ** — список точек по городу через `/store/delivery/ozon/pickup-points`;
+  перед добавлением метода checkout вызывает `/store/delivery/ozon/quote` и сохраняет
+  `warehouse_id`, `delivery_method_id`, `timeslot_id`, `map_point_id`, `quoted_amount`.
+- Курьерские варианты запрашивают адрес доставки.
+
+При создании fulfillment backend регистрирует заказ у перевозчика; отмена fulfillment
+отменяет заявку.
 
 Настройка Яндекс Доставки (для локальной проверки укажите тестовый host и выданные
 тестовые значения):
@@ -222,19 +221,22 @@ YANDEX_DELIVERY_MERCHANT_ID=
 Для боевого контура замените host на `https://b2b-authproxy.taxi.yandex.net` и
 используйте Bearer-токен и ID склада из личного кабинета.
 
-Настройка Ozon Seller API:
+Настройка Ozon Доставки (Seller API / Ozon Логистика для заказов со своего сайта):
 
 ```sh
 OZON_DELIVERY_ENABLED=true
 OZON_DELIVERY_API_URL=https://api-seller.ozon.ru
 OZON_CLIENT_ID=
 OZON_API_KEY=
+OZON_WAREHOUSE_ID=
 ```
 
-Для автоматического создания отправления Ozon каждому варианту нужен числовой Ozon
-SKU, а shipping method должен содержать выбранные `warehouse_id`,
-`delivery_method_id` и таймслот из `/v2/delivery/checkout`. Без этих данных backend
-не создаёт ошибочную заявку и возвращает понятную ошибку в Medusa Admin.
+Карточки товаров должны существовать в кабинете Ozon (можно скрыть с витрины).
+`offer_id` карточки должен совпадать с Medusa variant SKU, либо в metadata варианта
+нужно задать числовой `ozon_sku`. Без этого quote/fulfillment вернут понятную ошибку.
+
+Wildberries как last-mile для своего сайта официально не поддерживается: их API
+обслуживает заказы маркетплейса (FBS/DBS), а не создание отправлений из внешнего checkout.
 
 ## Оплата через Яндекс Пэй
 

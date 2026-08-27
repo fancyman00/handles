@@ -8,18 +8,42 @@ export type Finish = {
   roughness: number;
 };
 
+/** Commercial storefront finishes (Medusa color IDs stay stable). */
+export const CATALOG_FINISH_IDS = [
+  "matte-black-premium",
+  "matte-black",
+  "matte-gold",
+  "brushed-silver",
+  "matte-white",
+] as const;
+
+export type CatalogFinishId = (typeof CATALOG_FINISH_IDS)[number];
+
 export const FINISHES: Finish[] = [
-  { id: "matte-black", label: "Matte Black", hex: "#171717", metalness: 0.15, roughness: 0.82 },
   {
     id: "matte-black-premium",
-    label: "Matte Black Premium",
-    hex: "#171717",
-    metalness: 0.15,
-    roughness: 0.82,
+    label: "Black shagreen",
+    hex: "#101113",
+    metalness: 0.04,
+    roughness: 0.62,
   },
-  { id: "matte-white", label: "Matte White", hex: "#e8e5dd", metalness: 0.05, roughness: 0.78 },
-  { id: "matte-gold", label: "Matte Gold", hex: "#b49756", metalness: 0.82, roughness: 0.48 },
-  { id: "brushed-silver", label: "Brushed Silver", hex: "#aeb2b2", metalness: 0.92, roughness: 0.38 },
+  { id: "matte-black", label: "Black brushed", hex: "#111214", metalness: 0.04, roughness: 0.76 },
+  { id: "matte-gold", label: "Brushed gold", hex: "#c89b48", metalness: 0.9, roughness: 0.4 },
+  {
+    id: "brushed-silver",
+    label: "Brushed silver / chrome",
+    hex: "#b8bec2",
+    metalness: 0.96,
+    roughness: 0.4,
+  },
+  {
+    id: "matte-white",
+    label: "White matte",
+    hex: "#e6e4dd",
+    metalness: 0.02,
+    roughness: 0.66,
+  },
+  // Legacy IDs kept only so older assets/metadata still resolve in getFinish.
   { id: "brass", label: "Unlacquered Brass", hex: "#c8a561", metalness: 0.95, roughness: 0.28 },
   { id: "bronze", label: "Oil-rubbed Bronze", hex: "#5a4332", metalness: 0.85, roughness: 0.45 },
   { id: "copper", label: "Hand-hammered Copper", hex: "#c07a4b", metalness: 0.92, roughness: 0.38 },
@@ -27,6 +51,10 @@ export const FINISHES: Finish[] = [
   { id: "rust", label: "Patinated Iron", hex: "#8a3b27", metalness: 0.55, roughness: 0.85 },
   { id: "bone", label: "Ceramic Bone", hex: "#e9dfcd", metalness: 0.1, roughness: 0.6 },
 ];
+
+export function isCatalogFinishId(id: string): id is CatalogFinishId {
+  return (CATALOG_FINISH_IDS as readonly string[]).includes(id);
+}
 
 export type HandleShape =
   | "knurled-cylinder"
@@ -39,8 +67,10 @@ export type HandleShape =
 
 export type HandleColorOption = {
   id: Finish["id"];
-  label: string;
+  label: string
   textureUrl?: string;
+  /** Per-finish GLB from Medusa `handles_colors.modelUrl`. */
+  modelUrl?: string;
 };
 
 export type HandleVariant = {
@@ -187,6 +217,18 @@ export function collectionLabelKey(id: string) {
   if (id === "straight") return "catalog.colStraight";
   if (id === "concealed") return "catalog.colConcealed";
   return "";
+}
+
+/** Working profile names: Profile 39 (arc) / Profile 32 (straight). */
+export function profileCodeForHandle(handle: Pick<Handle, "collection" | "shape" | "slug">): "39" | "32" {
+  const collection = collectionIdForHandle(handle);
+  return collection === "straight" ? "32" : "39";
+}
+
+export function profileLabelKey(handle: Pick<Handle, "collection" | "shape" | "slug">) {
+  return profileCodeForHandle(handle) === "32"
+    ? "catalog.profile32"
+    : "catalog.profile39";
 }
 
 export function translateCollection(id: string, t: (key: string) => string) {

@@ -4,9 +4,6 @@ const nextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
-  experimental: {
-    optimizePackageImports: ["motion", "lucide-react"],
-  },
 };
 
 export default nextConfig;

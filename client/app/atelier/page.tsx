@@ -1,9 +1,9 @@
 import { Atelier } from "@/components/sections/Atelier";
 
 export const metadata = {
-  title: "Details — LONSO",
+  title: "Как выбрать торцевую мебельную ручку — LONSO",
   description:
-    "How to choose a handle: centres, length, style, finish — plus the size and fastening chart.",
+    "Общая длина и межцентровое расстояние, схемы крепления и уход за ручками LONSO.",
 };
 
 export default function AtelierPage() {

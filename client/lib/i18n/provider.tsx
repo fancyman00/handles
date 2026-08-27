@@ -40,7 +40,7 @@ function interpolate(str: string, vars?: Record<string, string | number>) {
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+  const [locale, setLocaleState] = useState<Locale>("ru");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -49,7 +49,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       setLocaleState(stored);
     } else {
       const navLang = navigator.language.toLowerCase();
-      if (navLang.startsWith("ru")) setLocaleState("ru");
+      if (navLang.startsWith("en")) setLocaleState("en");
+      else setLocaleState("ru");
     }
     setReady(true);
   }, []);
@@ -89,7 +90,7 @@ export function useI18n() {
   const ctx = useContext(Ctx);
   if (!ctx) {
     return {
-      locale: "en" as Locale,
+      locale: "ru" as Locale,
       setLocale: () => {},
       t: (key: string) => key,
       tList: () => [] as string[],

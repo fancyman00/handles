@@ -44,12 +44,20 @@ export function CartView() {
         <p className="font-[family-name:var(--font-editorial)] text-3xl italic text-[color:var(--color-bone)]">
           {t("cart.empty")}
         </p>
-        <Link
-          href="/catalog"
-          className="mt-6 inline-block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
-        >
-          {t("cart.emptyCta")}
-        </Link>
+        <div className="mt-6 flex flex-wrap justify-center gap-4">
+          <Link
+            href="/catalog"
+            className="inline-block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
+          >
+            {t("cart.emptyCta")}
+          </Link>
+          <Link
+            href="/#profiles"
+            className="inline-block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)]"
+          >
+            {t("cart.emptyCompare")}
+          </Link>
+        </div>
       </div>
     );
   }

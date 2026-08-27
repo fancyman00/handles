@@ -32,7 +32,7 @@ export default function HandleSurfacePreviewPage() {
 
   const model =
     MODEL_OPTIONS.find((option) => option.id === modelId) ?? MODEL_OPTIONS[0];
-  const modelUrl = `/medusa-static/${model.prefix}-${finishId}.glb?v=20260825-gold-same-brush`;
+  const modelUrl = `/medusa-static/${model.prefix}-${finishId}.glb?v=20260827-black-baked-dark`;
 
   return (
     <main className="min-h-screen bg-[#1a1d21] p-6 text-white">
