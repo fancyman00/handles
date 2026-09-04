@@ -14,12 +14,7 @@ import {
   DEFAULT_HANDLES_MOUNTING,
   formatMountingLabel,
 } from "@/lib/handle-mounting";
-import {
-  ARC_SECTION_WIDTH_MM,
-  EDGE_PULL_HEIGHT_MM,
-  EDGE_PULL_LENGTHS_MM,
-  STRAIGHT_SECTION_WIDTH_MM,
-} from "@/lib/handle-spec";
+import { EDGE_PULL_LENGTHS_MM } from "@/lib/handle-spec";
 import { useI18n } from "@/lib/i18n/provider";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 
@@ -79,16 +74,19 @@ export function HomeStage1({ handles }: Props) {
             <p className="mt-6 max-w-xl font-[family-name:var(--font-body)] text-lg leading-relaxed text-[color:var(--color-bone-2)]">
               {t("hero.descriptor")}
             </p>
+            <p className="mt-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-brass)]">
+              {t("hero.coords")}
+            </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/catalog"
-                className="rounded-[2px] bg-[color:var(--color-brass)] px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-ink)] transition hover:opacity-90"
+                className="rounded-[2px] bg-[color:var(--color-brass)] px-8 py-4 font-[family-name:var(--font-mono)] text-[13px] font-medium uppercase tracking-[0.2em] text-[color:var(--color-ink)] shadow-[0_0_40px_rgba(122,128,136,0.25)] transition hover:opacity-90"
               >
                 {t("hero.cta")}
               </Link>
               <Link
                 href="/#profiles"
-                className="rounded-[2px] border border-[color:var(--color-brass)]/50 px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] transition hover:border-[color:var(--color-brass)]"
+                className="rounded-[2px] border border-[color:var(--color-brass)]/50 px-5 py-4 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-brass)] transition hover:border-[color:var(--color-brass)]"
               >
                 {t("hero.try")}
               </Link>
@@ -157,19 +155,19 @@ export function HomeStage1({ handles }: Props) {
           <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
             <ProfileCard
               title={t("home.profile39Title")}
+              spec={t("home.profile39Spec")}
               body={t("home.profile39Body")}
               dims={t("home.profile39Dims")}
               href="/catalog?profile=concealed"
               cta={t("home.profileCta")}
-              spec={`${ARC_SECTION_WIDTH_MM} × ${EDGE_PULL_HEIGHT_MM} mm`}
             />
             <ProfileCard
               title={t("home.profile32Title")}
+              spec={t("home.profile32Spec")}
               body={t("home.profile32Body")}
               dims={t("home.profile32Dims")}
               href="/catalog?profile=straight"
               cta={t("home.profileCta")}
-              spec={`${STRAIGHT_SECTION_WIDTH_MM} × ${EDGE_PULL_HEIGHT_MM} mm`}
             />
           </div>
         </div>
@@ -302,6 +300,41 @@ export function HomeStage1({ handles }: Props) {
         </div>
       </section>
 
+      {/* Pro path */}
+      <section className="border-t border-[color:var(--color-ink-3)] py-24">
+        <div className="mx-auto max-w-[1600px] px-6 md:px-12">
+          <p className="mb-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            {t("home.proKicker")}
+          </p>
+          <h2 className="max-w-3xl font-[family-name:var(--font-editorial)] text-4xl leading-tight tracking-tight text-[color:var(--color-bone)] md:text-5xl">
+            {t("home.proTitle")}
+          </h2>
+          <p className="mt-5 max-w-2xl font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]">
+            {t("home.proBody")}
+          </p>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link
+              href="/studio"
+              className="rounded-[2px] bg-[color:var(--color-brass)] px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-ink)] transition hover:opacity-90"
+            >
+              {t("home.proStudio")}
+            </Link>
+            <Link
+              href="/atelier#sizing"
+              className="rounded-[2px] border border-[color:var(--color-brass)]/50 px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] transition hover:border-[color:var(--color-brass)]"
+            >
+              {t("home.proGuide")}
+            </Link>
+            <Link
+              href="/contacts#help"
+              className="rounded-[2px] border border-[color:var(--color-ink-3)] px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)] transition hover:border-[color:var(--color-brass)]/50 hover:text-[color:var(--color-brass)]"
+            >
+              {t("home.proHelp")}
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Final CTA */}
       <section className="border-t border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] py-28">
         <div className="mx-auto max-w-[1600px] px-6 text-center md:px-12">
@@ -330,18 +363,18 @@ export function HomeStage1({ handles }: Props) {
 
 function ProfileCard({
   title,
+  spec,
   body,
   dims,
   href,
   cta,
-  spec,
 }: {
   title: string;
+  spec: string;
   body: string;
   dims: string;
   href: string;
   cta: string;
-  spec: string;
 }) {
   return (
     <motion.article
@@ -351,12 +384,12 @@ function ProfileCard({
       transition={{ duration: 0.7 }}
       className="flex flex-col rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-6 md:p-8"
     >
-      <div className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]">
-        {spec}
-      </div>
-      <h3 className="mt-4 font-[family-name:var(--font-editorial)] text-3xl italic tracking-tight text-[color:var(--color-bone)]">
+      <h3 className="font-[family-name:var(--font-editorial)] text-3xl italic tracking-tight text-[color:var(--color-bone)]">
         {title}
       </h3>
+      <p className="mt-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+        {spec}
+      </p>
       <p className="mt-4 flex-1 font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)]">
         {body}
       </p>

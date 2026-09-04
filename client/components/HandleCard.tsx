@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { Handle } from "@/lib/handles";
-import { getFinish, profileLabelKey } from "@/lib/handles";
+import { getFinish, profileLabelKey, profileSpecKey } from "@/lib/handles";
 import { formatPrice } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -48,17 +48,13 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
         className="block"
       >
         <div
-          className="relative aspect-[4/5] overflow-hidden rounded-sm border border-[color:var(--color-ink-3)]"
+          className="relative aspect-[4/5] overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] sm:aspect-[3/4]"
           style={{
             background: `radial-gradient(130% 80% at 50% 10%, color-mix(in oklab, ${finish.hex} 18%, transparent) 0%, transparent 55%), linear-gradient(180deg, var(--color-ink-2) 0%, var(--color-ink) 100%)`,
           }}
         >
-          {/* numeric badge */}
-          <div className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-2 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
-            <span className="text-[color:var(--color-brass)]">
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <span>{t(profileLabelKey(handle))}</span>
+          <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
+            {t(profileLabelKey(handle))}
           </div>
 
           {/* edition badge */}
@@ -90,9 +86,8 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
             )}
           </div>
 
-          {/* Finish name inside the card */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[color:var(--color-ink)]/90 via-[color:var(--color-ink)]/50 to-transparent px-4 pb-4 pt-10">
-            <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone)]">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[color:var(--color-ink)]/80 via-[color:var(--color-ink)]/30 to-transparent px-4 pb-3 pt-8">
+            <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-bone)]">
               {t(`finishes.${finish.id}`)}
             </p>
           </div>
@@ -115,24 +110,19 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
           <Corner className="bottom-2 left-2 -rotate-90" />
         </div>
 
-        {/* meta row */}
-        <div className="mt-4 flex items-baseline justify-between gap-3">
+        {/* meta row — compact */}
+        <div className="mt-3 flex items-baseline justify-between gap-3">
           <div>
-            <h3 className="font-[family-name:var(--font-editorial)] text-2xl italic leading-tight tracking-tight text-[color:var(--color-bone)]">
-              {t(profileLabelKey(handle))}
+            <h3 className="font-[family-name:var(--font-editorial)] text-xl italic leading-tight tracking-tight text-[color:var(--color-bone)] sm:text-2xl">
+              {t(`finishes.${finish.id}`)}
             </h3>
-            <p className="mt-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
-              {t("catalog.perPiece")}
+            <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.16em] text-[color:var(--color-mute)]">
+              {t(profileLabelKey(handle))} · {t(profileSpecKey(handle))}
             </p>
           </div>
-          <div className="text-right">
-            <p className="font-[family-name:var(--font-body)] text-sm text-[color:var(--color-brass)]">
-              {formatPrice(handle.price, handle.currency)}
-            </p>
-            <p className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
-              {t("common.ships", { n: String(handle.leadDays) })}
-            </p>
-          </div>
+          <p className="font-[family-name:var(--font-body)] text-sm text-[color:var(--color-brass)]">
+            {formatPrice(handle.price, handle.currency)}
+          </p>
         </div>
       </Link>
     </motion.div>

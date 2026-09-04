@@ -3,7 +3,7 @@ import { getCatalogHandleBySlug, getCatalogHandles } from "@/lib/medusa/catalog"
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/sections/ProductDetail";
 import { DICT } from "@/lib/i18n/dict";
-import { profileCodeForHandle } from "@/lib/handles";
+import { seriesNameForHandle } from "@/lib/handles";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -19,13 +19,13 @@ export async function generateMetadata({ params }: Props) {
   const description =
     (fromDict && fromDict.trim()) ||
     (h.description?.trim() ? h.description.replace(/<[^>]*>/g, " ").trim() : "");
-  const profile = profileCodeForHandle(h);
+  const series = seriesNameForHandle(h);
   return {
-    title: `Торцевая ручка LONSO Профиль ${profile} — размеры, цвета и цена за 1 шт.`,
+    title: `Торцевая ручка LONSO ${series} — размеры, цвета и цена за 1 шт.`,
     description: (description || "Торцевая мебельная ручка LONSO, цена за одну штуку.").slice(0, 160),
     openGraph: {
       locale: "ru_RU",
-      title: `Торцевая ручка LONSO Профиль ${profile}`,
+      title: `Торцевая ручка LONSO ${series}`,
       description: (description || "Цена за одну ручку. Два профиля, пять покрытий, девять длин.").slice(0, 160),
     },
   };

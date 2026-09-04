@@ -12,6 +12,7 @@ import {
   getFinish,
   pickVariantForHandle,
   profileLabelKey,
+  profileSpecKey,
   translateCollection,
   type Finish,
   type Handle,
@@ -20,6 +21,7 @@ import { formatPrice } from "@/lib/utils";
 import { AddToBagButton } from "@/components/cart/AddToBagButton";
 import { HandleCard } from "@/components/HandleCard";
 import { MountingTable } from "@/components/MountingTable";
+import { SelectionSteps } from "@/components/SelectionSteps";
 import { Reveal } from "@/components/Reveal";
 import {
   formatMountingLabel,
@@ -198,6 +200,9 @@ export function ProductDetail({ handle, allHandles }: Props) {
                 length: String(centres),
               })}
             </h1>
+            <p className="mt-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+              {t(profileSpecKey(handle))}
+            </p>
             <p className="mt-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
               {t("product.subtitleTemplate", {
                 length: String(centres),
@@ -226,65 +231,158 @@ export function ProductDetail({ handle, allHandles }: Props) {
             ) : null}
           </Reveal>
 
-          {/* Finish picker */}
-          <div className="mt-10">
-            <div className="mb-4 flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em]">
-              <span className="text-[color:var(--color-mute)]">
-                {t("product.finish")}
-                <span className="ml-2 normal-case tracking-[0.12em] text-[color:var(--color-mute)]/70">
-                  {t("product.finishHint")}
+          {/* Sticky configurator: length → finish → quantity */}
+          <div className="sticky top-24 z-20 mt-8 rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]/95 p-5 backdrop-blur-sm md:p-6">
+            <SelectionSteps active="qty" className="mb-6" />
+
+            {/* Length picker */}
+            <div>
+              <div className="mb-3 flex items-center justify-between gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+                <span>{t("product.sizeLength")}</span>
+                <span className="text-[color:var(--color-brass)]">
+                  {centres} {t("common.mm")}
                 </span>
-              </span>
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={finishId}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.3 }}
-                  className="text-[color:var(--color-brass)]"
-                >
-                  {t(`finishes.${finishId}`)}
-                </motion.span>
-              </AnimatePresence>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {sizeOptions.map((c) => {
+                  const variant = pickVariantForHandle(handle, finishId, c);
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setCentres(c)}
+                      className={`min-w-[80px] flex-1 rounded-[2px] border px-2 py-2.5 font-[family-name:var(--font-mono)] uppercase transition ${
+                        centres === c
+                          ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/10 text-[color:var(--color-brass)]"
+                          : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-2)] hover:border-[color:var(--color-brass)]/50"
+                      }`}
+                    >
+                      <span className="block text-[10px] tracking-[0.22em]">{c} мм</span>
+                      <span className="mt-0.5 block text-[9px] tracking-[0.08em] opacity-75">
+                        {formatPrice(variant?.price ?? handle.price, variant?.currency ?? handle.currency)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {mountingLabel ? (
+                <p className="mt-3 font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)]">
+                  <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]">
+                    {t("product.mounting")}
+                  </span>
+                  <span className="mx-2 text-[color:var(--color-mute)]">·</span>
+                  {mountingLabel}
+                </p>
+              ) : null}
             </div>
-            <motion.div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-              {colorOptions.map((opt) => {
-                const f = FINISHES.find((x) => x.id === opt.id) ?? FINISHES[0]!;
-                const isActive = opt.id === finishId;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    title={t(`finishes.${opt.id}`)}
-                    onMouseEnter={() => setFinishId(opt.id)}
-                    onFocus={() => setFinishId(opt.id)}
-                    onClick={() => setFinishId(opt.id)}
-                    className={`relative aspect-square rounded-full border-2 transition ${
-                      isActive
-                        ? "border-[color:var(--color-brass)] scale-110"
-                        : "border-transparent hover:border-[color:var(--color-brass)]/50"
-                    }`}
+
+            {/* Finish picker */}
+            <div className="mt-6 border-t border-[color:var(--color-ink-3)] pt-6">
+              <div className="mb-4 flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em]">
+                <span className="text-[color:var(--color-mute)]">
+                  {t("product.finish")}
+                </span>
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={finishId}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.3 }}
+                    className="text-[color:var(--color-brass)]"
                   >
-                    <span
-                      className="absolute inset-1 rounded-full"
-                      style={{
-                        background: opt.textureUrl
-                          ? `url(${JSON.stringify(opt.textureUrl)}) center / cover`
-                          : `radial-gradient(120% 80% at 30% 20%, ${lighten(
-                              f.hex,
-                              40
-                            )} 0%, ${f.hex} 50%, ${darken(f.hex, 40)} 100%)`,
-                      }}
-                    />
-                    {isActive && (
-                      <span className="absolute -bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[color:var(--color-brass)]" />
-                    )}
+                    {t(`finishes.${finishId}`)}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+              <motion.div className="grid grid-cols-5 gap-2">
+                {colorOptions.map((opt) => {
+                  const f = FINISHES.find((x) => x.id === opt.id) ?? FINISHES[0]!;
+                  const isActive = opt.id === finishId;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      title={t(`finishes.${opt.id}`)}
+                      onClick={() => setFinishId(opt.id)}
+                      className={`relative aspect-square rounded-full border-2 transition ${
+                        isActive
+                          ? "border-[color:var(--color-brass)] scale-110"
+                          : "border-transparent hover:border-[color:var(--color-brass)]/50"
+                      }`}
+                    >
+                      <span
+                        className="absolute inset-1 rounded-full"
+                        style={{
+                          background: opt.textureUrl
+                            ? `url(${JSON.stringify(opt.textureUrl)}) center / cover`
+                            : `radial-gradient(120% 80% at 30% 20%, ${lighten(
+                                f.hex,
+                                40
+                              )} 0%, ${f.hex} 50%, ${darken(f.hex, 40)} 100%)`,
+                        }}
+                      />
+                    </button>
+                  );
+                })}
+              </motion.div>
+            </div>
+
+            {/* Purchase */}
+            <div className="mt-6 border-t border-[color:var(--color-ink-3)] pt-6">
+              <div className="flex flex-wrap items-end gap-4">
+                <div className="flex-1">
+                  <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+                    {t("product.perPiece")}
+                  </p>
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <p className="font-[family-name:var(--font-editorial)] text-4xl italic leading-none tracking-tight text-[color:var(--color-brass)]">
+                      {formatPrice(unitPrice, unitCurrency)}
+                    </p>
+                    <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+                      {t("product.tax")}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 rounded-[2px] border border-[color:var(--color-ink-3)] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    className="px-3 py-2 font-[family-name:var(--font-mono)] text-xs text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
+                    aria-label={t("product.decrease")}
+                  >
+                    –
                   </button>
-                );
-              })}
-            </motion.div>
+                  <span className="min-w-[2ch] text-center font-[family-name:var(--font-mono)] text-sm text-[color:var(--color-bone)]">
+                    {qty}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => q + 1)}
+                    className="px-3 py-2 font-[family-name:var(--font-mono)] text-xs text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
+                    aria-label={t("product.increase")}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <AddToBagButton
+                handle={handle}
+                finishId={finishId}
+                sizeMm={centres}
+                quantity={qty}
+              />
+            </div>
           </div>
+
+          <Link
+            href="/contacts#help"
+            className="mt-3 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]"
+          >
+            {t("product.helpSize")} →
+          </Link>
 
           {/* Specs */}
           <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-[color:var(--color-ink-3)] pt-6 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em]">
@@ -301,46 +399,8 @@ export function ProductDetail({ handle, allHandles }: Props) {
             />
           </div>
 
-          {/* Length picker + fastening */}
-          <div className="mt-8 border-t border-[color:var(--color-ink-3)] pt-6">
-            <div className="mb-3 flex items-center justify-between gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
-              <span>{t("product.sizeLength")}</span>
-              <span className="text-[color:var(--color-brass)]">
-                {centres} {t("common.mm")}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {sizeOptions.map((c) => {
-                const variant = pickVariantForHandle(handle, finishId, c);
-                return (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setCentres(c)}
-                    className={`min-w-[92px] flex-1 rounded-[2px] border px-2 py-3 font-[family-name:var(--font-mono)] uppercase transition ${
-                      centres === c
-                        ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/10 text-[color:var(--color-brass)]"
-                        : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-2)] hover:border-[color:var(--color-brass)]/50"
-                    }`}
-                  >
-                    <span className="block text-[10px] tracking-[0.22em]">{c} мм</span>
-                    <span className="mt-1 block text-[9px] tracking-[0.08em] opacity-75">
-                      {formatPrice(variant?.price ?? handle.price, variant?.currency ?? handle.currency)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            {mountingLabel ? (
-              <p className="mt-4 font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)]">
-                <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]">
-                  {t("product.mounting")}
-                </span>
-                <span className="mx-2 text-[color:var(--color-mute)]">·</span>
-                {mountingLabel}
-              </p>
-            ) : null}
-            <p className="mt-2 font-[family-name:var(--font-body)] text-sm text-[color:var(--color-mute)]">
+          <div className="mt-6 border-t border-[color:var(--color-ink-3)] pt-6">
+            <p className="font-[family-name:var(--font-body)] text-sm text-[color:var(--color-mute)]">
               {t("product.mountingHint")}{" "}
               <Link
                 href="/atelier#sizing"
@@ -357,58 +417,6 @@ export function ProductDetail({ handle, allHandles }: Props) {
               highlightMm={centres}
             />
           </div>
-
-          {/* Purchase */}
-          <div className="mt-10 flex flex-wrap items-end gap-4 border-t border-[color:var(--color-ink-3)] pt-6">
-            <div className="flex-1">
-              <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
-                {t("product.perPiece")}
-              </p>
-              <div className="mt-1 flex items-baseline gap-2">
-                <p className="font-[family-name:var(--font-editorial)] text-5xl italic leading-none tracking-tight text-[color:var(--color-brass)]">
-                  {formatPrice(unitPrice, unitCurrency)}
-                </p>
-                <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
-                  {t("product.tax")}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 rounded-[2px] border border-[color:var(--color-ink-3)] p-1">
-              <button
-                type="button"
-                onClick={() => setQty((q) => Math.max(1, q - 1))}
-                className="px-3 py-2 font-[family-name:var(--font-mono)] text-xs text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
-                aria-label={t("product.decrease")}
-              >
-                –
-              </button>
-              <span className="min-w-[2ch] text-center font-[family-name:var(--font-mono)] text-sm text-[color:var(--color-bone)]">
-                {qty}
-              </span>
-              <button
-                type="button"
-                onClick={() => setQty((q) => q + 1)}
-                className="px-3 py-2 font-[family-name:var(--font-mono)] text-xs text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
-                aria-label={t("product.increase")}
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <AddToBagButton
-            handle={handle}
-            finishId={finishId}
-            sizeMm={centres}
-            quantity={qty}
-          />
-          <Link
-            href="/contacts#help"
-            className="mt-3 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]"
-          >
-            {t("product.helpSize")} →
-          </Link>
 
           <div className="mt-8 grid grid-cols-2 gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] sm:grid-cols-3">
             <Perk icon="◎" label={t("product.perk1")} />

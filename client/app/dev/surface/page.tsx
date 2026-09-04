@@ -11,8 +11,8 @@ const FINISH_IDS = [
   "matte-white",
 ] as const;
 const MODEL_OPTIONS = [
-  { id: "curved", label: "Curved", prefix: "ruchka" },
-  { id: "straight", label: "Straight", prefix: "ruchka_pryamaya" },
+  { id: "concealed", label: "LORA", prefix: "ruchka" },
+  { id: "straight", label: "CADO", prefix: "ruchka_pryamaya" },
 ] as const;
 
 const SurfaceCanvas = dynamic(() => import("./SurfaceCanvas"), {
@@ -28,11 +28,11 @@ export default function HandleSurfacePreviewPage() {
   const [finishId, setFinishId] =
     useState<(typeof FINISH_IDS)[number]>("matte-gold");
   const [modelId, setModelId] =
-    useState<(typeof MODEL_OPTIONS)[number]["id"]>("curved");
+    useState<(typeof MODEL_OPTIONS)[number]["id"]>("concealed");
 
   const model =
     MODEL_OPTIONS.find((option) => option.id === modelId) ?? MODEL_OPTIONS[0];
-  const modelUrl = `/medusa-static/${model.prefix}-${finishId}.glb?v=20260827-black-baked-dark`;
+  const modelUrl = `/medusa-static/${model.prefix}-${finishId}.glb?v=20260828-endface-holes`;
 
   return (
     <main className="min-h-screen bg-[#1a1d21] p-6 text-white">

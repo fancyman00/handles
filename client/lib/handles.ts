@@ -219,7 +219,7 @@ export function collectionLabelKey(id: string) {
   return "";
 }
 
-/** Working profile names: Profile 39 (arc) / Profile 32 (straight). */
+/** Series: LORA (arc / 39 mm) and CADO (straight / 32 mm). Internal collection ids stay concealed | straight. */
 export function profileCodeForHandle(handle: Pick<Handle, "collection" | "shape" | "slug">): "39" | "32" {
   const collection = collectionIdForHandle(handle);
   return collection === "straight" ? "32" : "39";
@@ -229,6 +229,22 @@ export function profileLabelKey(handle: Pick<Handle, "collection" | "shape" | "s
   return profileCodeForHandle(handle) === "32"
     ? "catalog.profile32"
     : "catalog.profile39";
+}
+
+export function profileSpecKey(handle: Pick<Handle, "collection" | "shape" | "slug">) {
+  return profileCodeForHandle(handle) === "32"
+    ? "catalog.profile32Spec"
+    : "catalog.profile39Spec";
+}
+
+export function seriesNameForHandle(handle: Pick<Handle, "collection" | "shape" | "slug">) {
+  return profileCodeForHandle(handle) === "32" ? "CADO" : "LORA";
+}
+
+export function collectionSpecKey(id: string) {
+  if (id === "straight") return "catalog.profile32Spec";
+  if (id === "concealed") return "catalog.profile39Spec";
+  return "";
 }
 
 export function translateCollection(id: string, t: (key: string) => string) {

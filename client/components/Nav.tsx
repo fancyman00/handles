@@ -12,12 +12,16 @@ export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
-  const items = [
-    { href: "/catalog", label: t("nav.catalog"), idx: "01" },
-    { href: "/studio", label: t("nav.studio"), idx: "02" },
-    { href: "/about", label: t("nav.about"), idx: "03" },
-    { href: "/delivery-payment", label: t("nav.delivery"), idx: "04" },
-    { href: "/contacts", label: t("nav.contacts"), idx: "05" },
+  const primaryItems = [
+    { href: "/#profiles", label: t("nav.profiles") },
+    { href: "/studio", label: t("nav.studio") },
+  ];
+
+  const secondaryItems = [
+    { href: "/about", label: t("nav.about") },
+    { href: "/delivery-payment", label: t("nav.delivery") },
+    { href: "/contacts", label: t("nav.contacts") },
+    { href: "/contacts#help", label: t("nav.help") },
   ];
 
   useEffect(() => {
@@ -31,12 +35,12 @@ export function Nav() {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-[100] transition-all duration-500",
-        scrolled ? "py-3" : "py-5"
+        scrolled ? "py-2" : "py-4"
       )}
     >
       <div
         className={cn(
-          "mx-4 flex items-center justify-between gap-4 rounded-[2px] border px-5 py-3 transition-all duration-500 md:mx-8",
+          "mx-4 flex items-center justify-between gap-3 rounded-[2px] border px-4 py-2.5 transition-all duration-500 md:mx-8 md:px-6 md:py-3",
           scrolled
             ? "glass border-[color:color-mix(in_oklab,var(--color-bone)_10%,transparent)]"
             : "border-transparent"
@@ -44,55 +48,42 @@ export function Nav() {
       >
         <Link
           href="/"
-          className="group flex items-baseline gap-3 font-[family-name:var(--font-editorial)]"
+          className="group flex shrink-0 items-baseline gap-2 font-[family-name:var(--font-editorial)]"
         >
-          <span className="text-2xl italic leading-none tracking-tight text-[color:var(--color-bone)]">
+          <span className="text-xl italic leading-none tracking-tight text-[color:var(--color-bone)] md:text-2xl">
             {t("brand.wordmark")}
-          </span>
-          <span className="hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)] lg:inline">
-            {t("brand.since")}
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-5 md:flex 3xl:gap-8">
-          {items.map((it) => (
+        <nav className="hidden items-center gap-1 md:flex">
+          <Link
+            href="/catalog"
+            className="rounded-[2px] bg-[color:var(--color-brass)] px-4 py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.18em] text-[color:var(--color-ink)] transition hover:opacity-90"
+          >
+            {t("nav.catalog")}
+          </Link>
+          {primaryItems.map((it) => (
             <Link
               key={it.href}
               href={it.href}
-              className="group relative flex items-baseline gap-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
+              className="px-3 py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
             >
-              <span className="text-[9px] text-[color:var(--color-mute)]">
-                {it.idx}
-              </span>
-              <span>{it.label}</span>
-              <span className="absolute -bottom-2 left-0 h-px w-0 bg-[color:var(--color-brass)] transition-all duration-500 group-hover:w-full" />
+              {it.label}
             </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <a
-            href="tel:+79616655188"
-            className="hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)] xl:inline"
-          >
-            +7 961 665 51 88
-          </a>
-          <Link
-            href="/contacts#help"
-            className="hidden rounded-[2px] border border-[color:var(--color-brass)]/40 px-3 py-1.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-brass)] transition hover:border-[color:var(--color-brass)] hover:bg-[color:var(--color-brass)]/10 lg:inline"
-          >
-            {t("nav.help")}
-          </Link>
-          <LocaleSwitcher />
+          <LocaleSwitcher compact />
           <BagLink />
           <button
             type="button"
-            className="grid h-8 w-8 place-items-center text-[color:var(--color-bone-2)] md:hidden"
+            className="grid h-9 w-9 place-items-center text-[color:var(--color-bone-2)] md:hidden"
             aria-expanded={open}
             aria-label="Menu"
             onClick={() => setOpen((v) => !v)}
           >
-            <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em]">
+            <span className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em]">
               {open ? "×" : "☰"}
             </span>
           </button>
@@ -101,24 +92,44 @@ export function Nav() {
 
       {open && (
         <nav className="mx-4 mt-2 rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]/95 px-5 py-4 backdrop-blur md:hidden">
-          {items.map((it) => (
+          <Link
+            href="/catalog"
+            onClick={() => setOpen(false)}
+            className="mb-3 block rounded-[2px] bg-[color:var(--color-brass)] px-4 py-3 text-center font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.18em] text-[color:var(--color-ink)]"
+          >
+            {t("nav.catalog")}
+          </Link>
+          {primaryItems.map((it) => (
             <Link
               key={it.href}
               href={it.href}
               onClick={() => setOpen(false)}
-              className="flex items-baseline gap-3 py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)]"
+              className="block py-2.5 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em] text-[color:var(--color-bone-2)]"
             >
-              <span className="text-[9px] text-[color:var(--color-mute)]">{it.idx}</span>
               {it.label}
             </Link>
           ))}
-          <Link
-            href="/contacts#help"
-            onClick={() => setOpen(false)}
-            className="mt-2 block py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]"
+          <div className="my-3 border-t border-[color:var(--color-ink-3)] pt-3">
+            <p className="mb-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+              {t("nav.more")}
+            </p>
+            {secondaryItems.map((it) => (
+              <Link
+                key={it.href}
+                href={it.href}
+                onClick={() => setOpen(false)}
+                className="block py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.18em] text-[color:var(--color-bone-3)]"
+              >
+                {it.label}
+              </Link>
+            ))}
+          </div>
+          <a
+            href="tel:+79616655188"
+            className="mt-2 block py-2 font-[family-name:var(--font-mono)] text-[12px] tracking-[0.06em] text-[color:var(--color-brass)]"
           >
-            {t("nav.help")}
-          </Link>
+            {t("nav.phone")}
+          </a>
         </nav>
       )}
     </header>

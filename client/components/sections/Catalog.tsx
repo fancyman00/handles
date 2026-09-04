@@ -6,6 +6,7 @@ import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import {
   centresForHandle,
   colorsForHandle,
+  collectionSpecKey,
   getFinish,
   isCatalogFinishId,
   translateCollection,
@@ -13,6 +14,7 @@ import {
   uniqueCollectionsFrom,
 } from "@/lib/handles";
 import { HandleCard } from "@/components/HandleCard";
+import { SelectionSteps } from "@/components/SelectionSteps";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
@@ -120,15 +122,15 @@ export function Catalog({ handles }: { handles: Handle[] }) {
     <div className="pt-28">
       <LocalizedDocumentTitle translationKey="pageTitle.catalog" />
       {/* header */}
-      <section className="relative border-b border-[color:var(--color-ink-3)] pb-12">
+      <section className="relative border-b border-[color:var(--color-ink-3)] pb-8">
         <div className="mx-auto max-w-[1600px] px-6 md:px-12">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end">
             <div className="md:col-span-8">
-              <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+              <p className="mb-4 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
                 <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
                 {t("catalog.kicker")}
               </p>
-              <h1 className="font-[family-name:var(--font-editorial)] text-6xl leading-[0.9] tracking-tight text-[color:var(--color-bone)] md:text-[9rem]">
+              <h1 className="font-[family-name:var(--font-editorial)] text-5xl leading-[0.95] tracking-tight text-[color:var(--color-bone)] md:text-7xl">
                 {t("catalog.titleA")}
                 {t("catalog.titleEm") && (
                   <>
@@ -136,28 +138,54 @@ export function Catalog({ handles }: { handles: Handle[] }) {
                     <em className="italic text-brass-gradient">
                       {t("catalog.titleEm")}
                     </em>
-                    .
                   </>
                 )}
               </h1>
             </div>
             <div className="md:col-span-4">
-              <p className="max-w-sm font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]">
+              <p className="max-w-sm font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)]">
                 {t("catalog.body")}
               </p>
             </div>
           </div>
 
-          {/* filter bar */}
-          <div className="mt-16 flex flex-col gap-8">
+          <SelectionSteps
+            active={
+              !collection ? "profile" : lengthMm == null ? "length" : finish ? "finish" : "length"
+            }
+            className="mt-8"
+          />
+
+          {/* filter bar — profile → length → finish */}
+          <div className="mt-10 flex flex-col gap-5">
             <FilterRow
               label={t("catalog.collection")}
               options={[
                 { id: null, label: t("catalog.all") },
-                ...collections.map((c) => ({ id: c, label: translateCollection(c, t) })),
+                ...collections.map((c) => {
+                  const specKey = collectionSpecKey(c);
+                  const spec = specKey ? t(specKey) : "";
+                  return {
+                    id: c,
+                    label: translateCollection(c, t),
+                    sublabel: spec || undefined,
+                  };
+                }),
               ]}
               active={collection}
               onChange={(v) => setCollection(v as string | null)}
+            />
+            <FilterRow
+              label={t("catalog.length")}
+              options={[
+                { id: null, label: t("catalog.all") },
+                ...lengths.map((n) => ({
+                  id: String(n),
+                  label: `${n} ${t("common.mm")}`,
+                })),
+              ]}
+              active={lengthMm == null ? null : String(lengthMm)}
+              onChange={(v) => setLengthMm(v == null ? null : Number(v))}
             />
             <FilterRow
               label={t("catalog.finish")}
@@ -172,20 +200,8 @@ export function Catalog({ handles }: { handles: Handle[] }) {
               active={finish}
               onChange={(v) => setFinish(v as Finish["id"] | null)}
             />
-            <FilterRow
-              label={t("catalog.length")}
-              options={[
-                { id: null, label: t("catalog.all") },
-                ...lengths.map((n) => ({
-                  id: String(n),
-                  label: `${n} ${t("common.mm")}`,
-                })),
-              ]}
-              active={lengthMm == null ? null : String(lengthMm)}
-              onChange={(v) => setLengthMm(v == null ? null : Number(v))}
-            />
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[color:var(--color-ink-3)] pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[color:var(--color-ink-3)] pt-4">
               <div className="flex flex-wrap items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
                 <span className="text-[color:var(--color-bone-2)]">
                   {t("catalog.showing")} {displayed.length} {t("catalog.of")}{" "}
@@ -246,7 +262,7 @@ export function Catalog({ handles }: { handles: Handle[] }) {
                 <motion.div
                   key="grid"
                   layout
-                  className="grid grid-cols-2 gap-6 pt-12 md:grid-cols-3 md:gap-10 lg:grid-cols-4"
+                  className="grid grid-cols-1 gap-8 pt-10 sm:grid-cols-2 lg:grid-cols-3"
                 >
                   {displayed.map((handle, i) => (
                     <HandleCard
@@ -287,14 +303,14 @@ function FilterRow<T extends string | null>({
   onChange,
 }: {
   label: string;
-  options: { id: T; label: string; dot?: string }[];
+  options: { id: T; label: string; dot?: string; sublabel?: string }[];
   active: T;
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <span className="w-32 shrink-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-mute)]">
-        — {label}
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="w-28 shrink-0 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+        {label}
       </span>
       <div className="flex flex-wrap items-center gap-2">
         {options.map((o) => {
@@ -305,7 +321,7 @@ function FilterRow<T extends string | null>({
               type="button"
               onClick={() => onChange(o.id as T)}
               className={cn(
-                "group relative flex items-center gap-2 rounded-full border px-4 py-1.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] transition",
+                "group relative flex items-center gap-2 rounded-full border px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] transition",
                 isActive
                   ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)] text-[color:var(--color-ink)]"
                   : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-2)] hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
@@ -313,11 +329,21 @@ function FilterRow<T extends string | null>({
             >
               {o.dot && (
                 <span
-                  className="h-3 w-3 rounded-full border border-black/20"
+                  className="h-2.5 w-2.5 rounded-full border border-black/20"
                   style={{ background: o.dot }}
                 />
               )}
-              {o.label}
+              <span>{o.label}</span>
+              {o.sublabel && (
+                <span
+                  className={cn(
+                    "text-[9px] tracking-[0.1em] opacity-60",
+                    isActive ? "text-[color:var(--color-ink)]" : "text-[color:var(--color-mute)]"
+                  )}
+                >
+                  {o.sublabel}
+                </span>
+              )}
             </button>
           );
         })}
