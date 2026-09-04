@@ -73,7 +73,7 @@ export const DICT: Record<Locale, Branch> = {
       profilesBody:
         "LORA gives a deeper, semicircular grip. CADO looks lighter with straight geometry and takes less space on the facade. Compare the section and choose what fits your furniture.",
       profile39Title: "LORA",
-      profile39Spec: "Semicircular · 39 mm",
+      profile39Spec: "Rounded ends · 39 mm",
       profile39Body:
         "The LORA series: an expressive edge pull with a deep, confident grip. Suited to kitchens, wardrobes, chests and larger facades where the handle should be comfortable and visible.",
       profile39Dims: "Depth ~39 mm · height ~17–17.5 mm · wall 1 mm · grip ~8 mm",
@@ -261,7 +261,7 @@ export const DICT: Record<Locale, Branch> = {
       colStraight: "CADO",
       profile39: "LORA",
       profile32: "CADO",
-      profile39Spec: "Semicircular · 39 mm",
+      profile39Spec: "Rounded ends · 39 mm",
       profile32Spec: "Straight · 32 mm",
       stepProfile: "Series",
       stepLength: "Length",
@@ -767,7 +767,7 @@ export const DICT: Record<Locale, Branch> = {
       "handles-d":
         "LONSO edge-pull handle from the LORA series. Aluminium profile with a 1 mm wall. Rounded ends and finished edges make daily grip comfortable and safe. Install horizontally or vertically on kitchen facades, wardrobes, chests, cabinets and other case furniture. Screws are included. For drill-free mounting you may use a facade-suitable adhesive (sold separately). Overall length and fastening scheme are selected separately — centres are not equal to overall length.",
       "handles-m":
-        "LORA — semicircular grip and a more visible line on the facade.",
+        "LORA — rounded ends and a deeper grip.",
       "pryamaya-d":
         "LONSO edge-pull handle from the CADO series. Aluminium profile with a 1 mm wall. Straight geometry keeps a calm facade line while preserving grip. Install horizontally or vertically. Screws are included; suitable adhesive is optional and sold separately. Choose overall length first, then check the fastening scheme for that length.",
       "pryamaya-m":
@@ -1032,7 +1032,7 @@ export const DICT: Record<Locale, Branch> = {
       colStraight: "CADO",
       profile39: "LORA",
       profile32: "CADO",
-      profile39Spec: "полукруг · 39 мм",
+      profile39Spec: "скруглённые · 39 мм",
       profile32Spec: "прямые · 32 мм",
       stepProfile: "Серия",
       stepLength: "Длина",
@@ -1527,7 +1527,7 @@ export const DICT: Record<Locale, Branch> = {
       "handles-d":
         "Торцевая мебельная ручка LONSO серии LORA изготовлена из алюминиевого профиля со стенкой 1 мм. Скруглённые торцы и обработанные края делают ежедневный хват комфортным и безопасным. Ручка устанавливается горизонтально или вертикально и подходит для кухонных фасадов, шкафов, комодов, тумб и другой корпусной мебели. Саморезы входят в комплект. Для монтажа без сверления можно использовать подходящий к материалу фасада монтажный клей; клей приобретается отдельно. Общая длина и схема крепления выбираются отдельно — межцентровое расстояние не равно полной длине.",
       "handles-m":
-        "LORA — полукруглый хват и более заметная линия на фасаде.",
+        "LORA — скруглённые торцы и более глубокий хват.",
       "pryamaya-d":
         "Торцевая мебельная ручка LONSO серии CADO из алюминиевого профиля со стенкой 1 мм. Прямая геометрия сохраняет спокойную линию фасада и удобный хват. Установка горизонтально или вертикально. Саморезы в комплекте; подходящий клей приобретается отдельно. Сначала выберите общую длину, затем проверьте схему крепления для этого размера.",
       "pryamaya-m":
