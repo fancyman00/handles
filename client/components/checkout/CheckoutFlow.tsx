@@ -5,18 +5,31 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { HttpTypes } from "@medusajs/types";
 import { useCart } from "@/lib/cart/context";
+import { useAuth } from "@/lib/auth/context";
 import { useI18n } from "@/lib/i18n/provider";
 import { createMedusaSdk } from "@/lib/sdk";
+import { CheckoutAuth } from "@/components/checkout/CheckoutAuth";
+import {
+  listSavedPickupPoints,
+  savePickupPoint,
+  type SavedPickupPoint,
+} from "@/lib/account/pickup";
 import { CartMoney } from "@/components/cart/CartMoney";
 import { YandexPickupWidget } from "@/components/checkout/YandexPickupWidget";
 import {
   OzonPickupPicker,
   type OzonPickupPoint,
 } from "@/components/checkout/OzonPickupPicker";
+import { WbPickupPicker } from "@/components/checkout/WbPickupPicker";
 import { cn } from "@/lib/utils";
 import { formatRuPhoneInput, parseRuPhone } from "@/lib/ru-phone";
 
 const LAST_ORDER_KEY = "handles_last_order";
+
+type DeliveryQuotePreview = {
+  amount: number;
+  delivery_days?: number;
+};
 
 type AddressForm = {
   email: string;
@@ -64,6 +77,7 @@ export function CheckoutFlow() {
     completeCheckout,
     resetCart,
   } = useCart();
+  const { customer } = useAuth();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [form, setForm] = useState<AddressForm>({
@@ -81,7 +95,12 @@ export function CheckoutFlow() {
   const [selectedShipping, setSelectedShipping] = useState<string>("");
   const [pickupPoints, setPickupPoints] = useState<PickupPoint[]>([]);
   const [selectedPickupPoint, setSelectedPickupPoint] = useState("");
-  const [quotingOzon, setQuotingOzon] = useState(false);
+  const [wbPickupAddress, setWbPickupAddress] = useState("");
+  const [savedPickups, setSavedPickups] = useState<SavedPickupPoint[]>([]);
+  const [deliveryQuote, setDeliveryQuote] = useState<DeliveryQuotePreview | null>(
+    null
+  );
+  const [quotingDelivery, setQuotingDelivery] = useState(false);
   const [paymentProviders, setPaymentProviders] = useState<
     HttpTypes.StorePaymentProvider[]
   >([]);
@@ -114,6 +133,19 @@ export function CheckoutFlow() {
     }
   }, [cart]);
 
+  // Prefill contact from the signed-in Customer profile (only empty fields, so
+  // the shopper can still override anything).
+  useEffect(() => {
+    if (!customer) return;
+    setForm((f) => ({
+      ...f,
+      email: f.email || customer.email || "",
+      first_name: f.first_name || customer.first_name || "",
+      last_name: f.last_name || customer.last_name || "",
+      phone: f.phone || (customer.phone ? formatRuPhoneInput(customer.phone) : ""),
+    }));
+  }, [customer]);
+
   const checkoutPaymentId = useMemo(() => {
     const withoutYandex = paymentProviders.filter(
       (p) => !p.id.includes("yandex-pay")
@@ -131,10 +163,63 @@ export function CheckoutFlow() {
   );
   const needsYandexPickup = isCarrierPickup(selectedShippingOption, "yandex");
   const needsOzonPickup = isCarrierPickup(selectedShippingOption, "ozon");
+  const needsWbPickup = isCarrierPickup(selectedShippingOption, "wb");
   const needsCourierAddress =
     (isCarrierOption(selectedShippingOption, "yandex") && !needsYandexPickup) ||
     (isCarrierOption(selectedShippingOption, "ozon") && !needsOzonPickup);
   const needsPickupPoint = needsYandexPickup || needsOzonPickup;
+  const needsOzonCourierQuote =
+    isCarrierOption(selectedShippingOption, "ozon") && !needsOzonPickup;
+  const needsManualQuote =
+    needsOzonPickup || needsWbPickup || needsOzonCourierQuote;
+
+  const activePickupCarrier = needsOzonPickup
+    ? "ozon"
+    : needsYandexPickup
+      ? "yandex"
+      : needsWbPickup
+        ? "wb"
+        : null;
+
+  // Offer the signed-in Customer their last-used point for this Carrier (#5).
+  useEffect(() => {
+    if (!customer || !activePickupCarrier) {
+      setSavedPickups([]);
+      return;
+    }
+    let cancelled = false;
+    listSavedPickupPoints(activePickupCarrier)
+      .then((rows) => {
+        if (!cancelled) setSavedPickups(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setSavedPickups([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [customer, activePickupCarrier]);
+
+  const applySavedPickup = (saved: SavedPickupPoint) => {
+    if (saved.carrier === "wb") {
+      setWbPickupAddress(saved.address);
+      setField("city", saved.city);
+    } else {
+      const point: PickupPoint = {
+        id: saved.external_id ?? saved.id,
+        name: saved.name,
+        address: saved.address,
+        city: saved.city,
+        postalCode: saved.postal_code ?? "",
+        latitude: saved.latitude,
+        longitude: saved.longitude,
+      };
+      setPickupPoints([point]);
+      setSelectedPickupPoint(point.id);
+      if (saved.city) setField("city", saved.city);
+    }
+    setLocalError(null);
+  };
 
   useEffect(() => {
     if (!ready || handlingBankReturn.current) return;
@@ -197,6 +282,87 @@ export function CheckoutFlow() {
       cancelled = true;
     };
   }, [ready, resetCart, router, form.email, t]);
+
+  useEffect(() => {
+    if (step !== 2 || !needsManualQuote || !cart?.items?.length) {
+      setDeliveryQuote(null);
+      return;
+    }
+
+    const pickupPoint = pickupPoints.find(
+      (point) => point.id === selectedPickupPoint
+    );
+    const canQuoteOzonPickup = needsOzonPickup && Boolean(pickupPoint?.address);
+    const canQuoteWb = needsWbPickup && Boolean(wbPickupAddress.trim() && form.city.trim());
+    const canQuoteOzonCourier =
+      needsOzonCourierQuote &&
+      Boolean(form.city.trim() && form.address_1.trim());
+
+    if (!canQuoteOzonPickup && !canQuoteWb && !canQuoteOzonCourier) {
+      setDeliveryQuote(null);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setQuotingDelivery(true);
+      try {
+        const quote = needsWbPickup
+          ? await quoteDeliveryEstimate({
+              carrier: "wb",
+              delivery_type: "pickup",
+              city: form.city,
+              address: wbPickupAddress,
+              items: cartQuoteItems(cart),
+            })
+          : await quoteOzonDelivery({
+              delivery_type: needsOzonPickup ? "pickup" : "courier",
+              map_point_id: needsOzonPickup ? pickupPoint?.id : undefined,
+              city: needsOzonPickup
+                ? pickupPoint?.city || form.city
+                : form.city,
+              address: needsOzonPickup
+                ? pickupPoint?.address || pickupPoint?.name
+                : form.address_1,
+              postal_code: needsOzonPickup
+                ? pickupPoint?.postalCode
+                : form.postal_code,
+              items: cartOzonQuoteItems(cart),
+            });
+        if (!cancelled) {
+          setDeliveryQuote({
+            amount: Number(quote.quoted_amount ?? quote.amount ?? 0),
+            delivery_days:
+              typeof quote.delivery_days === "number"
+                ? quote.delivery_days
+                : undefined,
+          });
+        }
+      } catch {
+        if (!cancelled) setDeliveryQuote(null);
+      } finally {
+        if (!cancelled) setQuotingDelivery(false);
+      }
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [
+    step,
+    needsManualQuote,
+    needsOzonPickup,
+    needsWbPickup,
+    selectedShippingOption,
+    selectedPickupPoint,
+    wbPickupAddress,
+    form.city,
+    form.address_1,
+    form.postal_code,
+    pickupPoints,
+    cart,
+  ]);
 
   if (!enabled) {
     return (
@@ -279,12 +445,15 @@ export function CheckoutFlow() {
       const preferred =
         options.find((opt) => isCarrierPickup(opt, "yandex")) ??
         options.find((opt) => isCarrierPickup(opt, "ozon")) ??
+        options.find((opt) => isCarrierPickup(opt, "wb")) ??
         options.find((opt) => isCarrierOption(opt, "yandex")) ??
         options.find((opt) => isCarrierOption(opt, "ozon")) ??
         options[0];
       setSelectedShipping(preferred?.id ?? "");
       setPickupPoints([]);
       setSelectedPickupPoint("");
+      setWbPickupAddress("");
+      setDeliveryQuote(null);
 
       const { payment_providers } = await sdk.store.payment.listPaymentProviders({
         region_id: cart!.region_id ?? region?.id ?? "",
@@ -325,17 +494,23 @@ export function CheckoutFlow() {
       setLocalError(t("checkout.ozonPickupRequired"));
       return;
     }
+    if (needsWbPickup && (!wbPickupAddress.trim() || !form.city.trim())) {
+      setLocalError(t("checkout.wbPickupRequired"));
+      return;
+    }
     try {
       const pickupPoint = pickupPoints.find(
         (point) => point.id === selectedPickupPoint
       );
       const pickupLabel = needsOzonPickup
         ? pickupPoint?.address || pickupPoint?.name || "Пункт выдачи Ozon"
-        : pickupPoint?.address || pickupPoint?.name || "Пункт выдачи Яндекс";
+        : needsWbPickup
+          ? wbPickupAddress
+          : pickupPoint?.address || pickupPoint?.name || "Пункт выдачи Яндекс";
       const deliveryAddress = {
         first_name: form.first_name,
         last_name: form.last_name,
-        address_1: needsPickupPoint ? pickupLabel : form.address_1,
+        address_1: needsPickupPoint || needsWbPickup ? pickupLabel : form.address_1,
         city: needsPickupPoint
           ? pickupPoint?.city || form.city || undefined
           : form.city,
@@ -363,39 +538,32 @@ export function CheckoutFlow() {
           delivery_type: "pickup",
         };
       } else if (isCarrierOption(selectedShippingOption, "ozon")) {
-        setQuotingOzon(true);
-        const quote = await quoteOzonDelivery({
-          delivery_type: needsOzonPickup ? "pickup" : "courier",
-          map_point_id: needsOzonPickup ? pickupPoint?.id : undefined,
-          city: needsOzonPickup
-            ? pickupPoint?.city || form.city
-            : form.city,
-          address: needsOzonPickup
-            ? pickupPoint?.address || pickupPoint?.name
-            : form.address_1,
-          postal_code: needsOzonPickup
-            ? pickupPoint?.postalCode
-            : form.postal_code,
-          items: (cart?.items ?? []).map((item) => {
-            const variant = item.variant as
-              | { sku?: string | null; metadata?: Record<string, unknown> }
-              | undefined;
-            return {
-              sku: variant?.sku ?? undefined,
-              quantity: item.quantity,
-              metadata: variant?.metadata,
-            };
-          }),
-        });
         shippingData = {
-          ...quote,
           map_point_id: needsOzonPickup
             ? Number(pickupPoint?.id) || pickupPoint?.id
             : undefined,
           pickup_point_name: pickupPoint?.name,
-          pickup_point_address: pickupPoint?.address,
-          pickup_point_city: pickupPoint?.city,
+          pickup_point_address: needsOzonPickup
+            ? pickupPoint?.address
+            : form.address_1,
+          pickup_point_city: needsOzonPickup
+            ? pickupPoint?.city || form.city
+            : form.city,
+          pickup_point_postal_code: needsOzonPickup
+            ? pickupPoint?.postalCode
+            : form.postal_code,
+          quoted_amount: deliveryQuote?.amount,
           delivery_type: needsOzonPickup ? "pickup" : "courier",
+          manual_fulfillment: true,
+        };
+      } else if (needsWbPickup) {
+        shippingData = {
+          pickup_point_address: wbPickupAddress,
+          pickup_point_city: form.city,
+          quoted_amount: deliveryQuote?.amount,
+          delivery_type: "pickup",
+          carrier: "wb",
+          manual_fulfillment: true,
         };
       } else if (isCarrierOption(selectedShippingOption, "yandex")) {
         shippingData = { delivery_type: "courier" };
@@ -404,9 +572,12 @@ export function CheckoutFlow() {
       await addShippingMethod(selectedShipping, shippingData);
       setStep(3);
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : t("checkout.error"));
-    } finally {
-      setQuotingOzon(false);
+      setLocalError(
+        checkoutErrorMessage(
+          err instanceof Error ? err.message : t("checkout.error"),
+          t
+        )
+      );
     }
   };
 
@@ -419,11 +590,59 @@ export function CheckoutFlow() {
       return;
     }
     try {
+      // Mark carts completed while signed in so the Cabinet can tell them from
+      // Guest Orders before the email is Verified (#4). Order inherits this.
+      if (customer && cart) {
+        await updateCart({
+          metadata: {
+            ...(cart.metadata ?? {}),
+            placed_signed_in: true,
+          },
+        });
+      }
       await initiatePayment(providerId);
       const result = await completeCheckout();
       if (!result.ok) {
-        setLocalError(result.message);
+        setLocalError(checkoutErrorMessage(result.message, t));
         return;
+      }
+      // Signed-in pickup checkout upserts the point used (Ozon/Yandex/WB only —
+      // warehouse pickup and courier Address are never saved). #5
+      if (customer) {
+        const pickupPoint = pickupPoints.find(
+          (point) => point.id === selectedPickupPoint
+        );
+        if (needsOzonPickup && pickupPoint) {
+          void savePickupPoint({
+            carrier: "ozon",
+            external_id: pickupPoint.id,
+            name: pickupPoint.name,
+            address: pickupPoint.address,
+            city: pickupPoint.city || form.city,
+            postal_code: pickupPoint.postalCode || null,
+            latitude: pickupPoint.latitude,
+            longitude: pickupPoint.longitude,
+          });
+        } else if (needsYandexPickup && pickupPoint) {
+          void savePickupPoint({
+            carrier: "yandex",
+            external_id: pickupPoint.id,
+            name: pickupPoint.name,
+            address: pickupPoint.address,
+            city: pickupPoint.city || form.city,
+            postal_code: pickupPoint.postalCode || null,
+            latitude: pickupPoint.latitude,
+            longitude: pickupPoint.longitude,
+          });
+        } else if (needsWbPickup && wbPickupAddress.trim()) {
+          void savePickupPoint({
+            carrier: "wb",
+            external_id: null,
+            name: wbPickupAddress,
+            address: wbPickupAddress,
+            city: form.city,
+          });
+        }
       }
       sessionStorage.setItem(
         LAST_ORDER_KEY,
@@ -437,7 +656,12 @@ export function CheckoutFlow() {
       );
       router.push(`/order/${result.order.id}`);
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : t("checkout.error"));
+      setLocalError(
+        checkoutErrorMessage(
+          err instanceof Error ? err.message : t("checkout.error"),
+          t
+        )
+      );
     }
   };
 
@@ -509,6 +733,7 @@ export function CheckoutFlow() {
 
         {step === 1 && (
           <form onSubmit={submitContact} className="space-y-4">
+            <CheckoutAuth />
             <Field label={t("checkout.email")}>
               <input
                 type="email"
@@ -577,7 +802,10 @@ export function CheckoutFlow() {
             ) : (
               <ul className="space-y-2">
                 {shippingOptions.map((opt) => {
-                  const amount = shippingOptionAmount(opt);
+                  const amount =
+                    opt.id === selectedShipping && deliveryQuote
+                      ? deliveryQuote.amount
+                      : shippingOptionAmount(opt);
                   return (
                     <li key={opt.id}>
                       <label
@@ -598,6 +826,8 @@ export function CheckoutFlow() {
                               setSelectedShipping(opt.id);
                               setPickupPoints([]);
                               setSelectedPickupPoint("");
+                              setWbPickupAddress("");
+                              setDeliveryQuote(null);
                             }}
                           />
                           <span className="font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone)]">
@@ -605,16 +835,20 @@ export function CheckoutFlow() {
                           </span>
                         </span>
                         <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.15em] text-[color:var(--color-mute)]">
-                          {opt.price_type === "calculated" && amount == null
-                            ? t("checkout.shippingCalculated")
-                            : amount === 0
-                              ? t("checkout.shippingFree")
-                              : (
-                                  <CartMoney
-                                    amount={amount}
-                                    currencyCode={currency}
-                                  />
-                                )}
+                          {opt.id === selectedShipping && quotingDelivery
+                            ? t("checkout.deliveryQuoting")
+                            : opt.price_type === "calculated" &&
+                                amount == null &&
+                                !deliveryQuote
+                              ? t("checkout.shippingCalculated")
+                              : amount === 0
+                                ? t("checkout.shippingFree")
+                                : (
+                                    <CartMoney
+                                      amount={amount}
+                                      currencyCode={currency}
+                                    />
+                                  )}
                         </span>
                       </label>
                     </li>
@@ -653,6 +887,28 @@ export function CheckoutFlow() {
                       className={inputClass}
                     />
                   </Field>
+                </div>
+              </div>
+            )}
+            {activePickupCarrier && savedPickups.length > 0 && (
+              <div className="space-y-2 border border-[color:var(--color-brass)]/30 bg-[color:var(--color-ink-2)] p-4">
+                <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+                  {t("account.tabPickup")}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {savedPickups.map((saved) => (
+                    <button
+                      key={saved.id}
+                      type="button"
+                      onClick={() => applySavedPickup(saved)}
+                      className="rounded-[2px] border border-[color:var(--color-ink-3)] px-3 py-1.5 text-left text-xs text-[color:var(--color-bone-2)] transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-bone)]"
+                    >
+                      {saved.name}
+                      <span className="block text-[color:var(--color-mute)]">
+                        {[saved.city, saved.address].filter(Boolean).join(", ")}
+                      </span>
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
@@ -696,10 +952,57 @@ export function CheckoutFlow() {
                     empty: t("checkout.ozonPickupEmpty"),
                     error: t("checkout.ozonPickupError"),
                     search: t("checkout.ozonPickupSearch"),
+                    addressFilter: t("checkout.ozonPickupAddressFilter"),
+                    listHint: t("checkout.ozonPickupListHint"),
+                    openOnMap: t("checkout.ozonPickupOpenOnMap"),
                   }}
                 />
               </div>
             )}
+            {needsWbPickup && (
+              <div className="space-y-3 border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-4">
+                <WbPickupPicker
+                  city={form.city}
+                  address={wbPickupAddress}
+                  onCityChange={(city) => setField("city", city)}
+                  onAddressChange={setWbPickupAddress}
+                  inputClass={inputClass}
+                  labels={{
+                    city: t("checkout.city"),
+                    address: t("checkout.wbPickupAddress"),
+                    hint: t("checkout.wbPickupHint"),
+                    openOnMap: t("checkout.wbPickupOpenOnMap"),
+                  }}
+                />
+              </div>
+            )}
+            {needsManualQuote && (quotingDelivery || deliveryQuote) ? (
+              <p className="rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-4 py-3 text-sm text-[color:var(--color-bone)]">
+                {quotingDelivery ? (
+                  t("checkout.deliveryQuoting")
+                ) : deliveryQuote ? (
+                  <>
+                    {t("checkout.deliveryQuoteLabel")}{" "}
+                    <CartMoney
+                      amount={deliveryQuote.amount}
+                      currencyCode={currency}
+                    />
+                    {deliveryQuote.delivery_days ? (
+                      <span className="ml-2 text-[color:var(--color-mute)]">
+                        ({t("checkout.deliveryDays", {
+                          days: deliveryQuote.delivery_days,
+                        })})
+                      </span>
+                    ) : null}
+                    <span className="mt-1 block text-[color:var(--color-mute)]">
+                      {needsWbPickup
+                        ? t("checkout.wbManualDeliveryHint")
+                        : t("checkout.ozonManualDeliveryHint")}
+                    </span>
+                  </>
+                ) : null}
+              </p>
+            ) : null}
             <div className="flex gap-3">
               <button
                 type="button"
@@ -712,14 +1015,16 @@ export function CheckoutFlow() {
                 type="submit"
                 disabled={
                   loading ||
-                  quotingOzon ||
+                  quotingDelivery ||
                   !shippingOptions.length ||
-                  (needsPickupPoint && !selectedPickupPoint)
+                  (needsPickupPoint && !selectedPickupPoint) ||
+                  (needsWbPickup &&
+                    (!wbPickupAddress.trim() || !form.city.trim()))
                 }
                 className="mt-4 flex-[2] rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
               >
-                {quotingOzon
-                  ? t("checkout.ozonQuoting")
+                {quotingDelivery
+                  ? t("checkout.deliveryQuoting")
                   : `${t("checkout.stepPayment")} →`}
               </button>
             </div>
@@ -895,9 +1200,10 @@ function shippingOptionLabel(option: ShippingOptionRow) {
   if (String(option.data?.id ?? "") === "manual-pickup") return "Самовывоз со склада";
   if (isCarrierPickup(option, "yandex")) return "Яндекс Доставка — ПВЗ";
   if (isCarrierPickup(option, "ozon")) return "Ozon — ПВЗ";
+  if (isCarrierPickup(option, "wb")) return "Wildberries — ПВЗ";
   if (isCarrierOption(option, "ozon")) return "Ozon — курьер";
-  if (option.name?.trim()) return option.name;
   if (isCarrierOption(option, "yandex")) return "Яндекс Доставка — курьер";
+  if (option.name?.trim()) return option.name;
   return option.id;
 }
 
@@ -954,6 +1260,19 @@ function checkoutErrorMessage(
   if (/Checkout is not ready/i.test(raw)) {
     return t("checkout.yandexPayNotReady");
   }
+  if (
+    /not found station|склад-источник не найден|пункт отгрузки не найден|YANDEX_DELIVERY_(DROP_OFF_)?STATION_ID|самопривоза на СЦ/i.test(
+      raw
+    )
+  ) {
+    return t("checkout.yandexStationMissing");
+  }
+  if (/Яндекс Доставка:/i.test(raw) || /Yandex Delivery/i.test(raw)) {
+    return raw.replace(/^Yandex Delivery \d+:\s*/i, "Яндекс Доставка: ");
+  }
+  if (/An unknown error occurred/i.test(raw)) {
+    return t("checkout.error");
+  }
   return raw || t("checkout.error");
 }
 
@@ -980,6 +1299,67 @@ async function quoteOzonDelivery(input: {
     throw new Error(response.message || "Ozon quote failed.");
   }
   return response.quote;
+}
+
+async function quoteDeliveryEstimate(input: {
+  carrier?: string;
+  delivery_type: "pickup" | "courier";
+  city?: string;
+  address?: string;
+  postal_code?: string;
+  items: {
+    unit_price?: number | null;
+    quantity?: number;
+    variant?: {
+      weight?: number | null;
+      length?: number | null;
+      width?: number | null;
+      height?: number | null;
+    } | null;
+  }[];
+}) {
+  const response = await createMedusaSdk().client.fetch<{
+    quote?: Record<string, unknown>;
+    message?: string;
+  }>("/store/delivery/estimate/quote", {
+    method: "POST",
+    body: input,
+  });
+  if (!response.quote) {
+    throw new Error(response.message || "Delivery quote failed.");
+  }
+  return response.quote;
+}
+
+function cartOzonQuoteItems(cart: HttpTypes.StoreCart) {
+  return (cart?.items ?? []).map((item) => {
+    const variant = item.variant as
+      | { sku?: string | null; metadata?: Record<string, unknown> }
+      | undefined;
+    return {
+      sku: variant?.sku ?? undefined,
+      quantity: item.quantity,
+      metadata: variant?.metadata,
+    };
+  });
+}
+
+function cartQuoteItems(cart: HttpTypes.StoreCart) {
+  return (cart?.items ?? []).map((item) => {
+    const variant = item.variant as
+      | {
+          weight?: number | null;
+          length?: number | null;
+          width?: number | null;
+          height?: number | null;
+        }
+      | undefined;
+    return {
+      unit_price: item.unit_price,
+      quantity: item.quantity,
+      variant,
+    };
+  });
 }
 
 function Field({

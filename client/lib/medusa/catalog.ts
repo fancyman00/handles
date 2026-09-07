@@ -52,7 +52,7 @@ function metaString(
 const ASSET_CACHE_BUST =
   process.env.MEDUSA_ASSET_VERSION ??
   process.env.NEXT_PUBLIC_MEDUSA_ASSET_VERSION ??
-  "20260827-black-baked-dark";
+  "20260831-geom-restored";
 
 function storefrontAssetUrl(value: string | null | undefined): string | null {
   if (!value) return null;

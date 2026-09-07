@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { BagLink } from "./cart/BagLink";
+import { AccountLink } from "./AccountLink";
 
 export function Nav() {
   const { t } = useI18n();
@@ -75,6 +76,7 @@ export function Nav() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <LocaleSwitcher compact />
+          <AccountLink className="hidden sm:inline-flex" />
           <BagLink />
           <button
             type="button"
@@ -123,6 +125,9 @@ export function Nav() {
                 {it.label}
               </Link>
             ))}
+          </div>
+          <div className="my-3 border-t border-[color:var(--color-ink-3)] pt-3">
+            <AccountLink className="w-full justify-center" />
           </div>
           <a
             href="tel:+79616655188"

@@ -1,0 +1,10 @@
+# Publish the project Postgres to the host for the HTTP integration test seam
+# (jest runs on the host and pg-god creates a temp DB per run). Host port 5433
+# avoids colliding with anything already on 5432.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml up -d postgres
+#
+services:
+  postgres:
+    ports:
+      - "5433:5432"

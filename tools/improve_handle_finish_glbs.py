@@ -48,8 +48,8 @@ FINISHES = (
 TILES = {
     "silver": 1.45,
     "gold": 1.45,
-    "black-brush": 1.8,
-    "black-shagreen": 3.0,
+    "black-brush": 1.45,
+    "black-shagreen": 3.2,
     "white-matte": 1.35,
 }
 
@@ -179,6 +179,8 @@ def build_brushed_metal_material(
     normal_strength: float = 0.95,
     roughness_mul: float = 1.2,
     roughness_add: float = 0.03,
+    coat_weight: float = 0.0,
+    coat_roughness: float = 0.3,
 ) -> bpy.types.Material:
     """Same fine Poliigon brush for silver/gold — detail in normal + roughness."""
     mat = bpy.data.materials.new(name)
@@ -198,6 +200,10 @@ def build_brushed_metal_material(
         bsdf.inputs["Anisotropic"].default_value = anisotropic
     if "Specular IOR Level" in bsdf.inputs:
         bsdf.inputs["Specular IOR Level"].default_value = 0.5
+    if coat_weight > 0 and "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = coat_weight
+        if "Coat Roughness" in bsdf.inputs:
+            bsdf.inputs["Coat Roughness"].default_value = coat_roughness
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
     tex_coord = nt.nodes.new("ShaderNodeTexCoord")
@@ -234,8 +240,15 @@ def build_silver_material() -> bpy.types.Material:
 
 
 def build_gold_material() -> bpy.types.Material:
-    # Identical brush stack to silver — only the tint differs.
-    return build_brushed_metal_material("brushed-gold", GOLD_COLOR)
+    # Same Poliigon stack as silver, slightly stronger brush so gold reads tactile.
+    return build_brushed_metal_material(
+        "brushed-gold",
+        GOLD_COLOR,
+        anisotropic=0.65,
+        normal_strength=1.18,
+        roughness_mul=1.25,
+        roughness_add=0.035,
+    )
 
 
 def build_paint_material(
@@ -292,35 +305,32 @@ def build_paint_material(
 
 
 def build_black_brush_material() -> bpy.types.Material:
-    # Light powder gloss; skip steel brush normal — it reads as blotchy spots on black.
-    # Micro paint normal only, plus mild anisotropy for directed sheen.
-    return build_paint_material(
-        "black-brushed-powder",
+    # Same Poliigon brush as gold/silver — deep black tint, slightly stronger relief.
+    return build_brushed_metal_material(
+        "black-brushed-metal",
         BLACK_BRUSH_COLOR,
-        metallic=0.06,
-        roughness=0.44,
-        normal_path=PAINT_NORMAL,
-        normal_strength=0.14,
-        anisotropic=0.28,
-        specular=0.55,
-        coat_weight=0.1,
-        coat_roughness=0.36,
+        anisotropic=0.68,
+        normal_strength=1.55,
+        roughness_mul=1.12,
+        roughness_add=0.04,
+        coat_weight=0.04,
+        coat_roughness=0.38,
     )
 
 
 def build_black_shagreen_material() -> bpy.types.Material:
-    # Glossier powder with denser orange-peel grain.
+    # Crisp powder orange-peel: flat black + dense high-res normal (no soft diffuse).
     return build_paint_material(
         "black-shagreen-powder",
         BLACK_SHAGREEN_COLOR,
-        metallic=0.06,
-        roughness=0.38,
+        metallic=0.03,
+        roughness=0.42,
         normal_path=SHAGREEN_NORMAL,
-        normal_strength=1.15,
+        normal_strength=1.55,
         anisotropic=0.0,
-        specular=0.58,
-        coat_weight=0.2,
-        coat_roughness=0.26,
+        specular=0.4,
+        coat_weight=0.06,
+        coat_roughness=0.45,
     )
 
 
@@ -509,12 +519,10 @@ def main(only: set[str] | None = None) -> None:
                 continue
             if blend is not None and not blend.exists():
                 raise SystemExit(f"missing {blend}")
-            if kind in {"silver", "gold"} and (
+            if kind in {"silver", "gold", "black-brush"} and (
                 not SILVER_NORMAL.exists() or not SILVER_MR.exists()
             ):
                 raise SystemExit("missing Poliigon brushed maps")
-            if kind == "black-brush" and not PAINT_NORMAL.exists():
-                raise SystemExit("missing paint normal")
             if kind == "black-shagreen" and not SHAGREEN_NORMAL.exists():
                 raise SystemExit("missing shagreen normal")
             if kind == "white-matte" and not PAINT_NORMAL.exists():

@@ -20,6 +20,7 @@ const OPTION_NAMES = {
   yandexCourier: "Яндекс Доставка — курьер",
   ozonPickup: "Ozon — ПВЗ",
   ozonCourier: "Ozon — курьер",
+  wbPickup: "Wildberries — ПВЗ",
 } as const
 
 const STORE_RULES = [
@@ -75,6 +76,9 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
     providerIds.find((id) => id.includes("manual")) ?? "manual_manual"
   const yandexProviderId = providerIds.find((id) => id.includes("yandex"))
   const ozonProviderId = providerIds.find((id) => id.includes("ozon"))
+  const manualCarrierProviderId = providerIds.find((id) =>
+    id.includes("manual-carrier")
+  )
 
   let [stockLocation] = await stockLocationModule.listStockLocations(
     { name: WAREHOUSE_NAME },
@@ -306,7 +310,7 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
       data: { id: "ozon-pickup", delivery_type: "pickup" },
       type: {
         label: "ПВЗ",
-        description: "Пункт выдачи Ozon",
+        description: "Пункт выдачи Ozon (отправка вручную через ПВЗ)",
         code: "ozon-pickup",
       },
       rules: STORE_RULES,
@@ -323,8 +327,25 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
       data: { id: "ozon-courier", delivery_type: "courier" },
       type: {
         label: "Курьер",
-        description: "Курьер Ozon до двери",
+        description: "Курьер Ozon до двери (отправка вручную через ПВЗ)",
         code: "ozon-courier",
+      },
+      rules: STORE_RULES,
+    })
+  }
+
+  if (manualCarrierProviderId && !existingNames.has(OPTION_NAMES.wbPickup)) {
+    calculatedOptions.push({
+      name: OPTION_NAMES.wbPickup,
+      price_type: "calculated",
+      provider_id: manualCarrierProviderId,
+      service_zone_id: serviceZoneId,
+      shipping_profile_id: shippingProfile.id,
+      data: { id: "wb-pickup", delivery_type: "pickup", carrier: "wb" },
+      type: {
+        label: "ПВЗ",
+        description: "Пункт выдачи Wildberries (отправка вручную)",
+        code: "wb-pickup",
       },
       rules: STORE_RULES,
     })

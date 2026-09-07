@@ -214,9 +214,19 @@ Backend регистрирует два fulfillment-провайдера:
 YANDEX_DELIVERY_ENABLED=true
 YANDEX_DELIVERY_API_URL=https://b2b.taxi.tst.yandex.net
 YANDEX_DELIVERY_TOKEN=
+YANDEX_DELIVERY_DROP_OFF_STATION_ID=
 YANDEX_DELIVERY_STATION_ID=
 YANDEX_DELIVERY_MERCHANT_ID=
 ```
+
+Для **самопривоза на сортировочный центр** (не забор курьером со склада) в
+`YANDEX_DELIVERY_DROP_OFF_STATION_ID` укажите **ID Станции СЦ** из
+[списка складов для отправки](https://yandex.ru/support/delivery-profile/ru/other-day/warehouses.md).
+Например, для Волгограда (ул. Землячки, 94):
+`cec5d25c-fdf4-479d-baad-f88054025d6a`.
+
+`YANDEX_DELIVERY_STATION_ID` — опциональный fallback или station_id склада
+продавца для режима «забор курьером» (нужен график отгрузок в кабинете).
 
 Для боевого контура замените host на `https://b2b-authproxy.taxi.yandex.net` и
 используйте Bearer-токен и ID склада из личного кабинета.
@@ -229,7 +239,13 @@ OZON_DELIVERY_API_URL=https://api-seller.ozon.ru
 OZON_CLIENT_ID=
 OZON_API_KEY=
 OZON_WAREHOUSE_ID=
+OZON_FIRST_MILE=drop_off
 ```
+
+`OZON_WAREHOUSE_ID` — FBS-склад продавца в кабинете Ozon (источник для API).
+`OZON_FIRST_MILE=drop_off` — схема как у Яндекс: вы **сами привозите** заказы на
+пункт приёма Ozon (СЦ/ПВЗ приёма), настроенный для склада в кабинете; не забор
+курьером. Для забора курьером укажите `OZON_FIRST_MILE=pickup`.
 
 Карточки товаров должны существовать в кабинете Ozon (можно скрыть с витрины).
 `offer_id` карточки должен совпадать с Medusa variant SKU, либо в metadata варианта

@@ -14,13 +14,16 @@ import {
   type OzonDeliveryOptions,
 } from "./client"
 import {
-  extractOzonQuote,
-  resolveOzonSkuMap,
-  resolveOzonWarehouseId,
-} from "./helpers"
+  mapOzonQuoteError,
+  quoteOzonDeliveryEstimate,
+} from "../delivery-quote/ozon-estimate"
 
 type OzonSelection = Record<string, unknown> & {
   map_point_id?: number | string
+  pickup_point_name?: string
+  pickup_point_address?: string
+  pickup_point_city?: string
+  pickup_point_postal_code?: string
   delivery_schema?: string
   warehouse_id?: number | string
   delivery_method_id?: number | string
@@ -31,6 +34,7 @@ type OzonSelection = Record<string, unknown> & {
   quoted_amount?: number | string
   order_number?: string
   posting_number?: string
+  manual_fulfillment?: boolean
 }
 
 export default class OzonFulfillmentService extends AbstractFulfillmentProviderService {
@@ -77,17 +81,12 @@ export default class OzonFulfillmentService extends AbstractFulfillmentProviderS
         "Выберите пункт выдачи Ozon."
       )
     }
-    if (!positiveInteger(data.warehouse_id) || !positiveInteger(data.delivery_method_id)) {
-      throw new MedusaError(
-        MedusaError.Types.INVALID_DATA,
-        "Сначала рассчитайте доставку Ozon для выбранного адреса или ПВЗ."
-      )
-    }
     return {
       ...data,
       carrier: "ozon",
       service,
       delivery_type: pickup ? "pickup" : "courier",
+      manual_fulfillment: true,
     }
   }
 
@@ -122,170 +121,69 @@ export default class OzonFulfillmentService extends AbstractFulfillmentProviderS
       return { calculated_amount: 0, is_calculated_price_tax_inclusive: true }
     }
 
-    const warehouseId = await resolveOzonWarehouseId(this.client, this.options, data)
-    const cartItems = (context.items ?? []) as unknown as Record<string, unknown>[]
-    const skuMap = await resolveOzonSkuMap(this.client, cartItems)
-    const items = cartItems.map((item) => {
-      const offer = stringValue(item.sku)
-      const sku = skuMap.get(offer.toUpperCase())
-      if (!sku) {
-        throw new MedusaError(
-          MedusaError.Types.INVALID_DATA,
-          `Ozon SKU не найден для артикула ${offer || "(пусто)"}. Создайте карточку в кабинете Ozon с тем же offer_id или задайте metadata.ozon_sku.`
-        )
-      }
+    try {
+      const quote = await quoteOzonDeliveryEstimate(this.client, this.options, {
+        delivery_type: pickup ? "pickup" : "courier",
+        map_point_id: data.map_point_id,
+        city: pickup
+          ? stringValue(data.pickup_point_city) || stringValue(shippingAddress?.city)
+          : stringValue(shippingAddress?.city),
+        address: pickup
+          ? stringValue(data.pickup_point_address) ||
+            stringValue(data.pickup_point_name) ||
+            formatAddress(shippingAddress)
+          : stringValue(shippingAddress?.address_1),
+        postal_code: pickup
+          ? stringValue(data.pickup_point_postal_code) ||
+            stringValue(shippingAddress?.postal_code)
+          : stringValue(shippingAddress?.postal_code),
+        items: (context.items ?? []).map((item) => {
+          const row = item as unknown as Record<string, unknown>
+          const variant = recordValue(row.variant)
+          return {
+            sku: stringValue(row.sku ?? variant?.sku),
+            quantity: numberValue(row.quantity, 1),
+            metadata: recordValue(variant?.metadata ?? row.metadata),
+          }
+        }),
+      })
       return {
-        sku,
-        quantity: Math.max(1, Math.round(numberValue(item.quantity, 1))),
+        calculated_amount: quote.amount,
+        is_calculated_price_tax_inclusive: true,
       }
-    })
-
-    const response = await this.client.deliveryCheckout({
-      delivery_schema: "FBS",
-      warehouse_id: warehouseId,
-      items,
-      delivery: pickup
-        ? { pick_up: { map_point_id: positiveInteger(data.map_point_id) } }
-        : {
-            courier: {
-              address: formatAddress(shippingAddress),
-              city: stringValue(shippingAddress?.city),
-              country: "RU",
-            },
-          },
-    })
-
-    const quote = extractOzonQuote(response, pickup ? "PVZ" : "COURIER")
-    if (!quote) {
+    } catch (error) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
-        "Ozon не вернул доступный вариант доставки для выбранного адреса."
+        mapOzonQuoteError(error)
       )
-    }
-    return {
-      calculated_amount: quote.amount,
-      is_calculated_price_tax_inclusive: true,
     }
   }
 
   async createFulfillment(
     data: OzonSelection,
-    items: Partial<Omit<FulfillmentItemDTO, "fulfillment">>[],
+    _items: Partial<Omit<FulfillmentItemDTO, "fulfillment">>[],
     order: Partial<FulfillmentOrderDTO> | undefined,
     _fulfillment: Partial<Omit<FulfillmentDTO, "provider_id" | "data" | "items">>
   ): Promise<CreateFulfillmentResult> {
-    const deliveryMethodId = positiveInteger(data.delivery_method_id)
-    const warehouseId = positiveInteger(data.warehouse_id)
-    if (!deliveryMethodId || !warehouseId) {
-      throw new MedusaError(
-        MedusaError.Types.INVALID_DATA,
-        "Ozon delivery option has expired or was not selected in checkout."
-      )
-    }
-
-    const rows = items as Record<string, unknown>[]
-    const skuMap = await resolveOzonSkuMap(this.client, rows)
-    const ozonItems = rows.map((item) => {
-      const offer = stringValue(item.sku)
-      const sku =
-        positiveInteger(item.ozon_sku) ||
-        positiveInteger(recordValue(item.metadata)?.ozon_sku) ||
-        skuMap.get(offer.toUpperCase()) ||
-        0
-      if (!sku) {
-        throw new MedusaError(
-          MedusaError.Types.INVALID_DATA,
-          `Ozon SKU is missing for item ${String(item.title ?? item.id ?? offer)}.`
-        )
-      }
-      const amount = numberValue(item.unit_price)
-      return {
-        sku,
-        quantity: Math.max(1, Math.round(numberValue(item.quantity, 1))),
-        price: money(amount),
-      }
-    })
-    const address = recordValue((order as Record<string, unknown> | undefined)?.shipping_address)
-    const response = await this.client.createOrder({
-      buyer: {
-        first_name: stringValue(address?.first_name),
-        last_name: stringValue(address?.last_name),
-        phone: normalizePhone(stringValue(address?.phone)),
-      },
-      delivery: data.map_point_id
-        ? { pick_up: { map_point_id: positiveInteger(data.map_point_id) } }
-        : {
-            courier: {
-              address: formatAddress(address),
-              city: stringValue(address?.city),
-              country: "RU",
-              house_number: stringValue(address?.address_2) || "1",
-            },
-          },
-      delivery_schema: allowValue(data.delivery_schema, ["FBO", "FBS"], "FBS"),
-      splits: [
-        {
-          delivery_method: {
-            delivery_method_id: deliveryMethodId,
-            ...(positiveInteger(data.timeslot_id)
-              ? { timeslot_id: positiveInteger(data.timeslot_id) }
-              : {}),
-            ...(data.logistic_date_from && data.logistic_date_to
-              ? {
-                  logistic_date_range: {
-                    from: data.logistic_date_from,
-                    to: data.logistic_date_to,
-                  },
-                }
-              : {}),
-            delivery_type: stringValue(data.delivery_type).toUpperCase() || "PVZ",
-          },
-          items: ozonItems,
-          warehouse_id: warehouseId,
-        },
-      ],
-    })
-
-    const orderNumber = stringValue(response.order_number ?? response.order_id)
-    const postingNumber = extractPostingNumber(response)
     return {
       data: {
         ...data,
         carrier: "ozon",
-        order_number: orderNumber,
-        posting_number: postingNumber,
-        status: "created",
+        status: "manual_pending",
+        manual_fulfillment: true,
+        order_id: stringValue(order?.id),
       },
-      labels: postingNumber
-        ? [{ tracking_number: postingNumber, tracking_url: "", label_url: "" }]
-        : [],
+      labels: [],
     }
   }
 
-  async cancelFulfillment(fulfillment: Record<string, unknown>) {
-    const data = recordValue(fulfillment.data) ?? fulfillment
-    const posting = stringValue(data.posting_number)
-    if (posting) return this.client.cancelPosting(posting)
-    const order = stringValue(data.order_number)
-    if (order) return this.client.cancelOrder(order)
-    throw new Error("Ozon order or posting number is missing.")
+  async cancelFulfillment(_fulfillment: Record<string, unknown>) {
+    return {}
   }
 
   async createReturnFulfillment(): Promise<CreateFulfillmentResult> {
     throw new Error("Ozon returns must be created for an existing posting.")
   }
-}
-
-function extractPostingNumber(response: Record<string, unknown>) {
-  const direct = stringValue(response.posting_number)
-  if (direct) return direct
-  const postings = Array.isArray(response.postings) ? response.postings : []
-  return stringValue(recordValue(postings[0])?.posting_number)
-}
-
-function money(amount: number) {
-  const units = Math.trunc(amount)
-  return { currency_code: "RUB", units, nanos: Math.round((amount - units) * 1e9) }
 }
 
 function formatAddress(address: Record<string, unknown> | undefined) {
@@ -301,10 +199,6 @@ function hasAddress(address: Record<string, unknown> | undefined) {
 
 function asRecord(value: unknown): Record<string, unknown> | undefined {
   return recordValue(value)
-}
-
-function normalizePhone(phone: string) {
-  return phone.replace(/\D/g, "")
 }
 
 function positiveInteger(value: unknown) {
@@ -325,9 +219,4 @@ function recordValue(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined
-}
-
-function allowValue(value: unknown, allowed: string[], fallback: string) {
-  const normalized = stringValue(value).toUpperCase()
-  return allowed.includes(normalized) ? normalized : fallback
 }

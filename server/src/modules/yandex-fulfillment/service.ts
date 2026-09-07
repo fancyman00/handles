@@ -88,10 +88,11 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
     if (pickup && !stringValue(data.pickup_point_id)) {
       return { calculated_amount: 0, is_calculated_price_tax_inclusive: true }
     }
-    if (!stringValue(this.options.stationId)) {
+    const sourceStationId = this.sourceStationId()
+    if (!sourceStationId) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
-        "Задайте YANDEX_DELIVERY_STATION_ID — ID склада-источника в Яндекс Доставке."
+        "Задайте YANDEX_DELIVERY_DROP_OFF_STATION_ID (СЦ для самопривоза) или YANDEX_DELIVERY_STATION_ID."
       )
     }
 
@@ -105,7 +106,7 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
     )
 
     const quote = await this.client.calculatePrice({
-      source: { platform_station_id: this.options.stationId },
+      source: { platform_station_id: sourceStationId },
       destination,
       tariff: pickup ? "self_pickup" : "time_interval",
       total_weight: parcel.weight_gross,
@@ -113,6 +114,11 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
       client_price: 0,
       payment_method: "already_paid",
       places: [{ physical_dims: parcel }],
+    }).catch((error) => {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        this.mapYandexError(error)
+      )
     })
 
     const amount = Number.parseFloat(quote.pricing_total)
@@ -128,10 +134,11 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
     order: Partial<FulfillmentOrderDTO> | undefined,
     fulfillment: Partial<Omit<FulfillmentDTO, "provider_id" | "data" | "items">>
   ): Promise<CreateFulfillmentResult> {
-    if (!stringValue(this.options.stationId)) {
+    const sourceStationId = this.sourceStationId()
+    if (!sourceStationId) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
-        "Задайте YANDEX_DELIVERY_STATION_ID — ID склада-источника в Яндекс Доставке."
+        "Задайте YANDEX_DELIVERY_DROP_OFF_STATION_ID (СЦ для самопривоза) или YANDEX_DELIVERY_STATION_ID."
       )
     }
     const parcel = parcelFromItems(items, this.options)
@@ -154,7 +161,7 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
         ...(this.options.merchantId ? { merchant_id: this.options.merchantId } : {}),
         comment: `Medusa order ${stringValue(order?.id) || requestKey}`,
       },
-      source: { platform_station: { platform_id: this.options.stationId } },
+      source: { platform_station: { platform_id: sourceStationId } },
       destination,
       items: items.map((item, index) => ({
         count: Math.max(1, Math.round(numberValue(item.quantity, 1))),
@@ -188,6 +195,23 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
       },
       labels: [],
     }
+  }
+
+  private sourceStationId() {
+    return (
+      stringValue(this.options.dropOffStationId) || stringValue(this.options.stationId)
+    )
+  }
+
+  private mapYandexError(error: unknown) {
+    const message = error instanceof Error ? error.message : String(error)
+    if (/not found station/i.test(message)) {
+      return "Яндекс Доставка: пункт отгрузки не найден. Для самопривоза на СЦ укажите YANDEX_DELIVERY_DROP_OFF_STATION_ID — station_id сортировочного центра из документации Яндекса."
+    }
+    if (/pickups are not configured|source_station_is_disabled/i.test(message)) {
+      return "Яндекс Доставка: для забора курьером со склада нужен график отгрузок. Для самопривоза на СЦ задайте YANDEX_DELIVERY_DROP_OFF_STATION_ID (ID СЦ, не склада продавца)."
+    }
+    return message.replace(/^Yandex Delivery \d+:\s*/i, "Яндекс Доставка: ")
   }
 
   async cancelFulfillment(fulfillment: Record<string, unknown>) {

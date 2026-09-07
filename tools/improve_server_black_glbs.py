@@ -114,8 +114,14 @@ def ensure_pixels(img: bpy.types.Image) -> None:
 
 
 def pack_jpeg(img: bpy.types.Image, quality: int = 90) -> None:
-    """Re-encode edited pixels as JPEG so glTF stays ~2MB, not PNG-bloated."""
+    """Keep edited pixels; pack as JPEG without reload (reload was wiping edits)."""
     ensure_pixels(img)
+    try:
+        if img.packed_file:
+            img.unpack(method="USE_LOCAL")
+    except Exception:
+        pass
+    img.file_format = "JPEG"
     settings = bpy.context.scene.render.image_settings
     prev_fmt, prev_q = settings.file_format, settings.quality
     try:
@@ -123,11 +129,7 @@ def pack_jpeg(img: bpy.types.Image, quality: int = 90) -> None:
         settings.quality = quality
         tmp = f"/tmp/handles_{img.name.replace('/', '_')}.jpg"
         img.filepath_raw = tmp
-        img.file_format = "JPEG"
-        img.save_render(tmp)
-        img.source = "FILE"
-        img.filepath = tmp
-        img.reload()
+        img.save()
         img.pack()
     finally:
         settings.file_format = prev_fmt
@@ -206,24 +208,55 @@ def tune_brush(mat) -> None:
         mat.displacement_method = "BUMP"
 
 
+def bias_orm_channels(
+    img: bpy.types.Image,
+    *,
+    rough_mul: float,
+    rough_add: float,
+    metal_mul: float = 1.0,
+    metal_max: float = 1.0,
+) -> None:
+    """glTF ORM: G roughness, B metal."""
+    ensure_pixels(img)
+    px = list(img.pixels)
+    for i in range(0, len(px), 4):
+        g = px[i + 1] * rough_mul + rough_add
+        px[i + 1] = 0.0 if g < 0.0 else (1.0 if g > 1.0 else g)
+        b = px[i + 2] * metal_mul
+        if b > metal_max:
+            b = metal_max
+        px[i + 2] = 0.0 if b < 0.0 else b
+    img.pixels = px
+    img.update()
+    pack_jpeg(img)
+
+
 def tune_shagreen(mat) -> None:
     nt = mat.node_tree
     bsdf = find_bsdf(mat)
     base_tex = find_tex_image_feeding(nt, bsdf.inputs["Base Color"])
     rough_tex = find_tex_image_feeding(nt, bsdf.inputs["Roughness"])
     if base_tex and base_tex.image:
-        crush_albedo_pixels(base_tex.image, (0.015, 0.016, 0.018), fac=0.78)
+        # Crush hard — mid-gray diffuse reads as light metal under catalog HDRI.
+        crush_albedo_pixels(base_tex.image, (0.006, 0.0065, 0.007), fac=0.94)
         reconnect_direct(nt, bsdf, "Base Color", base_tex)
     if rough_tex and rough_tex.image:
-        bias_orm_roughness(rough_tex.image, mul=0.65, add=0.04)
+        # Higher roughness + low metal → black paint grain, not silver flash.
+        bias_orm_channels(
+            rough_tex.image,
+            rough_mul=0.85,
+            rough_add=0.08,
+            metal_mul=0.22,
+            metal_max=0.1,
+        )
+    if not bsdf.inputs["Metallic"].is_linked:
+        bsdf.inputs["Metallic"].default_value = 0.02
     nrm = find_normal_map(mat)
     if nrm:
-        nrm.inputs["Strength"].default_value = 1.25
-    if not bsdf.inputs["Metallic"].is_linked:
-        bsdf.inputs["Metallic"].default_value = 0.06
+        nrm.inputs["Strength"].default_value = 1.2
     if "Specular IOR Level" in bsdf.inputs and not bsdf.inputs["Specular IOR Level"].is_linked:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.55
-    set_coat(bsdf, weight=0.2, roughness=0.22)
+        bsdf.inputs["Specular IOR Level"].default_value = 0.35
+    set_coat(bsdf, weight=0.08, roughness=0.4)
     if hasattr(mat, "displacement_method"):
         mat.displacement_method = "BUMP"
 

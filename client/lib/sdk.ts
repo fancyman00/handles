@@ -25,9 +25,19 @@ function getMedusaBaseUrl() {
 }
 
 export function createMedusaSdk() {
+  const isBrowser = typeof window !== "undefined";
   return new Medusa({
     baseUrl: getMedusaBaseUrl(),
     publishableKey: getMedusaPublishableKey(),
     debug: process.env.NODE_ENV === "development",
+    // Keep the Customer session in localStorage so it survives a browser
+    // restart (the session ends only on explicit sign-out). On the server
+    // there is no localStorage, so fall back to a no-op store — SSR only makes
+    // public catalog calls, never authenticated ones.
+    auth: {
+      type: "jwt",
+      jwtTokenStorageMethod: isBrowser ? "local" : "nostore",
+      jwtTokenStorageKey: "lonso.customer.jwt",
+    },
   });
 }

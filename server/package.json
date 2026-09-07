@@ -14,7 +14,8 @@
     "seed:mounting": "medusa exec ./src/scripts/seed-mounting-guide.ts",
     "seed:pricing": "medusa exec ./src/scripts/apply-catalog-pricing.ts",
     "seed:checkout": "medusa exec ./src/scripts/seed-checkout.ts",
-    "admin:reset-password": "medusa exec ./src/scripts/reset-admin-password.ts"
+    "admin:reset-password": "medusa exec ./src/scripts/reset-admin-password.ts",
+    "test:integration:http": "TEST_TYPE=integration:http NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit"
   },
   "engines": {
     "node": ">=20"
@@ -31,6 +32,7 @@
     "pg": "^8.20.0"
   },
   "devDependencies": {
+    "@medusajs/test-utils": "^2.14.1",
     "@swc/core": "^1.15.32",
     "@swc/jest": "^0.2.39",
     "@types/node": "^25.6.0",

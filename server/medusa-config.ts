@@ -72,6 +72,10 @@ const yandexDeliveryEnabled = enabledOrAuto(
   process.env.YANDEX_DELIVERY_ENABLED,
   Boolean(process.env.YANDEX_DELIVERY_TOKEN?.trim())
 )
+const manualCarrierEnabled = enabledOrAuto(
+  process.env.MANUAL_CARRIER_DELIVERY_ENABLED,
+  Boolean(process.env.YANDEX_DELIVERY_TOKEN?.trim())
+)
 const ozonDeliveryEnabled = enabledOrAuto(
   process.env.OZON_DELIVERY_ENABLED,
   Boolean(process.env.OZON_CLIENT_ID?.trim() && process.env.OZON_API_KEY?.trim())
@@ -121,6 +125,15 @@ export default defineConfig({
   },
   modules: [
     {
+      resolve: "./src/modules/customer-verification",
+    },
+    {
+      resolve: "./src/modules/saved-pickup-point",
+    },
+    {
+      resolve: "./src/modules/customer-oauth",
+    },
+    {
       resolve: "@medusajs/medusa/fulfillment",
       options: {
         providers: [
@@ -128,6 +141,15 @@ export default defineConfig({
             resolve: "@medusajs/medusa/fulfillment-manual",
             id: "manual",
           },
+          ...(manualCarrierEnabled
+            ? [
+                {
+                  resolve: "./src/modules/manual-carrier-fulfillment",
+                  id: "manual-carrier",
+                  options: {},
+                },
+              ]
+            : []),
           ...(ozonDeliveryEnabled
             ? [
                 {
@@ -140,6 +162,10 @@ export default defineConfig({
                     warehouseId: process.env.OZON_WAREHOUSE_ID
                       ? Number(process.env.OZON_WAREHOUSE_ID)
                       : undefined,
+                    firstMile:
+                      process.env.OZON_FIRST_MILE?.trim().toLowerCase() === "pickup"
+                        ? "pickup"
+                        : "drop_off",
                     timeoutMs: Number(process.env.OZON_DELIVERY_TIMEOUT_MS || 10000),
                     defaultWeightGrams: Number(process.env.DELIVERY_DEFAULT_WEIGHT_GRAMS || 1000),
                     defaultLengthCm: Number(process.env.DELIVERY_DEFAULT_LENGTH_CM || 30),
@@ -159,6 +185,7 @@ export default defineConfig({
                       process.env.YANDEX_DELIVERY_API_URL ||
                       "https://b2b-authproxy.taxi.yandex.net",
                     token: process.env.YANDEX_DELIVERY_TOKEN,
+                    dropOffStationId: process.env.YANDEX_DELIVERY_DROP_OFF_STATION_ID,
                     stationId: process.env.YANDEX_DELIVERY_STATION_ID,
                     merchantId: process.env.YANDEX_DELIVERY_MERCHANT_ID,
                     timeoutMs: Number(process.env.YANDEX_DELIVERY_TIMEOUT_MS || 10000),

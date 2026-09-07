@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { CursorHalo } from "@/components/CursorHalo";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { CartProvider } from "@/lib/cart/context";
+import { AuthProvider } from "@/lib/auth/context";
 
 export const metadata: Metadata = {
   title: "Торцевые мебельные ручки LONSO — официальный сайт",
@@ -52,12 +53,14 @@ export default function RootLayout({
       </head>
       <body className="grain vignette min-h-screen antialiased">
         <I18nProvider>
-          <CartProvider>
-            <CursorHalo />
-            <Nav />
-            <main className="relative">{children}</main>
-            <Footer />
-          </CartProvider>
+          <AuthProvider>
+            <CartProvider>
+              <CursorHalo />
+              <Nav />
+              <main className="relative">{children}</main>
+              <Footer />
+            </CartProvider>
+          </AuthProvider>
         </I18nProvider>
       </body>
     </html>

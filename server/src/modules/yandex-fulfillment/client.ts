@@ -1,6 +1,9 @@
 export type YandexDeliveryOptions = {
   apiUrl: string
   token: string
+  /** Sorting-center station_id for self drop-off (preferred source for API). */
+  dropOffStationId?: string
+  /** Legacy fallback when dropOffStationId is unset (seller warehouse or SC). */
   stationId: string
   merchantId?: string
   timeoutMs?: number
@@ -119,6 +122,8 @@ export function yandexOptionsFromEnv(): YandexDeliveryOptions {
       process.env.YANDEX_DELIVERY_API_URL ||
       "https://b2b-authproxy.taxi.yandex.net",
     token: process.env.YANDEX_DELIVERY_TOKEN || "",
+    dropOffStationId:
+      process.env.YANDEX_DELIVERY_DROP_OFF_STATION_ID?.trim() || undefined,
     stationId: process.env.YANDEX_DELIVERY_STATION_ID || "",
     merchantId: process.env.YANDEX_DELIVERY_MERCHANT_ID || undefined,
     timeoutMs: numberFromEnv("YANDEX_DELIVERY_TIMEOUT_MS", 10_000),
@@ -127,6 +132,13 @@ export function yandexOptionsFromEnv(): YandexDeliveryOptions {
     defaultWidthCm: numberFromEnv("DELIVERY_DEFAULT_WIDTH_CM", 20),
     defaultHeightCm: numberFromEnv("DELIVERY_DEFAULT_HEIGHT_CM", 10),
   }
+}
+
+export function yandexDeliveryEnabledFromEnv() {
+  const flag = process.env.YANDEX_DELIVERY_ENABLED
+  if (flag === "true") return true
+  if (flag === "false") return false
+  return Boolean(process.env.YANDEX_DELIVERY_TOKEN?.trim())
 }
 
 function numberFromEnv(name: string, fallback: number) {

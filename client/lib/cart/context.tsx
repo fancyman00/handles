@@ -48,6 +48,8 @@ type CartContextValue = {
     | { ok: false; message: string }
   >;
   resetCart: () => Promise<void>;
+  /** After sign-in: claim this cart for the Customer and fold in their other carts. */
+  mergeGuestCart: () => Promise<void>;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -331,6 +333,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
     await ensureCart();
   }, [ensureCart]);
 
+  const mergeGuestCart = useCallback(async () => {
+    const current = cart ?? (await ensureCart());
+    const sdk = createMedusaSdk();
+    try {
+      await sdk.client.fetch(`/store/carts/${current.id}/merge`, {
+        method: "POST",
+      });
+      const { cart: next } = await retrieveCart(current.id);
+      setCart(next);
+    } catch (e) {
+      // Not signed in, or nothing to merge — keep the current cart as-is.
+      setError(e instanceof Error ? e.message : null);
+    }
+  }, [cart, ensureCart]);
+
   const itemCount = useMemo(
     () =>
       cart?.items?.reduce((sum, item) => sum + (item.quantity ?? 0), 0) ?? 0,
@@ -357,6 +374,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       initiatePayment,
       completeCheckout,
       resetCart,
+      mergeGuestCart,
     }),
     [
       enabled,
@@ -377,6 +395,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       initiatePayment,
       completeCheckout,
       resetCart,
+      mergeGuestCart,
     ]
   );
 

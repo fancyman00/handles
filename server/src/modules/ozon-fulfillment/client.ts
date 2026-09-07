@@ -3,6 +3,8 @@ export type OzonDeliveryOptions = {
   clientId: string
   apiKey: string
   warehouseId?: number
+  /** drop_off = seller brings parcels to Ozon acceptance point; pickup = courier from warehouse */
+  firstMile?: "drop_off" | "pickup"
   timeoutMs?: number
   defaultWeightGrams?: number
   defaultLengthCm?: number
@@ -109,6 +111,10 @@ export function ozonOptionsFromEnv(): OzonDeliveryOptions {
     apiKey: process.env.OZON_API_KEY || "",
     warehouseId:
       Number.isSafeInteger(warehouseId) && warehouseId > 0 ? warehouseId : undefined,
+    firstMile:
+      process.env.OZON_FIRST_MILE?.trim().toLowerCase() === "pickup"
+        ? "pickup"
+        : "drop_off",
     timeoutMs: numberFromEnv("OZON_DELIVERY_TIMEOUT_MS", 10_000),
     defaultWeightGrams: numberFromEnv("DELIVERY_DEFAULT_WEIGHT_GRAMS", 1_000),
     defaultLengthCm: numberFromEnv("DELIVERY_DEFAULT_LENGTH_CM", 30),

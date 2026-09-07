@@ -123,33 +123,68 @@ export function normalizePickupPoints(payload: unknown): OzonPickupPoint[] {
         recordValue(row.coordinates) ??
         recordValue(row.coords) ??
         {}
+      const deliveryMethod = recordValue(row.delivery_method)
+      const deliveryType = recordValue(deliveryMethod?.delivery_type)
+      const methodLocation =
+        recordValue(deliveryMethod?.address_details) ?? location
+      const methodCoords =
+        recordValue(deliveryMethod?.coordinates) ?? position
+      const coordinate = recordValue(row.coordinate)
       const id = stringValue(
-        row.map_point_id ?? row.id ?? row.point_id ?? row.code
+        row.map_point_id ??
+          deliveryMethod?.map_point_id ??
+          row.id ??
+          row.point_id ??
+          row.code
       )
       if (!id) return null
       return {
         id,
         name:
-          stringValue(row.name ?? row.title ?? row.provider_name) ||
-          "Пункт выдачи Ozon",
+          stringValue(
+            deliveryType?.name ??
+              row.name ??
+              row.title ??
+              row.provider_name
+          ) || "Пункт выдачи Ozon",
         address: stringValue(
-          row.full_address ??
+          deliveryMethod?.address ??
+            row.full_address ??
             row.address_tail ??
             row.address ??
             location.full_address ??
             location.address
         ),
         city: stringValue(
-          row.city ?? location.city ?? location.locality ?? row.settlement
+          methodLocation.city ??
+            row.city ??
+            location.city ??
+            location.locality ??
+            row.settlement
         ),
         postalCode: stringValue(
-          row.postal_code ?? row.zip_code ?? location.postal_code
+          methodLocation.postal_code ??
+            row.postal_code ??
+            row.zip_code ??
+            location.postal_code
         ),
         latitude: numberOrNull(
-          row.latitude ?? position.latitude ?? position.lat
+          methodCoords.lat ??
+            methodCoords.latitude ??
+            row.latitude ??
+            position.latitude ??
+            position.lat ??
+            coordinate?.lat
         ),
         longitude: numberOrNull(
-          row.longitude ?? position.longitude ?? position.lon ?? position.lng
+          methodCoords.long ??
+            methodCoords.lng ??
+            methodCoords.longitude ??
+            row.longitude ??
+            position.longitude ??
+            position.lon ??
+            position.lng ??
+            coordinate?.long
         ),
       } satisfies OzonPickupPoint
     })
