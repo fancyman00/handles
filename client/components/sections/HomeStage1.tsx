@@ -10,11 +10,8 @@ import {
   getFinish,
   type Handle,
 } from "@/lib/handles";
-import {
-  DEFAULT_HANDLES_MOUNTING,
-  formatMountingLabel,
-} from "@/lib/handle-mounting";
 import { EDGE_PULL_LENGTHS_MM } from "@/lib/handle-spec";
+import { MountingExplorer } from "@/components/MountingDiagram";
 import { useI18n } from "@/lib/i18n/provider";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 
@@ -210,37 +207,11 @@ export function HomeStage1({ handles }: Props) {
           <p className="mt-5 max-w-2xl font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]">
             {t("home.sizesBody")}
           </p>
-          <div className="mt-10 overflow-x-auto">
-            <table className="min-w-full border-collapse text-left">
-              <thead>
-                <tr className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
-                  <th className="border-b border-[color:var(--color-ink-3)] py-3 pr-6">
-                    {t("home.sizesOverall")}
-                  </th>
-                  <th className="border-b border-[color:var(--color-ink-3)] py-3">
-                    {t("home.sizesCentres")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {EDGE_PULL_LENGTHS_MM.map((length) => {
-                  const entry =
-                    DEFAULT_HANDLES_MOUNTING.find((e) => e.lengthMm === length) ??
-                    { lengthMm: length };
-                  return (
-                    <tr key={length} className="text-[color:var(--color-bone-2)]">
-                      <td className="border-b border-[color:var(--color-ink-3)] py-3 pr-6 font-[family-name:var(--font-mono)] text-sm">
-                        {length} {t("common.mm")}
-                      </td>
-                      <td className="border-b border-[color:var(--color-ink-3)] py-3 font-[family-name:var(--font-body)] text-sm">
-                        {formatMountingLabel(entry, t, t("common.mm"))}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <MountingExplorer
+            className="mt-10 max-w-4xl"
+            sizesMm={[...EDGE_PULL_LENGTHS_MM]}
+            initialMm={296}
+          />
         </div>
       </section>
 

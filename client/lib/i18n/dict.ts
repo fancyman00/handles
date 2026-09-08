@@ -424,7 +424,7 @@ export const DICT: Record<Locale, Branch> = {
       sizeLength: "Overall length",
       mounting: "Fastening",
       mountingHint: "Match hole spacing on the facade —",
-      mountingGuide: "full size chart →",
+      mountingGuide: "all sizes →",
       perPiece: "Per 1 pc",
       tax: "incl. VAT · excl. shipping",
       addToBag: "Add {qty} to bag",
@@ -842,6 +842,9 @@ export const DICT: Record<Locale, Branch> = {
       cc: "{n} {unit} centres",
       ccPlusCenter: "{n} {unit} centres + one in the middle",
       pitch: "every {n} {unit}",
+      diagramNote: "All dimensions in {unit} · hole centres in brass",
+      diagramDisclaimer:
+        "The drawing shows fastening dimensions and hole positions; the shape of the handle may differ from the actual product.",
     },
     handles: {
       "meridian-01-d":
@@ -1307,7 +1310,7 @@ export const DICT: Record<Locale, Branch> = {
       sizeLength: "Общая длина",
       mounting: "Крепление",
       mountingHint: "Сопоставьте отверстия на фасаде —",
-      mountingGuide: "полная таблица →",
+      mountingGuide: "все размеры →",
       perPiece: "За 1 шт.",
       tax: "с НДС · без доставки",
       addToBag: "Добавить {qty} в корзину",
@@ -1713,6 +1716,9 @@ export const DICT: Record<Locale, Branch> = {
       cc: "{n} {unit} межцентровое",
       ccPlusCenter: "{n} {unit} + одно по центру",
       pitch: "каждые {n} {unit}",
+      diagramNote: "Все размеры в {unit} · центры отверстий — латунью",
+      diagramDisclaimer:
+        "Изображение показывает размеры крепежа и его расположение; форма ручки может отличаться от фактической.",
     },
     handles: {
       "meridian-01-d":

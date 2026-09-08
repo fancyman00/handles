@@ -11,6 +11,7 @@ import {
   colorsForHandle,
   getFinish,
   pickVariantForHandle,
+  profileCodeForHandle,
   profileLabelKey,
   profileSpecKey,
   translateCollection,
@@ -20,7 +21,7 @@ import {
 import { formatPrice } from "@/lib/utils";
 import { AddToBagButton } from "@/components/cart/AddToBagButton";
 import { HandleCard } from "@/components/HandleCard";
-import { MountingTable } from "@/components/MountingTable";
+import { MountingDiagram } from "@/components/MountingDiagram";
 import { SelectionSteps } from "@/components/SelectionSteps";
 import { Reveal } from "@/components/Reveal";
 import {
@@ -409,12 +410,12 @@ export function ProductDetail({ handle, allHandles }: Props) {
                 {t("product.mountingGuide")}
               </Link>
             </p>
-            <MountingTable
+            <MountingDiagram
               className="mt-5"
-              compact
-              entries={mountingGuide}
-              sizesMm={sizeOptions}
-              highlightMm={centres}
+              entry={selectedMounting ?? { lengthMm: centres }}
+              widthMm={handle.dimensions.width}
+              maxLengthMm={Math.max(...sizeOptions, centres)}
+              endStyle={profileCodeForHandle(handle) === "32" ? "straight" : "rounded"}
             />
           </div>
 

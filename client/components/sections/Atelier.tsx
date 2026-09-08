@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { Reveal, RevealLines } from "@/components/Reveal";
-import { MountingTable } from "@/components/MountingTable";
+import { MountingExplorer } from "@/components/MountingDiagram";
 import { useI18n } from "@/lib/i18n/provider";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 
@@ -196,7 +196,7 @@ export function Atelier() {
             </p>
           </div>
           <div className="md:col-span-7">
-            <MountingTable />
+            <MountingExplorer />
           </div>
         </div>
       </section>
