@@ -19,7 +19,7 @@ export default async function passwordResetHandler({
     event.data.entity_id
   )}`
 
-  await sendEmail(container, {
+  void sendEmail(container, {
     to: event.data.entity_id,
     template: "customer-password-reset",
     data: { link },

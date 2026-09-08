@@ -49,7 +49,9 @@ export async function sendVerificationLink(
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const link = verificationLink(input.token)
 
-  await sendEmail(container, {
+  // Fire-and-forget: a slow or unreachable SMTP host must never hold up the
+  // registration request. Failures are logged inside sendEmail.
+  void sendEmail(container, {
     to: input.email,
     template:
       input.kind === "change"
