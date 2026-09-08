@@ -11,7 +11,6 @@ import {
   colorsForHandle,
   getFinish,
   pickVariantForHandle,
-  profileCodeForHandle,
   profileLabelKey,
   profileSpecKey,
   translateCollection,
@@ -416,7 +415,6 @@ export function ProductDetail({ handle, allHandles }: Props) {
               entry={selectedMounting ?? { lengthMm: centres }}
               widthMm={handle.dimensions.width}
               maxLengthMm={Math.max(...sizeOptions, centres)}
-              endStyle={profileCodeForHandle(handle) === "32" ? "straight" : "rounded"}
             />
           </div>
 

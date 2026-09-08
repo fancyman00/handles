@@ -3,6 +3,7 @@ import type {
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { customerFacingDelivery } from "../../../../../../modules/delivery-status/lib"
 
 const ORDER_DETAIL_FIELDS = [
   "id",
@@ -31,6 +32,14 @@ const ORDER_DETAIL_FIELDS = [
   "shipping_methods.name",
   "shipping_methods.amount",
   "shipping_methods.data",
+  "payment_status",
+  "fulfillment_status",
+  "fulfillments.id",
+  "fulfillments.data",
+  "fulfillments.provider_id",
+  "fulfillments.shipped_at",
+  "fulfillments.delivered_at",
+  "fulfillments.canceled_at",
 ]
 
 /**
@@ -59,5 +68,7 @@ export async function GET(
     return res.status(404).json({ message: "Order not found" })
   }
 
-  return res.json({ order })
+  return res.json({
+    order: { ...order, delivery: customerFacingDelivery(order as any) },
+  })
 }

@@ -1,7 +1,6 @@
 import { AbstractFulfillmentProviderService, MedusaError } from "@medusajs/framework/utils"
 import type {
   CalculatedShippingOptionPrice,
-  CalculateShippingOptionPriceContext,
   CreateFulfillmentResult,
   FulfillmentDTO,
   FulfillmentItemDTO,
@@ -10,15 +9,19 @@ import type {
   ValidateFulfillmentDataContext,
 } from "@medusajs/framework/types"
 import {
+  RECIPIENT_PAYMENT_METHOD,
   YandexDeliveryClient,
   type YandexDeliveryOptions,
 } from "./client"
+import { quoteYandexDeliveryEstimate } from "../delivery-quote/yandex-estimate"
 
 type DeliveryData = Record<string, unknown> & {
   pickup_point_id?: string
   pickup_point_name?: string
   delivery_type?: "pickup" | "courier"
   request_id?: string
+  /** The tariff shown at checkout, in rubles — what Yandex collects on receipt. */
+  quoted_amount?: number | string
 }
 
 export default class YandexFulfillmentService extends AbstractFulfillmentProviderService {
@@ -77,55 +80,15 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
     return true
   }
 
-  async calculatePrice(
-    optionData: Record<string, unknown>,
-    data: DeliveryData,
-    context: CalculateShippingOptionPriceContext
-  ): Promise<CalculatedShippingOptionPrice> {
-    const pickup = optionData.id === "yandex-pickup"
-    // During option listing Medusa asks for a price before the customer picks a PVZ.
-    // Return a provisional zero; the real quote is calculated when the method is added.
-    if (pickup && !stringValue(data.pickup_point_id)) {
-      return { calculated_amount: 0, is_calculated_price_tax_inclusive: true }
-    }
-    const sourceStationId = this.sourceStationId()
-    if (!sourceStationId) {
-      throw new MedusaError(
-        MedusaError.Types.INVALID_DATA,
-        "Задайте YANDEX_DELIVERY_DROP_OFF_STATION_ID (СЦ для самопривоза) или YANDEX_DELIVERY_STATION_ID."
-      )
-    }
-
-    const destination = pickup
-      ? { platform_station_id: requiredString(data.pickup_point_id, "Yandex pickup point") }
-      : { address: formatAddress(context.shipping_address) }
-    const parcel = parcelFromCart(context, this.options)
-    const total = context.items.reduce(
-      (sum, item) => sum + numberValue(item.unit_price) * numberValue(item.quantity, 1),
-      0
-    )
-
-    const quote = await this.client.calculatePrice({
-      source: { platform_station_id: sourceStationId },
-      destination,
-      tariff: pickup ? "self_pickup" : "time_interval",
-      total_weight: parcel.weight_gross,
-      total_assessed_price: Math.max(0, Math.round(total * 100)),
-      client_price: 0,
-      payment_method: "already_paid",
-      places: [{ physical_dims: parcel }],
-    }).catch((error) => {
-      throw new MedusaError(
-        MedusaError.Types.INVALID_DATA,
-        this.mapYandexError(error)
-      )
-    })
-
-    const amount = Number.parseFloat(quote.pricing_total)
-    if (!Number.isFinite(amount)) {
-      throw new Error(`Yandex Delivery returned an invalid price: ${quote.pricing_total}`)
-    }
-    return { calculated_amount: amount, is_calculated_price_tax_inclusive: true }
+  /**
+   * Zero, always: Yandex collects the delivery fee from the recipient at the
+   * pickup point, so the shop must not charge it a second time in the cart.
+   * The tariff itself is quoted for display (and stored as `quoted_amount`)
+   * through `/store/delivery/estimate/quote`, and goes into the request as
+   * `billing_info.delivery_cost`.
+   */
+  async calculatePrice(): Promise<CalculatedShippingOptionPrice> {
+    return { calculated_amount: 0, is_calculated_price_tax_inclusive: true }
   }
 
   async createFulfillment(
@@ -142,6 +105,7 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
       )
     }
     const parcel = parcelFromItems(items, this.options)
+    const deliveryCostKopecks = await this.deliveryCostKopecks(data, items, order)
     const address = recordValue(fulfillment.delivery_address) ?? recordValue(order?.shipping_address)
     const pickupPointId = stringValue(data.pickup_point_id)
     const requestKey = stringValue(fulfillment.id) || stringValue(order?.id) || crypto.randomUUID()
@@ -168,13 +132,18 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
         name: stringValue(item.title) || `Товар ${index + 1}`,
         article: stringValue(item.sku) || `${requestKey}-${index + 1}`,
         billing_details: {
-          unit_price: Math.max(0, Math.round(numberValue((item as Record<string, unknown>).unit_price) * 100)),
+          // The goods are paid on the site; only the delivery is collected on
+          // receipt. The assessed price stays real — it is the insured value.
+          unit_price: 0,
           assessed_unit_price: Math.max(0, Math.round(numberValue((item as Record<string, unknown>).unit_price) * 100)),
         },
         place_barcode: requestKey,
       })),
       places: [{ physical_dims: parcel, barcode: requestKey }],
-      billing_info: { payment_method: "already_paid", delivery_cost: 0 },
+      billing_info: {
+        payment_method: RECIPIENT_PAYMENT_METHOD,
+        delivery_cost: deliveryCostKopecks,
+      },
       recipient_info: {
         first_name: stringValue(address?.first_name),
         last_name: stringValue(address?.last_name),
@@ -184,6 +153,11 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
       last_mile_policy: pickupPointId ? "self_pickup" : "time_interval",
       particular_items_refuse: false,
       forbid_unboxing: false,
+    }).catch((error) => {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        this.mapYandexError(error)
+      )
     })
 
     return {
@@ -195,6 +169,47 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
       },
       labels: [],
     }
+  }
+
+  /**
+   * What Yandex should take from the recipient. The tariff quoted at checkout
+   * is preferred — that is the number the buyer agreed to; a fresh quote is
+   * only a fallback for orders placed before it was stored.
+   */
+  private async deliveryCostKopecks(
+    data: DeliveryData,
+    items: Partial<Omit<FulfillmentItemDTO, "fulfillment">>[],
+    order: Partial<FulfillmentOrderDTO> | undefined
+  ): Promise<number> {
+    const quoted = numberValue(data.quoted_amount, NaN)
+    if (Number.isFinite(quoted) && quoted > 0) return Math.round(quoted * 100)
+
+    const shippingAmount = numberValue(
+      (order as Record<string, any> | undefined)?.shipping_methods?.[0]?.amount,
+      NaN
+    )
+    if (Number.isFinite(shippingAmount) && shippingAmount > 0) {
+      return Math.round(shippingAmount * 100)
+    }
+
+    const address = recordValue(order?.shipping_address)
+    const quote = await quoteYandexDeliveryEstimate(
+      {
+        delivery_type: stringValue(data.pickup_point_id) ? "pickup" : "courier",
+        pickup_point_id: stringValue(data.pickup_point_id) || undefined,
+        city: stringValue(address?.city) || undefined,
+        address: stringValue(address?.address_1) || undefined,
+        postal_code: stringValue(address?.postal_code) || undefined,
+        payment_method: RECIPIENT_PAYMENT_METHOD,
+        items: (items as Record<string, unknown>[]).map((item) => ({
+          unit_price: numberValue(item.unit_price),
+          quantity: numberValue(item.quantity, 1),
+          variant: { weight: numberValue(item.weight) },
+        })),
+      },
+      this.options
+    )
+    return Math.round(quote.amount * 100)
   }
 
   private sourceStationId() {
@@ -223,21 +238,6 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
   async createReturnFulfillment(): Promise<CreateFulfillmentResult> {
     throw new Error("Yandex Delivery returns must be initiated for an existing request.")
   }
-}
-
-function parcelFromCart(context: CalculateShippingOptionPriceContext, options: YandexDeliveryOptions) {
-  const items = context.items
-  const weight = items.reduce(
-    (sum, item) => sum + numberValue(item.variant?.weight) * numberValue(item.quantity, 1),
-    0
-  )
-  const length = Math.max(0, ...items.map((item) => numberValue(item.variant?.length)))
-  const width = Math.max(0, ...items.map((item) => numberValue(item.variant?.width)))
-  const height = items.reduce(
-    (sum, item) => sum + numberValue(item.variant?.height) * numberValue(item.quantity, 1),
-    0
-  )
-  return parcelDimensions(weight, length, width, height, options)
 }
 
 function parcelFromItems(

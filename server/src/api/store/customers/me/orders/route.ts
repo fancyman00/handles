@@ -3,6 +3,7 @@ import type {
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { customerFacingDelivery } from "../../../../../modules/delivery-status/lib"
 
 const ORDER_LIST_FIELDS = [
   "id",
@@ -21,6 +22,14 @@ const ORDER_LIST_FIELDS = [
   "shipping_address.address_1",
   "shipping_methods.name",
   "shipping_methods.data",
+  "payment_status",
+  "fulfillment_status",
+  "fulfillments.id",
+  "fulfillments.data",
+  "fulfillments.provider_id",
+  "fulfillments.shipped_at",
+  "fulfillments.delivered_at",
+  "fulfillments.canceled_at",
 ]
 
 /**
@@ -55,5 +64,10 @@ export async function GET(
     ? orders
     : orders.filter((o: any) => o.metadata?.placed_signed_in)
 
-  return res.json({ orders: visible })
+  return res.json({
+    orders: visible.map((order: any) => ({
+      ...order,
+      delivery: customerFacingDelivery(order),
+    })),
+  })
 }

@@ -19,6 +19,13 @@ type YandexErrorBody = {
   description?: string
 }
 
+/**
+ * The recipient pays for the delivery at the pickup point / to the courier, so
+ * every Yandex call is made in the "payment on receipt" mode: the goods are
+ * already paid on the site, only `delivery_cost` is collected.
+ */
+export const RECIPIENT_PAYMENT_METHOD = "card_on_receipt"
+
 export class YandexDeliveryClient {
   private readonly baseUrl: string
   private readonly timeoutMs: number
@@ -40,7 +47,7 @@ export class YandexDeliveryClient {
       method: "POST",
       body: JSON.stringify({
         geo_id: geoId,
-        payment_method: "already_paid",
+        payment_method: RECIPIENT_PAYMENT_METHOD,
         type: "pickup_point",
       }),
     })

@@ -18,6 +18,11 @@ export type DeliveryEstimateItem = {
 
 export type DeliveryEstimateInput = {
   delivery_type?: "pickup" | "courier"
+  /**
+   * Who pays Yandex. Ozon/WB quotes are billed to the shop, so they keep
+   * `already_paid`; Yandex Delivery collects from the recipient instead.
+   */
+  payment_method?: string
   /** Yandex platform_station_id — only for Yandex PVZ quotes. */
   pickup_point_id?: string
   city?: string
@@ -92,7 +97,7 @@ export async function quoteYandexDeliveryEstimate(
     total_weight: parcel.weight_gross,
     total_assessed_price: Math.max(0, Math.round(total * 100)),
     client_price: 0,
-    payment_method: "already_paid",
+    payment_method: input.payment_method || "already_paid",
     places: [{ physical_dims: parcel }],
   })
 

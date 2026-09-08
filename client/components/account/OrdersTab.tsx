@@ -90,7 +90,7 @@ export function OrdersTab() {
             </div>
             <div className="flex items-center gap-4">
               <span className="rounded-[2px] border border-[color:var(--color-ink-3)] px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)]">
-                {order.status}
+                {order.delivery?.stage_label ?? order.status}
               </span>
               <span className="font-[family-name:var(--font-mono)] text-[13px] text-[color:var(--color-brass)]">
                 <CartMoney amount={order.total} currencyCode={order.currency_code} />

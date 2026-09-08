@@ -170,8 +170,11 @@ export function CheckoutFlow() {
   const needsPickupPoint = needsYandexPickup || needsOzonPickup;
   const needsOzonCourierQuote =
     isCarrierOption(selectedShippingOption, "ozon") && !needsOzonPickup;
+  // Yandex collects its fee from the recipient, so its tariff is quoted for
+  // information only — the order total never includes it.
+  const isYandexOption = isCarrierOption(selectedShippingOption, "yandex");
   const needsManualQuote =
-    needsOzonPickup || needsWbPickup || needsOzonCourierQuote;
+    needsOzonPickup || needsWbPickup || needsOzonCourierQuote || isYandexOption;
 
   const activePickupCarrier = needsOzonPickup
     ? "ozon"
@@ -297,8 +300,18 @@ export function CheckoutFlow() {
     const canQuoteOzonCourier =
       needsOzonCourierQuote &&
       Boolean(form.city.trim() && form.address_1.trim());
+    const canQuoteYandex =
+      isYandexOption &&
+      (needsYandexPickup
+        ? Boolean(selectedPickupPoint)
+        : Boolean(form.city.trim() && form.address_1.trim()));
 
-    if (!canQuoteOzonPickup && !canQuoteWb && !canQuoteOzonCourier) {
+    if (
+      !canQuoteOzonPickup &&
+      !canQuoteWb &&
+      !canQuoteOzonCourier &&
+      !canQuoteYandex
+    ) {
       setDeliveryQuote(null);
       return;
     }
@@ -307,7 +320,21 @@ export function CheckoutFlow() {
     const timer = window.setTimeout(async () => {
       setQuotingDelivery(true);
       try {
-        const quote = needsWbPickup
+        const quote = isYandexOption
+          ? await quoteDeliveryEstimate({
+              carrier: "yandex",
+              delivery_type: needsYandexPickup ? "pickup" : "courier",
+              pickup_point_id: needsYandexPickup
+                ? selectedPickupPoint
+                : undefined,
+              city: needsYandexPickup ? pickupPoint?.city : form.city,
+              address: needsYandexPickup ? pickupPoint?.address : form.address_1,
+              postal_code: needsYandexPickup
+                ? pickupPoint?.postalCode
+                : form.postal_code,
+              items: cartQuoteItems(cart),
+            })
+          : needsWbPickup
           ? await quoteDeliveryEstimate({
               carrier: "wb",
               delivery_type: "pickup",
@@ -354,6 +381,9 @@ export function CheckoutFlow() {
     needsManualQuote,
     needsOzonPickup,
     needsWbPickup,
+    isYandexOption,
+    needsYandexPickup,
+    needsOzonCourierQuote,
     selectedShippingOption,
     selectedPickupPoint,
     wbPickupAddress,
@@ -536,6 +566,8 @@ export function CheckoutFlow() {
           pickup_point_latitude: pickupPoint?.latitude,
           pickup_point_longitude: pickupPoint?.longitude,
           delivery_type: "pickup",
+          // Yandex charges this to the recipient on collection (billing_info).
+          quoted_amount: deliveryQuote?.amount,
         };
       } else if (isCarrierOption(selectedShippingOption, "ozon")) {
         shippingData = {
@@ -565,8 +597,11 @@ export function CheckoutFlow() {
           carrier: "wb",
           manual_fulfillment: true,
         };
-      } else if (isCarrierOption(selectedShippingOption, "yandex")) {
-        shippingData = { delivery_type: "courier" };
+      } else if (isYandexOption) {
+        shippingData = {
+          delivery_type: "courier",
+          quoted_amount: deliveryQuote?.amount,
+        };
       }
 
       await addShippingMethod(selectedShipping, shippingData);
@@ -837,6 +872,18 @@ export function CheckoutFlow() {
                         <span className="ml-auto shrink-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.15em] text-[color:var(--color-mute)]">
                           {opt.id === selectedShipping && quotingDelivery
                             ? t("checkout.deliveryQuoting")
+                            : isCarrierOption(opt, "yandex")
+                              ? opt.id === selectedShipping && deliveryQuote
+                                ? (
+                                    <>
+                                      <CartMoney
+                                        amount={deliveryQuote.amount}
+                                        currencyCode={currency}
+                                      />{" "}
+                                      {t("checkout.shippingOnReceipt")}
+                                    </>
+                                  )
+                                : t("checkout.shippingCalculated")
                             : opt.price_type === "calculated" &&
                                 amount == null &&
                                 !deliveryQuote
@@ -995,9 +1042,11 @@ export function CheckoutFlow() {
                       </span>
                     ) : null}
                     <span className="mt-1 block text-[color:var(--color-mute)]">
-                      {needsWbPickup
-                        ? t("checkout.wbManualDeliveryHint")
-                        : t("checkout.ozonManualDeliveryHint")}
+                      {isYandexOption
+                        ? t("checkout.yandexDeliveryPaidOnReceipt")
+                        : needsWbPickup
+                          ? t("checkout.wbManualDeliveryHint")
+                          : t("checkout.ozonManualDeliveryHint")}
                     </span>
                   </>
                 ) : null}
@@ -1309,6 +1358,7 @@ async function quoteOzonDelivery(input: {
 async function quoteDeliveryEstimate(input: {
   carrier?: string;
   delivery_type: "pickup" | "courier";
+  pickup_point_id?: string;
   city?: string;
   address?: string;
   postal_code?: string;

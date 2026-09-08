@@ -150,6 +150,51 @@ function orderPlain(input: {
   )}${input.address ? `\n\n${input.address}` : ""}\n\n${input.link}`
 }
 
+/** Status letter: the stage, plus whatever the buyer needs to collect the parcel. */
+function statusLayout(input: {
+  heading: string
+  intro: string
+  facts: [string, string][]
+  link: string
+  cta: string
+}): string {
+  const rows = input.facts
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:6px 0;font-size:13px;color:#8a8279;width:38%">${escapeHtml(
+          label
+        )}</td><td style="padding:6px 0;font-size:14px;color:#1c1a17">${escapeHtml(
+          value
+        )}</td></tr>`
+    )
+    .join("")
+  const table = rows
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #e2ded7">${rows}</table>`
+    : ""
+  return `<!doctype html>
+<html lang="ru"><body style="margin:0;background:#f4f2ee;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#1c1a17">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #e2ded7">
+    <tr><td style="padding:28px 32px">
+      <p style="margin:0 0 24px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#8a8279">${escapeHtml(
+        BRAND
+      )}</p>
+      <h1 style="margin:0 0 12px;font-size:20px;font-weight:600">${escapeHtml(
+        input.heading
+      )}</h1>
+      <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#4a453f">${escapeHtml(
+        input.intro
+      )}</p>
+      ${table}
+      <p style="margin:0"><a href="${escapeHtml(
+        input.link
+      )}" style="display:inline-block;padding:12px 22px;background:#1c1a17;color:#fff;text-decoration:none;font-size:13px;letter-spacing:.12em;text-transform:uppercase">${escapeHtml(
+        input.cta
+      )}</a></p>
+    </td></tr>
+  </table>
+</body></html>`
+}
+
 /** Build the letter for a template id. Unknown ids fall back to a plain link. */
 export function renderTemplate(
   template: string,
@@ -186,6 +231,36 @@ export function renderTemplate(
         subject: `${BRAND} — сброс пароля`,
         text: `${heading}\n\n${body}\n\n${link}`,
         html: layout(heading, body, link, "Задать новый пароль"),
+      }
+    }
+    case "order-status": {
+      const displayId = String(data.displayId ?? "")
+      const stageLabel = String(data.stageLabel ?? "Статус обновлён")
+      const heading = `Заказ №${displayId}: ${stageLabel.toLowerCase()}`
+      const intro = String(data.intro ?? "")
+      const facts: [string, string][] = []
+      const carrier = String(data.carrier ?? "")
+      const pickupPoint = String(data.pickupPoint ?? "")
+      const trackingNumber = String(data.trackingNumber ?? "")
+      const trackingUrl = String(data.trackingUrl ?? "")
+      facts.push(["Статус", stageLabel])
+      if (carrier) facts.push(["Доставка", carrier])
+      if (pickupPoint) facts.push(["Пункт выдачи", pickupPoint])
+      if (trackingNumber) facts.push(["Трек-номер", trackingNumber])
+      if (trackingUrl) facts.push(["Отслеживание", trackingUrl])
+      const plain = facts
+        .map(([label, value]) => `${label}: ${value}`)
+        .join("\n")
+      return {
+        subject: `${BRAND} — заказ №${displayId}: ${stageLabel.toLowerCase()}`,
+        text: `${heading}\n\n${intro}\n\n${plain}\n\n${link}`,
+        html: statusLayout({
+          heading,
+          intro,
+          facts,
+          link: trackingUrl || link,
+          cta: trackingUrl ? "Отследить заказ" : "Посмотреть заказ",
+        }),
       }
     }
     case "order-confirmation":

@@ -4,7 +4,22 @@ import { createMedusaSdk } from "@/lib/sdk";
 export const ORDER_LIST_FIELDS =
   "id,display_id,status,total,currency_code,created_at,email,*items,*shipping_address,*shipping_methods";
 
-export type CabinetOrder = HttpTypes.StoreOrder;
+/** Server-computed delivery stage — same vocabulary as the Admin panel and the e-mails. */
+export type OrderDelivery = {
+  stage: string;
+  stage_label: string;
+  note: string;
+  carrier: string;
+  delivery_type: "pickup" | "courier" | null;
+  pickup_point: { name: string; address: string } | null;
+  tracking_number: string;
+  tracking_url: string;
+  steps: { stage: string; label: string; done: boolean; current: boolean }[];
+};
+
+export type CabinetOrder = HttpTypes.StoreOrder & {
+  delivery?: OrderDelivery;
+};
 
 export async function listMyOrders(): Promise<CabinetOrder[]> {
   const sdk = createMedusaSdk();

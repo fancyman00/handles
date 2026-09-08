@@ -4,7 +4,10 @@ import {
   quoteYandexDeliveryEstimate,
   type DeliveryEstimateItem,
 } from "../../../../../modules/delivery-quote/yandex-estimate"
-import { yandexDeliveryEnabledFromEnv } from "../../../../../modules/yandex-fulfillment/client"
+import {
+  RECIPIENT_PAYMENT_METHOD,
+  yandexDeliveryEnabledFromEnv,
+} from "../../../../../modules/yandex-fulfillment/client"
 
 type QuoteBody = {
   delivery_type?: "pickup" | "courier"
@@ -27,9 +30,14 @@ export async function POST(req: MedusaRequest<QuoteBody>, res: MedusaResponse) {
     return res.status(400).json({ message: "Cart items are required." })
   }
 
+  const carrier = String(req.body?.carrier ?? "").trim()
+
   try {
     const quote = await quoteYandexDeliveryEstimate({
       delivery_type: req.body?.delivery_type === "courier" ? "courier" : "pickup",
+      // Yandex takes the delivery fee from the recipient; the manual carriers
+      // are settled with the shop, so their tariff stays quoted as prepaid.
+      payment_method: carrier === "yandex" ? RECIPIENT_PAYMENT_METHOD : undefined,
       pickup_point_id: String(req.body?.pickup_point_id ?? "").trim() || undefined,
       city: String(req.body?.city ?? "").trim() || undefined,
       address: String(req.body?.address ?? "").trim() || undefined,
@@ -41,9 +49,9 @@ export async function POST(req: MedusaRequest<QuoteBody>, res: MedusaResponse) {
       quote: {
         ...quote,
         quoted_amount: quote.amount,
-        carrier: String(req.body?.carrier ?? "").trim() || undefined,
+        carrier: carrier || undefined,
         delivery_type: req.body?.delivery_type === "courier" ? "courier" : "pickup",
-        manual_fulfillment: true,
+        manual_fulfillment: carrier !== "yandex",
       },
     })
   } catch (error) {

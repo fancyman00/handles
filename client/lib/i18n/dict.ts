@@ -527,6 +527,9 @@ export const DICT: Record<Locale, Branch> = {
         "We ship manually via the selected pickup point. The price is an estimate via Yandex Delivery.",
       ozonManualDeliveryHint:
         "We ship manually via Ozon pickup. Price is from Ozon Logistics tariff.",
+      yandexDeliveryPaidOnReceipt:
+        "Delivery is paid to Yandex when you collect the parcel — it is not added to this order.",
+      shippingOnReceipt: "on receipt",
       wbManualDeliveryHint:
         "We ship manually via Wildberries pickup. Price is approximate (Yandex Delivery estimate — WB has no public API).",
       wbPickupHint:
@@ -735,7 +738,7 @@ export const DICT: Record<Locale, Branch> = {
       s1t: "Processing",
       s1b: "Orders ship within 24 hours after confirmation. Non-standard requests may take longer.",
       s2t: "Delivery",
-      s2b: "Options appear at checkout by address. Cost depends on region, carrier and order contents. Pickup, Ozon and Yandex Delivery are available.",
+      s2b: "Options appear at checkout by address. Cost depends on region, carrier and order contents. Pickup, Ozon and Yandex Delivery are available. Yandex Delivery is paid directly to Yandex when you collect the parcel, so it is not part of the order total.",
       s3t: "Payment",
       s3b: "Payment is not taken online. After you place the order, a manager contacts you to agree on the payment method. Invoices for legal entities are available on request.",
       s4t: "Returns",
@@ -1415,6 +1418,9 @@ export const DICT: Record<Locale, Branch> = {
         "Отправка вручную через выбранный ПВЗ. Стоимость рассчитана по тарифам Яндекс Доставки.",
       ozonManualDeliveryHint:
         "Отправка вручную через ПВЗ Ozon. Стоимость по тарифам Ozon Логистики.",
+      yandexDeliveryPaidOnReceipt:
+        "Доставку вы оплачиваете Яндексу при получении — в сумму заказа она не входит.",
+      shippingOnReceipt: "при получении",
       wbManualDeliveryHint:
         "Отправка вручную через ПВЗ Wildberries. Стоимость ориентировочная (оценка по Яндекс Доставке — у WB нет публичного API).",
       wbPickupHint:
@@ -1623,7 +1629,7 @@ export const DICT: Record<Locale, Branch> = {
       s1t: "Обработка",
       s1b: "Отправка в течение 24 часов после подтверждения заказа. Нестандартные запросы могут занять больше времени.",
       s2t: "Доставка",
-      s2b: "Способы появляются на checkout по адресу. Стоимость зависит от региона, перевозчика и состава заказа. Доступны самовывоз, Ozon и Яндекс Доставка.",
+      s2b: "Способы появляются на checkout по адресу. Стоимость зависит от региона, перевозчика и состава заказа. Доступны самовывоз, Ozon и Яндекс Доставка. Доставку Яндекса вы оплачиваете Яндексу при получении — в сумму заказа она не входит.",
       s3t: "Оплата",
       s3b: "Онлайн-оплата на сайте не списывается. После оформления заказа менеджер свяжется и согласует способ оплаты. Счёт для юридических лиц — по запросу.",
       s4t: "Возврат",

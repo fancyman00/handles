@@ -40,11 +40,6 @@ const MAX_BAR_H = 56;
 const HOLE_DIA_MM = 5;
 const DEFAULT_WIDTH_MM = 17;
 
-/** LORA has softly rounded ends, CADO is cut square. */
-export type EndStyle = "rounded" | "straight";
-
-const END_RADIUS: Record<EndStyle, number> = { rounded: 0.34, straight: 0.06 };
-
 type DiagramProps = {
   entry: HandleMountingEntry;
   /** Handle width (the short side of the face), mm. */
@@ -54,7 +49,6 @@ type DiagramProps = {
    * is scaled against, so a 146 bar really is drawn shorter than a 1180 one.
    */
   maxLengthMm?: number;
-  endStyle?: EndStyle;
   className?: string;
 };
 
@@ -62,7 +56,6 @@ export function MountingDiagram({
   entry,
   widthMm,
   maxLengthMm,
-  endStyle = "rounded",
   className = "",
 }: DiagramProps) {
   const { t } = useI18n();
@@ -85,7 +78,6 @@ export function MountingDiagram({
   );
   const barY0 = BAR_CY - barH / 2;
   const barY1 = BAR_CY + barH / 2;
-  const radius = barH * END_RADIUS[endStyle];
 
   const holes = holePositionsMm(entry);
   const holeXs = holes.map(toX);
@@ -203,7 +195,6 @@ export function MountingDiagram({
           y={barY0}
           width={barX1 - BAR_X0}
           height={barH}
-          rx={radius}
           className="fill-[color:var(--color-ink-2)] stroke-[color:var(--color-bone-2)]"
           strokeWidth="1.5"
         />
@@ -323,7 +314,6 @@ type ExplorerProps = {
   entries?: HandleMountingEntry[];
   sizesMm?: number[];
   widthMm?: number;
-  endStyle?: EndStyle;
   initialMm?: number;
   className?: string;
 };
@@ -333,7 +323,6 @@ export function MountingExplorer({
   entries,
   sizesMm,
   widthMm,
-  endStyle,
   initialMm,
   className = "",
 }: ExplorerProps) {
@@ -383,7 +372,6 @@ export function MountingExplorer({
         entry={active}
         widthMm={widthMm}
         maxLengthMm={maxLengthMm}
-        endStyle={endStyle}
         className="mt-6"
       />
     </div>

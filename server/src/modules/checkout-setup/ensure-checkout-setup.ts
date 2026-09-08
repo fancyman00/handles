@@ -72,8 +72,12 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
 
   const providers = await fulfillment.listFulfillmentProviders({}, { take: 50 })
   const providerIds = providers.map((row) => row.id)
+  // "manual-carrier_manual-carrier" also contains "manual", and picking it here
+  // would hand Medusa's negotiated option to a provider that rejects it.
   const manualProviderId =
-    providerIds.find((id) => id.includes("manual")) ?? "manual_manual"
+    providerIds.find((id) => id === "manual_manual") ??
+    providerIds.find((id) => id.startsWith("manual_")) ??
+    "manual_manual"
   const yandexProviderId = providerIds.find((id) => id.includes("yandex"))
   const ozonProviderId = providerIds.find((id) => id.includes("ozon"))
   const manualCarrierProviderId = providerIds.find((id) =>

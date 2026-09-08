@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import { CartMoney } from "@/components/cart/CartMoney";
 import { getMyOrder, orderDestination, type CabinetOrder } from "@/lib/account/orders";
 import { Notice, ghostButtonClass } from "./ui";
+import { DeliveryStatus } from "./DeliveryStatus";
 
 export function OrderCard({
   orderId,
@@ -53,9 +54,11 @@ export function OrderCard({
               {t("account.orderNumber")} #{order.display_id}
             </h2>
             <span className="rounded-[2px] border border-[color:var(--color-ink-3)] px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)]">
-              {order.status}
+              {order.delivery?.stage_label ?? order.status}
             </span>
           </div>
+
+          {order.delivery && <DeliveryStatus delivery={order.delivery} />}
 
           <div className="border border-[color:var(--color-ink-3)]">
             <p className="border-b border-[color:var(--color-ink-3)] px-4 py-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
