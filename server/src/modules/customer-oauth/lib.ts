@@ -98,12 +98,17 @@ function oauthRedirectUri(provider: OAuthProvider): string {
   return `${base}/account/oauth/${provider}`
 }
 
+/**
+ * Yandex ID. The app must carry the `login:email` permission, otherwise the
+ * profile comes back without an address and the Cabinet stays gated behind the
+ * add-your-email step.
+ */
 async function resolveYandex(code: string): Promise<ResolvedIdentity> {
-  const clientId = process.env.YANDEX_OAUTH_CLIENT_ID
-  const clientSecret = process.env.YANDEX_OAUTH_CLIENT_SECRET
+  const clientId = process.env.YANDEX_OAUTH_CLIENT_ID?.trim()
+  const clientSecret = process.env.YANDEX_OAUTH_CLIENT_SECRET?.trim()
   if (!clientId || !clientSecret) throw new Error("Yandex OAuth is not configured")
 
-  const tokenRes = await fetch("https://oauth.yandex.ru/token", {
+  const tokenRes = (await fetch("https://oauth.yandex.ru/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -112,15 +117,31 @@ async function resolveYandex(code: string): Promise<ResolvedIdentity> {
       client_id: clientId,
       client_secret: clientSecret,
     }),
-  }).then((r) => r.json() as any)
+  }).then((r) => r.json())) as any
 
-  const info = await fetch("https://login.yandex.ru/info?format=json", {
+  if (!tokenRes?.access_token) {
+    throw new Error(
+      `Yandex sign-in failed: ${
+        tokenRes?.error_description || tokenRes?.error || "no access_token"
+      }`
+    )
+  }
+
+  const info = (await fetch("https://login.yandex.ru/info?format=json", {
     headers: { Authorization: `OAuth ${tokenRes.access_token}` },
-  }).then((r) => r.json() as any)
+  }).then((r) => r.json())) as any
+
+  // Without an id every failed exchange would collapse onto one "yandex:undefined"
+  // identity — and hand the next visitor somebody else's Cabinet.
+  if (!info?.id) throw new Error("Yandex sign-in returned no user id")
+
+  const email =
+    (info.default_email as string | undefined) ??
+    (Array.isArray(info.emails) ? (info.emails[0] as string | undefined) : undefined)
 
   return {
     providerUserId: `yandex:${info.id}`,
-    email: (info.default_email as string | undefined)?.toLowerCase() ?? null,
+    email: email ? email.toLowerCase() : null,
   }
 }
 
