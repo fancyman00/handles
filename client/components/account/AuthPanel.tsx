@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth/context";
 import { useI18n } from "@/lib/i18n/provider";
 import { formatRuPhoneInput } from "@/lib/ru-phone";
 import { Field, Notice, inputClass, primaryButtonClass, ghostButtonClass } from "./ui";
-import { authorizeUrl, providerConfigured } from "@/lib/account/oauth";
+import { providerConfigured, startProviderAuth } from "@/lib/account/oauth";
 
 type Mode = "signin" | "register";
 
@@ -173,14 +173,22 @@ export function AuthPanel({ onDone }: { onDone?: () => void }) {
             {t("account.orContinue")}
           </p>
           {providerConfigured("yandex") && (
-            <a href={authorizeUrl("yandex")} className={`${ghostButtonClass} block text-center`}>
+            <button
+              type="button"
+              onClick={() => startProviderAuth("yandex")}
+              className={`${ghostButtonClass} block w-full text-center`}
+            >
               {t("account.continueYandex")}
-            </a>
+            </button>
           )}
           {providerConfigured("vk") && (
-            <a href={authorizeUrl("vk")} className={`${ghostButtonClass} block text-center`}>
+            <button
+              type="button"
+              onClick={() => startProviderAuth("vk")}
+              className={`${ghostButtonClass} block w-full text-center`}
+            >
               {t("account.continueVk")}
-            </a>
+            </button>
           )}
         </div>
       )}

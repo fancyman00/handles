@@ -17,6 +17,44 @@ export type ResolvedIdentity = {
   email: string | null
 }
 
+/**
+ * What the storefront hands back from a provider redirect. VK ID (OAuth 2.1)
+ * needs the PKCE verifier and the `device_id` it returned alongside the code;
+ * Yandex only needs the code.
+ */
+export type ProviderExchange = {
+  code: string
+  codeVerifier?: string
+  deviceId?: string
+  state?: string
+}
+
+/**
+ * Pull the redirect payload off a request. VK ID also returns `device_id`, and
+ * the storefront adds the PKCE `code_verifier` it kept for this attempt.
+ */
+export function readExchange(req: {
+  body?: unknown
+  query?: Record<string, unknown>
+}): ProviderExchange | null {
+  const body = (req.body ?? {}) as Record<string, unknown>
+  const query = (req.query ?? {}) as Record<string, unknown>
+  const pick = (snake: string, camel: string) =>
+    (body[snake] as string | undefined) ??
+    (body[camel] as string | undefined) ??
+    (query[snake] as string | undefined) ??
+    (query[camel] as string | undefined)
+
+  const code = pick("code", "code")
+  if (!code) return null
+  return {
+    code,
+    codeVerifier: pick("code_verifier", "codeVerifier"),
+    deviceId: pick("device_id", "deviceId"),
+    state: pick("state", "state"),
+  }
+}
+
 function testModeEnabled(): boolean {
   return process.env.AUTH_TEST_PROVIDER_ENABLED === "true"
 }
@@ -29,11 +67,11 @@ function testModeEnabled(): boolean {
  */
 export async function resolveProviderIdentity(
   provider: OAuthProvider,
-  code: string
+  exchange: ProviderExchange
 ): Promise<ResolvedIdentity> {
   if (testModeEnabled()) {
     const decoded = JSON.parse(
-      Buffer.from(code, "base64url").toString("utf8")
+      Buffer.from(exchange.code, "base64url").toString("utf8")
     ) as { sub?: string; email?: string | null }
     if (!decoded.sub) {
       throw new Error("Test code missing sub")
@@ -44,8 +82,20 @@ export async function resolveProviderIdentity(
     }
   }
 
-  if (provider === "yandex") return resolveYandex(code)
-  return resolveVk(code)
+  if (provider === "yandex") return resolveYandex(exchange.code)
+  return resolveVk(exchange)
+}
+
+/** Where the provider sends the browser back; must match the app settings. */
+function oauthRedirectUri(provider: OAuthProvider): string {
+  const explicit =
+    provider === "vk"
+      ? process.env.VK_OAUTH_REDIRECT_URI
+      : process.env.YANDEX_OAUTH_REDIRECT_URI
+  if (explicit?.trim()) return explicit.trim()
+  const base =
+    process.env.STOREFRONT_URL?.replace(/\/$/, "") || "http://localhost:3000"
+  return `${base}/account/oauth/${provider}`
 }
 
 async function resolveYandex(code: string): Promise<ResolvedIdentity> {
@@ -74,19 +124,61 @@ async function resolveYandex(code: string): Promise<ResolvedIdentity> {
   }
 }
 
-async function resolveVk(code: string): Promise<ResolvedIdentity> {
-  const clientId = process.env.VK_OAUTH_CLIENT_ID
-  const clientSecret = process.env.VK_OAUTH_CLIENT_SECRET
-  const redirectUri = process.env.VK_OAUTH_REDIRECT_URI
-  if (!clientId || !clientSecret) throw new Error("VK OAuth is not configured")
+/**
+ * VK ID (OAuth 2.1 + PKCE). The legacy `oauth.vk.com/access_token` flow was
+ * retired, so we exchange at `id.vk.com/oauth2/auth` using the `device_id` and
+ * `code_verifier` the storefront carried through the redirect, then read the
+ * profile — the only place VK returns an email.
+ */
+async function resolveVk(exchange: ProviderExchange): Promise<ResolvedIdentity> {
+  const clientId = process.env.VK_OAUTH_CLIENT_ID?.trim()
+  // VK ID public clients authenticate with PKCE alone; a secret is optional.
+  const clientSecret = process.env.VK_OAUTH_CLIENT_SECRET?.trim()
+  if (!clientId) throw new Error("VK OAuth is not configured")
+  if (!exchange.codeVerifier || !exchange.deviceId) {
+    throw new Error("VK sign-in is missing device_id or code_verifier")
+  }
 
-  const tokenRes = await fetch(
-    `https://oauth.vk.com/access_token?client_id=${clientId}&client_secret=${clientSecret}&redirect_uri=${redirectUri}&code=${code}`
-  ).then((r) => r.json() as any)
+  const body = new URLSearchParams({
+    grant_type: "authorization_code",
+    code: exchange.code,
+    code_verifier: exchange.codeVerifier,
+    client_id: clientId,
+    device_id: exchange.deviceId,
+    redirect_uri: oauthRedirectUri("vk"),
+  })
+  if (exchange.state) body.set("state", exchange.state)
+  if (clientSecret) body.set("client_secret", clientSecret)
 
+  const tokenRes = (await fetch("https://id.vk.com/oauth2/auth", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+  }).then((r) => r.json())) as any
+
+  if (!tokenRes?.access_token) {
+    throw new Error(
+      `VK sign-in failed: ${tokenRes?.error_description || tokenRes?.error || "no access_token"}`
+    )
+  }
+
+  const infoRes = (await fetch("https://id.vk.com/oauth2/user_info", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: clientId,
+      access_token: tokenRes.access_token,
+    }),
+  }).then((r) => r.json())) as any
+
+  const user = infoRes?.user ?? {}
+  const userId = user.user_id ?? tokenRes.user_id
+  if (!userId) throw new Error("VK sign-in returned no user id")
+
+  const email = (user.email ?? tokenRes.email) as string | undefined
   return {
-    providerUserId: `vk:${tokenRes.user_id}`,
-    email: (tokenRes.email as string | undefined)?.toLowerCase() ?? null,
+    providerUserId: `vk:${userId}`,
+    email: email ? email.toLowerCase() : null,
   }
 }
 
@@ -153,9 +245,9 @@ export function cabinetOpen(customer: { email?: string | null }): boolean {
 export async function signInWithProvider(
   container: MedusaContainer,
   provider: OAuthProvider,
-  code: string
+  exchange: ProviderExchange
 ): Promise<{ token: string; customerId: string; cabinetOpen: boolean }> {
-  const identity = await resolveProviderIdentity(provider, code)
+  const identity = await resolveProviderIdentity(provider, exchange)
   const oauth: any = container.resolve(CUSTOMER_OAUTH_MODULE)
   const customerModule: any = container.resolve(Modules.CUSTOMER)
 
@@ -262,9 +354,9 @@ export async function bindProvider(
   container: MedusaContainer,
   customerId: string,
   provider: OAuthProvider,
-  code: string
+  exchange: ProviderExchange
 ): Promise<{ ok: true } | { ok: false; status: number; message: string }> {
-  const identity = await resolveProviderIdentity(provider, code)
+  const identity = await resolveProviderIdentity(provider, exchange)
   const oauth: any = container.resolve(CUSTOMER_OAUTH_MODULE)
 
   const [existing] = await oauth.listSignInMethods(

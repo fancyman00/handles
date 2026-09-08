@@ -6,6 +6,7 @@ import {
   bindProvider,
   unbindProvider,
   type OAuthProvider,
+  readExchange,
 } from "../../../../../../modules/customer-oauth/lib"
 
 const PROVIDERS = new Set(["yandex", "vk"])
@@ -23,12 +24,12 @@ export async function POST(
   if (!PROVIDERS.has(provider)) {
     return res.status(404).json({ message: "Unknown provider" })
   }
-  const code = (req.body as { code?: string })?.code
-  if (!code) {
+  const exchange = readExchange(req)
+  if (!exchange) {
     return res.status(400).json({ message: "Missing code" })
   }
 
-  const result = await bindProvider(req.scope, customerId, provider, code)
+  const result = await bindProvider(req.scope, customerId, provider, exchange)
   if (!result.ok) {
     return res.status(result.status).json({ message: result.message })
   }

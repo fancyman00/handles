@@ -81,6 +81,11 @@ const ozonDeliveryEnabled = enabledOrAuto(
   Boolean(process.env.OZON_CLIENT_ID?.trim() && process.env.OZON_API_KEY?.trim())
 )
 
+const smtpHost = process.env.SMTP_HOST?.trim()
+const smtpFrom = process.env.SMTP_FROM?.trim()
+/** E-mail goes out only with a configured mailbox; otherwise links are logged. */
+const smtpEnabled = Boolean(smtpHost && smtpFrom)
+
 const databaseUrl = process.env.DATABASE_URL ?? ""
 const disableDbSsl =
   process.env.PGSSLMODE === "disable" ||
@@ -236,6 +241,33 @@ export default defineConfig({
         ],
       },
     },
+    ...(smtpEnabled
+      ? [
+          {
+            resolve: "@medusajs/medusa/notification",
+            options: {
+              providers: [
+                {
+                  resolve: "./src/modules/smtp-notification",
+                  id: "smtp",
+                  options: {
+                    channels: ["email"],
+                    host: smtpHost,
+                    port: Number(process.env.SMTP_PORT || 465),
+                    secure: process.env.SMTP_SECURE
+                      ? process.env.SMTP_SECURE === "true"
+                      : undefined,
+                    user: process.env.SMTP_USER,
+                    pass: process.env.SMTP_PASSWORD,
+                    from: smtpFrom,
+                    timeoutMs: Number(process.env.SMTP_TIMEOUT_MS || 15000),
+                  },
+                },
+              ],
+            },
+          },
+        ]
+      : []),
     {
       resolve: "@medusajs/medusa/file",
       options: {

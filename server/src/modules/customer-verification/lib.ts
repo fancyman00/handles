@@ -38,9 +38,9 @@ export async function createVerificationToken(
 }
 
 /**
- * Deliver the confirmation link. A production notification provider slots in
- * here; with none configured we log the link (local/dev) and hand it back so
- * the storefront and tests can proceed.
+ * Deliver the confirmation link over the Notification module (SMTP). Without a
+ * mailbox configured the module is absent, so we fall back to logging the link
+ * — which keeps local runs and the integration tests working.
  */
 export async function sendVerificationLink(
   container: MedusaContainer,
@@ -48,11 +48,61 @@ export async function sendVerificationLink(
 ): Promise<{ devLink?: string }> {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const link = verificationLink(input.token)
-  logger.info(
-    `Email ${input.kind} link for ${input.email}: ${link}`
-  )
+
+  await sendEmail(container, {
+    to: input.email,
+    template:
+      input.kind === "change"
+        ? "customer-email-change"
+        : "customer-email-verify",
+    data: { link },
+  })
+
+  logger.info(`Email ${input.kind} link for ${input.email}: ${link}`)
   const exposeLink = process.env.NODE_ENV !== "production"
   return exposeLink ? { devLink: link } : {}
+}
+
+/**
+ * Hand one letter to the Notification module. A missing module (no SMTP
+ * configured) or a transport error never fails the caller's request — the
+ * customer keeps their token and can ask for a resend.
+ */
+export async function sendEmail(
+  container: MedusaContainer,
+  input: { to: string; template: string; data: Record<string, unknown> }
+): Promise<boolean> {
+  // No mailbox configured → the Notification module has no email provider, so
+  // skip the (guaranteed-failing) send and leave the link in the log.
+  if (!process.env.SMTP_HOST?.trim() || !process.env.SMTP_FROM?.trim()) {
+    return false
+  }
+
+  const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
+  let notification: any
+  try {
+    notification = container.resolve(Modules.NOTIFICATION)
+  } catch {
+    return false
+  }
+  if (!notification) return false
+
+  try {
+    await notification.createNotifications({
+      to: input.to,
+      channel: "email",
+      template: input.template,
+      data: input.data,
+    })
+    return true
+  } catch (e) {
+    logger.error(
+      `Failed to send "${input.template}" to ${input.to}: ${
+        e instanceof Error ? e.message : e
+      }`
+    )
+    return false
+  }
 }
 
 /**

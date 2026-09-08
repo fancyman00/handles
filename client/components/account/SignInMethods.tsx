@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import {
-  authorizeUrl,
+  startProviderAuth,
   fetchSignInMethods,
   providerConfigured,
   unbindProvider,
@@ -88,12 +88,13 @@ export function SignInMethods() {
                   {t("account.unbind")}
                 </button>
               ) : providerConfigured(provider) ? (
-                <a
-                  href={authorizeUrl(provider, true)}
+                <button
+                  type="button"
+                  onClick={() => startProviderAuth(provider, true)}
                   className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-brass)] hover:opacity-80"
                 >
                   {t("account.bind")}
-                </a>
+                </button>
               ) : (
                 <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
                   —

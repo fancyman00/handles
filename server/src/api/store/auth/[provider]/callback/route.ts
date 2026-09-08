@@ -3,6 +3,7 @@ import type {
   MedusaResponse,
 } from "@medusajs/framework/http"
 import {
+  readExchange,
   signInWithProvider,
   type OAuthProvider,
 } from "../../../../../modules/customer-oauth/lib"
@@ -21,15 +22,13 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     return res.status(404).json({ message: "Unknown provider" })
   }
 
-  const code =
-    (req.body as { code?: string })?.code ??
-    (req.query.code as string | undefined)
-  if (!code) {
+  const exchange = readExchange(req)
+  if (!exchange) {
     return res.status(400).json({ message: "Missing code" })
   }
 
   try {
-    const result = await signInWithProvider(req.scope, provider, code)
+    const result = await signInWithProvider(req.scope, provider, exchange)
     return res.json({
       token: result.token,
       customer_id: result.customerId,
@@ -41,3 +40,4 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       .json({ message: e instanceof Error ? e.message : "Sign-in failed" })
   }
 }
+

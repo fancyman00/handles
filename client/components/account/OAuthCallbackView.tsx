@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth/context";
 import { useI18n } from "@/lib/i18n/provider";
 import {
   bindProvider,
+  clearPkceVerifier,
   completeProviderSignIn,
   type OAuthProvider,
 } from "@/lib/account/oauth";
@@ -35,22 +36,30 @@ export function OAuthCallbackView({ provider }: { provider: string }) {
       return;
     }
     const p = provider as OAuthProvider;
+    // VK ID returns the device the code was issued for; it is part of the swap.
+    const exchange = {
+      code,
+      deviceId: params.get("device_id"),
+      state: mode,
+    };
 
     (async () => {
       try {
         if (signedIn && mode === "bind") {
-          const res = await bindProvider(p, code);
+          const res = await bindProvider(p, exchange);
           if (!res.ok) {
             setState("error");
             return;
           }
         } else {
-          await completeProviderSignIn(p, code);
+          await completeProviderSignIn(p, exchange);
           await refresh();
         }
         router.replace("/account");
       } catch {
         setState("error");
+      } finally {
+        clearPkceVerifier();
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps

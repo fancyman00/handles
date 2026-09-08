@@ -75,3 +75,29 @@ MOYSKLAD_LOGIN=
 MOYSKLAD_PASSWORD=
 MOYSKLAD_SKU_FIELD=code
 MOYSKLAD_TIMEOUT_MS=10000
+
+# --- Transactional e-mail (SMTP) ---
+# Without SMTP_HOST + SMTP_FROM no letters are sent; links only go to the log.
+# Yandex 360: smtp.yandex.ru:465, user = full mailbox address, pass = app password.
+SMTP_HOST=
+SMTP_PORT=465
+# Leave blank to infer: implicit TLS on 465, STARTTLS otherwise.
+SMTP_SECURE=
+SMTP_USER=
+SMTP_PASSWORD=
+# Must be a mailbox the SMTP account is allowed to send as.
+SMTP_FROM=ЛОНСО <no-reply@xn--k1aecbo.xn--p1ai>
+SMTP_TIMEOUT_MS=15000
+EMAIL_BRAND_NAME=ЛОНСО
+
+# --- Sign-in providers (Yandex ID / VK ID) ---
+# The CLIENT_IDs are also baked into the storefront build; leaving one blank
+# hides that provider's button.
+YANDEX_OAUTH_CLIENT_ID=
+YANDEX_OAUTH_CLIENT_SECRET=
+YANDEX_OAUTH_REDIRECT_URI=
+# VK ID (OAuth 2.1 + PKCE). The secret is optional for a public client.
+VK_OAUTH_CLIENT_ID=
+VK_OAUTH_CLIENT_SECRET=
+# Must match the Trusted Redirect URL in the VK ID app settings exactly.
+VK_OAUTH_REDIRECT_URI=https://xn--k1aecbo.xn--p1ai/account/oauth/vk

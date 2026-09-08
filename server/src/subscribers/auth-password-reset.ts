@@ -1,9 +1,10 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { sendEmail } from "../modules/customer-verification/lib"
 
 /**
- * Turn the framework's `auth.password_reset` event into a reset link. A
- * production notification provider slots in here; locally we log it.
+ * Turn the framework's `auth.password_reset` event into a reset link and mail
+ * it out. Without SMTP configured the link is only logged (local/dev).
  */
 export default async function passwordResetHandler({
   event,
@@ -17,6 +18,13 @@ export default async function passwordResetHandler({
   const link = `${base}/account/reset?token=${event.data.token}&email=${encodeURIComponent(
     event.data.entity_id
   )}`
+
+  await sendEmail(container, {
+    to: event.data.entity_id,
+    template: "customer-password-reset",
+    data: { link },
+  })
+
   logger.info(`Password reset link for ${event.data.entity_id}: ${link}`)
 }
 
