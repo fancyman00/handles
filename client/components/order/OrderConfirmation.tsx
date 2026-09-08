@@ -125,6 +125,10 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
           {t("order.emailSent", { email: order.email })}
         </p>
       )}
+      {/* The order is placed, not paid — the next move is the manager's. */}
+      <p className="mt-6 max-w-lg rounded-[2px] border border-[color:var(--color-brass)]/30 bg-[color:var(--color-brass)]/5 px-4 py-3 text-left font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)]">
+        {t("order.managerNext")}
+      </p>
       <Link
         href="/catalog"
         className="mt-10 inline-flex rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-brass-deep)]"

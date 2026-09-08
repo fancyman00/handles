@@ -76,7 +76,11 @@ export function Nav() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <LocaleSwitcher compact />
-          <AccountLink className="hidden sm:inline-flex" />
+          {/* `cn` is plain clsx, so a `hidden` passed down here would lose to the
+              component's own `inline-flex`. Hide it from the outside instead. */}
+          <span className="hidden sm:contents">
+            <AccountLink />
+          </span>
           <BagLink />
           <button
             type="button"
@@ -93,7 +97,7 @@ export function Nav() {
       </div>
 
       {open && (
-        <nav className="mx-4 mt-2 rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]/95 px-5 py-4 backdrop-blur md:hidden">
+        <nav className="mx-4 mt-2 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]/95 px-5 py-4 backdrop-blur md:hidden">
           <Link
             href="/catalog"
             onClick={() => setOpen(false)}

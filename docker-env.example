@@ -88,6 +88,8 @@ SMTP_PASSWORD=
 # Must be a mailbox the SMTP account is allowed to send as.
 SMTP_FROM=ЛОНСО <no-reply@xn--k1aecbo.xn--p1ai>
 SMTP_TIMEOUT_MS=15000
+# Where the shop copy of each new order goes. Blank falls back to SMTP_USER.
+ORDER_NOTIFICATION_EMAIL=
 EMAIL_BRAND_NAME=ЛОНСО
 
 # --- Sign-in providers (Yandex ID / VK ID) ---

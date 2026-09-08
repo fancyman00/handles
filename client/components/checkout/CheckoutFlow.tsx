@@ -719,7 +719,7 @@ export function CheckoutFlow() {
           {t("checkout.backToCart")}
         </Link>
 
-        <nav className="mb-10 flex gap-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em]">
+        <nav className="mb-10 flex flex-wrap gap-x-5 gap-y-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] sm:gap-x-6 sm:tracking-[0.25em]">
           <StepLabel n={1} active={step >= 1} label={t("checkout.stepContact")} />
           <StepLabel n={2} active={step >= 2} label={t("checkout.stepShipping")} />
           <StepLabel n={3} active={step >= 3} label={t("checkout.stepPayment")} />
@@ -810,13 +810,13 @@ export function CheckoutFlow() {
                     <li key={opt.id}>
                       <label
                         className={cn(
-                          "flex cursor-pointer items-center justify-between gap-3 rounded-[2px] border px-4 py-3 transition",
+                          "flex cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[2px] border px-4 py-3 transition",
                           selectedShipping === opt.id
                             ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/5"
                             : "border-[color:var(--color-ink-3)] hover:border-[color:var(--color-brass)]/50"
                         )}
                       >
-                        <span className="flex items-center gap-3">
+                        <span className="flex min-w-0 items-center gap-3">
                           <input
                             type="radio"
                             name="shipping"
@@ -834,7 +834,7 @@ export function CheckoutFlow() {
                             {shippingOptionLabel(opt)}
                           </span>
                         </span>
-                        <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.15em] text-[color:var(--color-mute)]">
+                        <span className="ml-auto shrink-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.15em] text-[color:var(--color-mute)]">
                           {opt.id === selectedShipping && quotingDelivery
                             ? t("checkout.deliveryQuoting")
                             : opt.price_type === "calculated" &&
@@ -1003,11 +1003,16 @@ export function CheckoutFlow() {
                 ) : null}
               </p>
             ) : null}
-            <div className="flex gap-3">
+            {/* The logistics step takes no money — say so before the buyer
+                worries about where the card form is. */}
+            <p className="rounded-[2px] border border-[color:var(--color-brass)]/30 bg-[color:var(--color-brass)]/5 px-4 py-3 text-sm leading-relaxed text-[color:var(--color-bone-2)]">
+              {t("checkout.paymentLaterHint")}
+            </p>
+            <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row">
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="mt-4 flex-1 rounded-[2px] border border-[color:var(--color-ink-3)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)]"
+                className="w-full rounded-[2px] border border-[color:var(--color-ink-3)] py-4 sm:flex-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)]"
               >
                 ← {t("checkout.stepContact")}
               </button>
@@ -1021,7 +1026,7 @@ export function CheckoutFlow() {
                   (needsWbPickup &&
                     (!wbPickupAddress.trim() || !form.city.trim()))
                 }
-                className="mt-4 flex-[2] rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
+                className="w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 sm:flex-[2] font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
               >
                 {quotingDelivery
                   ? t("checkout.deliveryQuoting")
@@ -1039,18 +1044,18 @@ export function CheckoutFlow() {
             <p className="text-sm text-[color:var(--color-bone-2)]">
               {t("checkout.manualHint")}
             </p>
-            <div className="flex gap-3">
+            <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row">
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="mt-4 flex-1 rounded-[2px] border border-[color:var(--color-ink-3)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)]"
+                className="w-full rounded-[2px] border border-[color:var(--color-ink-3)] py-4 sm:flex-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)]"
               >
                 ← {t("checkout.stepShipping")}
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-4 flex-[2] rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
+                className="w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 sm:flex-[2] font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
               >
                 {loading ? t("checkout.placing") : t("checkout.placeOrder")}
               </button>

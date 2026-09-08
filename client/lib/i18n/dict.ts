@@ -469,7 +469,7 @@ export const DICT: Record<Locale, Branch> = {
       title: "Checkout",
       stepContact: "Contact",
       stepShipping: "Delivery",
-      stepPayment: "Payment",
+      stepPayment: "Confirmation",
       email: "Email",
       firstName: "First name",
       lastName: "Last name",
@@ -488,10 +488,12 @@ export const DICT: Record<Locale, Branch> = {
       shippingCalculated: "Calculated at selection",
       shippingFree: "Free",
       noShipping: "No shipping options for this address. Check region setup in Medusa.",
-      paymentMethod: "Payment method",
+      paymentMethod: "Confirm the order",
       noPayment: "Could not start payment. Place the order again, or contact us.",
       manualHint:
         "Payment is processed by our manager. After you place the order, we will email you contact details for coordination.",
+      paymentLaterHint:
+        "Nothing is charged here. Pick the carrier and the pickup point — our manager will then contact you to confirm the order and arrange payment.",
       yandexPayHint: "You will be redirected to the secure Yandex Pay checkout.",
       yandexPickup: "Yandex Delivery pickup point",
       yandexPickupHint: "Choose a pickup point in your city. Delivery price is calculated after selection.",
@@ -562,6 +564,8 @@ export const DICT: Record<Locale, Branch> = {
       thanks: "Thank you. We have received your order.",
       number: "Order",
       emailSent: "A confirmation will be sent to {email}.",
+      managerNext:
+        "The order is not paid yet. Our manager will contact you to confirm the pickup point and send payment details.",
       continue: "Continue shopping",
       notFound: "Order not found",
       loading: "Loading order…",
@@ -1355,7 +1359,7 @@ export const DICT: Record<Locale, Branch> = {
       title: "Оформление",
       stepContact: "Контакты",
       stepShipping: "Доставка",
-      stepPayment: "Оплата",
+      stepPayment: "Подтверждение",
       email: "Email",
       firstName: "Имя",
       lastName: "Фамилия",
@@ -1373,10 +1377,12 @@ export const DICT: Record<Locale, Branch> = {
       shippingCalculated: "Цена после выбора",
       shippingFree: "Бесплатно",
       noShipping: "Нет вариантов доставки. Проверьте регион в Medusa.",
-      paymentMethod: "Способ оплаты",
+      paymentMethod: "Подтверждение заказа",
       noPayment: "Не удалось начать оплату. Оформите заказ ещё раз или напишите нам.",
       manualHint:
         "Оплата осуществляется через менеджера. После оформления заказа мы отправим письмо с контактами для согласования.",
+      paymentLaterHint:
+        "Здесь ничего не списывается. Выберите перевозчика и пункт выдачи — дальше менеджер свяжется с вами, подтвердит заказ и согласует оплату.",
       yandexPayHint: "После нажатия вы перейдёте на защищённую страницу Яндекс Пэй.",
       yandexPickup: "Пункт выдачи Яндекс Доставки",
       yandexPickupHint:
@@ -1446,6 +1452,8 @@ export const DICT: Record<Locale, Branch> = {
       thanks: "Спасибо. Мы получили ваш заказ.",
       number: "Заказ",
       emailSent: "Подтверждение отправим на {email}.",
+      managerNext:
+        "Заказ ещё не оплачен. Менеджер свяжется с вами, подтвердит пункт выдачи и пришлёт реквизиты для оплаты.",
       continue: "Продолжить покупки",
       notFound: "Заказ не найден",
       loading: "Загрузка заказа…",

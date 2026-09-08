@@ -29,6 +29,127 @@ function layout(heading: string, body: string, link: string, cta: string): strin
 </body></html>`
 }
 
+type OrderLine = { title: string; subtitle?: string; quantity: number; total: number }
+
+function formatMoney(amount: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat("ru-RU", {
+      style: "currency",
+      currency: currency.toUpperCase(),
+      maximumFractionDigits: 0,
+    }).format(amount)
+  } catch {
+    // An unknown currency code must not cost the customer their receipt.
+    return `${Math.round(amount)} ${currency.toUpperCase()}`
+  }
+}
+
+/** Receipt layout: the same frame as `layout`, with a line-item table. */
+function orderLayout(input: {
+  heading: string
+  intro: string
+  lines: OrderLine[]
+  currency: string
+  shipping: { label: string; amount: number | null } | null
+  address: string
+  total: number
+  link: string
+  cta: string
+}): string {
+  const rows = input.lines
+    .map(
+      (line) => `<tr>
+        <td style="padding:8px 0;border-bottom:1px solid #f0ede8;font-size:14px">${escapeHtml(
+          line.title
+        )}${
+          line.subtitle
+            ? `<br><span style="font-size:12px;color:#8a8279">${escapeHtml(line.subtitle)}</span>`
+            : ""
+        }</td>
+        <td style="padding:8px 0;border-bottom:1px solid #f0ede8;font-size:14px;text-align:right;white-space:nowrap;color:#4a453f">${
+          line.quantity
+        } × ${escapeHtml(formatMoney(line.total / Math.max(1, line.quantity), input.currency))}</td>
+      </tr>`
+    )
+    .join("")
+
+  const shippingRow = input.shipping
+    ? `<tr><td style="padding:8px 0;font-size:14px;color:#4a453f">${escapeHtml(
+        input.shipping.label
+      )}</td><td style="padding:8px 0;font-size:14px;text-align:right;white-space:nowrap;color:#4a453f">${escapeHtml(
+        input.shipping.amount == null
+          ? "по тарифу"
+          : formatMoney(input.shipping.amount, input.currency)
+      )}</td></tr>`
+    : ""
+
+  return `<!doctype html>
+<html lang="ru"><body style="margin:0;background:#f4f2ee;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#1c1a17">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #e2ded7">
+    <tr><td style="padding:28px 32px">
+      <p style="margin:0 0 24px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#8a8279">${escapeHtml(
+        BRAND
+      )}</p>
+      <h1 style="margin:0 0 12px;font-size:20px;font-weight:600">${escapeHtml(input.heading)}</h1>
+      <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#4a453f">${escapeHtml(
+        input.intro
+      )}</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px">
+        ${rows}
+        ${shippingRow}
+        <tr><td style="padding:12px 0 0;font-size:15px;font-weight:600">Итого</td><td style="padding:12px 0 0;font-size:15px;font-weight:600;text-align:right;white-space:nowrap">${escapeHtml(
+          formatMoney(input.total, input.currency)
+        )}</td></tr>
+      </table>
+      ${
+        input.address
+          ? `<p style="margin:20px 0 0;font-size:13px;line-height:1.6;color:#8a8279">${escapeHtml(
+              input.address
+            )}</p>`
+          : ""
+      }
+      <p style="margin:24px 0 0"><a href="${escapeHtml(
+        input.link
+      )}" style="display:inline-block;padding:12px 22px;background:#1c1a17;color:#fff;text-decoration:none;font-size:13px;letter-spacing:.12em;text-transform:uppercase">${escapeHtml(
+        input.cta
+      )}</a></p>
+    </td></tr>
+  </table>
+</body></html>`
+}
+
+function orderPlain(input: {
+  heading: string
+  intro: string
+  lines: OrderLine[]
+  currency: string
+  shipping: { label: string; amount: number | null } | null
+  address: string
+  total: number
+  link: string
+}): string {
+  const lines = input.lines
+    .map(
+      (l) =>
+        `- ${l.title}${l.subtitle ? ` (${l.subtitle})` : ""} — ${l.quantity} × ${formatMoney(
+          l.total / Math.max(1, l.quantity),
+          input.currency
+        )}`
+    )
+    .join("\n")
+  const shipping = input.shipping
+    ? `\n${input.shipping.label}: ${
+        input.shipping.amount == null
+          ? "по тарифу"
+          : formatMoney(input.shipping.amount, input.currency)
+      }`
+    : ""
+  return `${input.heading}\n\n${input.intro}\n\n${lines}${shipping}\nИтого: ${formatMoney(
+    input.total,
+    input.currency
+  )}${input.address ? `\n\n${input.address}` : ""}\n\n${input.link}`
+}
+
 /** Build the letter for a template id. Unknown ids fall back to a plain link. */
 export function renderTemplate(
   template: string,
@@ -65,6 +186,35 @@ export function renderTemplate(
         subject: `${BRAND} — сброс пароля`,
         text: `${heading}\n\n${body}\n\n${link}`,
         html: layout(heading, body, link, "Задать новый пароль"),
+      }
+    }
+    case "order-confirmation":
+    case "order-placed-internal": {
+      const internal = template === "order-placed-internal"
+      const displayId = String(data.displayId ?? "")
+      const currency = String(data.currency ?? "RUB")
+      const lines = (Array.isArray(data.lines) ? data.lines : []) as OrderLine[]
+      const shipping = (data.shipping ?? null) as
+        | { label: string; amount: number | null }
+        | null
+      const address = String(data.address ?? "")
+      const total = Number(data.total ?? 0)
+      const heading = internal
+        ? `Новый заказ №${displayId}`
+        : `Заказ №${displayId} принят`
+      const intro = internal
+        ? `${String(data.customer ?? "")} — ${String(data.contact ?? "")}`.trim()
+        : "Заказ принят, оплата пока не произведена. Менеджер свяжется с вами, чтобы подтвердить пункт выдачи и прислать реквизиты для оплаты."
+      const shared = { heading, intro, lines, currency, shipping, address, total, link }
+      return {
+        subject: internal
+          ? `${BRAND} — новый заказ №${displayId}`
+          : `${BRAND} — заказ №${displayId}`,
+        text: orderPlain(shared),
+        html: orderLayout({
+          ...shared,
+          cta: internal ? "Открыть заказ" : "Посмотреть заказ",
+        }),
       }
     }
     default: {

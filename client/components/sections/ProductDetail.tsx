@@ -232,8 +232,9 @@ export function ProductDetail({ handle, allHandles }: Props) {
             ) : null}
           </Reveal>
 
-          {/* Sticky configurator: length → finish → quantity */}
-          <div className="sticky top-24 z-20 mt-8 rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]/95 p-5 backdrop-blur-sm md:p-6">
+          {/* Configurator: length → finish → quantity. Sticky from md up —
+              on one column it would pin over the specs scrolling beneath it. */}
+          <div className="mt-8 md:sticky md:top-24 md:z-20 rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]/95 p-5 backdrop-blur-sm md:p-6">
             <SelectionSteps active="qty" className="mb-6" />
 
             {/* Length picker */}

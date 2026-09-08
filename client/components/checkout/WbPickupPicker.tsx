@@ -64,7 +64,7 @@ export function WbPickupPicker({
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
-            "inline-block font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em]",
+            "inline-flex min-h-[44px] items-center font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em]",
             "text-[color:var(--color-brass)] underline-offset-4 hover:underline"
           )}
         >

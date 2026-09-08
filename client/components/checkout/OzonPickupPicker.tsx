@@ -148,36 +148,43 @@ export function OzonPickupPicker({
             const externalMap = mapsUrl(point);
             return (
               <li key={point.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(point)}
+                {/* The map link is a sibling of the select button, not a child:
+                    an <a> inside a <button> is invalid, and on touch the tap
+                    landed on whichever the browser felt like. */}
+                <div
                   className={cn(
-                    "w-full rounded-[2px] border px-3 py-3 text-left transition",
+                    "rounded-[2px] border transition",
                     active
                       ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/10"
                       : "border-[color:var(--color-ink-3)] hover:border-[color:var(--color-brass)]/50"
                   )}
                 >
-                  <span className="block font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone)]">
-                    {point.name}
-                  </span>
-                  {point.address ? (
-                    <span className="mt-1 block text-xs text-[color:var(--color-mute)]">
-                      {point.address}
+                  <button
+                    type="button"
+                    onClick={() => onSelect(point)}
+                    aria-pressed={active}
+                    className="w-full px-3 pb-2 pt-3 text-left"
+                  >
+                    <span className="block font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone)]">
+                      {point.name}
                     </span>
-                  ) : null}
+                    {point.address ? (
+                      <span className="mt-1 block text-xs text-[color:var(--color-mute)]">
+                        {point.address}
+                      </span>
+                    ) : null}
+                  </button>
                   {externalMap ? (
                     <a
                       href={externalMap}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={(event) => event.stopPropagation()}
-                      className="mt-2 inline-block text-[10px] uppercase tracking-[0.16em] text-[color:var(--color-brass)] underline-offset-2 hover:underline"
+                      className="inline-flex min-h-[44px] items-center px-3 pb-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-[color:var(--color-brass)] underline-offset-2 hover:underline"
                     >
                       {labels.openOnMap ?? "Открыть на карте"}
                     </a>
                   ) : null}
-                </button>
+                </div>
               </li>
             );
           })}
