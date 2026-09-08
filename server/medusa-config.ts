@@ -86,6 +86,9 @@ const smtpFrom = process.env.SMTP_FROM?.trim()
 /** E-mail goes out only with a configured mailbox; otherwise links are logged. */
 const smtpEnabled = Boolean(smtpHost && smtpFrom)
 
+/** Redis is optional in dev; without it Medusa falls back to its in-memory bus. */
+const redisUrl = process.env.REDIS_URL?.trim()
+
 const databaseUrl = process.env.DATABASE_URL ?? ""
 const disableDbSsl =
   process.env.PGSSLMODE === "disable" ||
@@ -129,6 +132,17 @@ export default defineConfig({
     }),
   },
   modules: [
+    // The in-memory bus hands an event to its subscribers inside the request
+    // process and forgets it: a restart between `order.placed` and the
+    // confirmation e-mail loses the letter with no retry. Redis keeps the job.
+    ...(redisUrl
+      ? [
+          {
+            resolve: "@medusajs/medusa/event-bus-redis",
+            options: { redisUrl },
+          },
+        ]
+      : []),
     {
       resolve: "./src/modules/customer-verification",
     },

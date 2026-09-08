@@ -25,6 +25,7 @@
     "@medusajs/cli": "^2.14.1",
     "@medusajs/file": "^2.14.1",
     "@medusajs/file-local": "^2.14.1",
+    "@medusajs/event-bus-redis": "^2.14.1",
     "@medusajs/framework": "^2.14.1",
     "@medusajs/js-sdk": "^2.14.1",
     "@medusajs/medusa": "^2.14.1",
