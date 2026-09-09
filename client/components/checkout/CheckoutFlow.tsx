@@ -22,11 +22,6 @@ import { formatRuPhoneInput, parseRuPhone } from "@/lib/ru-phone";
 
 const LAST_ORDER_KEY = "handles_last_order";
 
-type DeliveryQuotePreview = {
-  amount: number;
-  delivery_days?: number;
-};
-
 type AddressForm = {
   email: string;
   first_name: string;
@@ -93,11 +88,6 @@ export function CheckoutFlow() {
   const [selectedPickupPoint, setSelectedPickupPoint] = useState("");
   const [manualPickupAddress, setManualPickupAddress] = useState("");
   const [savedPickups, setSavedPickups] = useState<SavedPickupPoint[]>([]);
-  const [deliveryQuote, setDeliveryQuote] = useState<DeliveryQuotePreview | null>(
-    null
-  );
-  const [quotingDelivery, setQuotingDelivery] = useState(false);
-  const [quoteError, setQuoteError] = useState<string | null>(null);
   const [paymentProviders, setPaymentProviders] = useState<
     HttpTypes.StorePaymentProvider[]
   >([]);
@@ -168,13 +158,7 @@ export function CheckoutFlow() {
   // carrier that still resolves to a point object from a list.
   const needsPickupPoint = needsYandexPickup;
   const needsManualPickupAddress = needsOzonPickup || needsWbPickup;
-  const needsOzonCourierQuote =
-    isCarrierOption(selectedShippingOption, "ozon") && !needsOzonPickup;
-  // Yandex collects its fee from the recipient, so its tariff is quoted for
-  // information only — the order total never includes it.
   const isYandexOption = isCarrierOption(selectedShippingOption, "yandex");
-  const needsManualQuote =
-    needsOzonPickup || needsWbPickup || needsOzonCourierQuote || isYandexOption;
 
   const activePickupCarrier = needsOzonPickup
     ? "ozon"
@@ -286,113 +270,6 @@ export function CheckoutFlow() {
     };
   }, [ready, resetCart, router, form.email, t]);
 
-  useEffect(() => {
-    if (step !== 2 || !needsManualQuote || !cart?.items?.length) {
-      setDeliveryQuote(null);
-      setQuoteError(null);
-      return;
-    }
-
-    const pickupPoint = pickupPoints.find(
-      (point) => point.id === selectedPickupPoint
-    );
-    const canQuoteManualPickup =
-      needsManualPickupAddress &&
-      Boolean(manualPickupAddress.trim() && form.city.trim());
-    const canQuoteOzonCourier =
-      needsOzonCourierQuote &&
-      Boolean(form.city.trim() && form.address_1.trim());
-    const canQuoteYandex =
-      isYandexOption &&
-      (needsYandexPickup
-        ? Boolean(selectedPickupPoint)
-        : Boolean(form.city.trim() && form.address_1.trim()));
-
-    if (!canQuoteManualPickup && !canQuoteOzonCourier && !canQuoteYandex) {
-      setDeliveryQuote(null);
-      setQuoteError(null);
-      return;
-    }
-
-    let cancelled = false;
-    const timer = window.setTimeout(async () => {
-      setQuotingDelivery(true);
-      setQuoteError(null);
-      try {
-        const quote = isYandexOption
-          ? await quoteDeliveryEstimate({
-              carrier: "yandex",
-              delivery_type: needsYandexPickup ? "pickup" : "courier",
-              pickup_point_id: needsYandexPickup
-                ? selectedPickupPoint
-                : undefined,
-              city: needsYandexPickup ? pickupPoint?.city : form.city,
-              address: needsYandexPickup ? pickupPoint?.address : form.address_1,
-              postal_code: needsYandexPickup
-                ? pickupPoint?.postalCode
-                : form.postal_code,
-              items: cartQuoteItems(cart),
-            })
-          : // Ozon and WB are shipped by hand, so their tariff is only ever an
-            // estimate — priced off Yandex Delivery, never the carrier's own API.
-            await quoteDeliveryEstimate({
-              carrier: needsWbPickup ? "wb" : "ozon",
-              delivery_type: needsManualPickupAddress ? "pickup" : "courier",
-              city: form.city,
-              address: needsManualPickupAddress
-                ? manualPickupAddress
-                : form.address_1,
-              postal_code: needsManualPickupAddress
-                ? undefined
-                : form.postal_code,
-              items: cartQuoteItems(cart),
-            });
-        if (!cancelled) {
-          setQuoteError(null);
-          setDeliveryQuote({
-            amount: Number(quote.quoted_amount ?? quote.amount ?? 0),
-            delivery_days:
-              typeof quote.delivery_days === "number"
-                ? quote.delivery_days
-                : undefined,
-          });
-        }
-      } catch {
-        // A failed quote used to leave the row simply absent, which made a
-        // broken carrier look like "nothing to show yet".
-        if (!cancelled) {
-          setDeliveryQuote(null);
-          setQuoteError(t("checkout.deliveryQuoteFailed"));
-        }
-      } finally {
-        if (!cancelled) setQuotingDelivery(false);
-      }
-    }, 400);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [
-    step,
-    needsManualQuote,
-    needsOzonPickup,
-    needsWbPickup,
-    needsManualPickupAddress,
-    isYandexOption,
-    needsYandexPickup,
-    needsOzonCourierQuote,
-    selectedShippingOption,
-    selectedPickupPoint,
-    manualPickupAddress,
-    form.city,
-    form.address_1,
-    form.postal_code,
-    pickupPoints,
-    cart,
-    t,
-  ]);
-
   if (!enabled) {
     return (
       <p className="font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone-2)]">
@@ -482,7 +359,6 @@ export function CheckoutFlow() {
       setPickupPoints([]);
       setSelectedPickupPoint("");
       setManualPickupAddress("");
-      setDeliveryQuote(null);
 
       const { payment_providers } = await sdk.store.payment.listPaymentProviders({
         region_id: cart!.region_id ?? region?.id ?? "",
@@ -570,7 +446,6 @@ export function CheckoutFlow() {
           pickup_point_longitude: pickupPoint?.longitude,
           delivery_type: "pickup",
           // Yandex charges this to the recipient on collection (billing_info).
-          quoted_amount: deliveryQuote?.amount,
         };
       } else if (isCarrierOption(selectedShippingOption, "ozon")) {
         shippingData = {
@@ -581,7 +456,6 @@ export function CheckoutFlow() {
           pickup_point_postal_code: needsOzonPickup
             ? undefined
             : form.postal_code,
-          quoted_amount: deliveryQuote?.amount,
           delivery_type: needsOzonPickup ? "pickup" : "courier",
           carrier: "ozon",
           manual_fulfillment: true,
@@ -590,7 +464,6 @@ export function CheckoutFlow() {
         shippingData = {
           pickup_point_address: manualPickupAddress,
           pickup_point_city: form.city,
-          quoted_amount: deliveryQuote?.amount,
           delivery_type: "pickup",
           carrier: "wb",
           manual_fulfillment: true,
@@ -598,7 +471,6 @@ export function CheckoutFlow() {
       } else if (isYandexOption) {
         shippingData = {
           delivery_type: "courier",
-          quoted_amount: deliveryQuote?.amount,
         };
       }
 
@@ -825,10 +697,7 @@ export function CheckoutFlow() {
             ) : (
               <ul className="space-y-2">
                 {shippingOptions.map((opt) => {
-                  const amount =
-                    opt.id === selectedShipping && deliveryQuote
-                      ? deliveryQuote.amount
-                      : shippingOptionAmount(opt);
+                  const amount = shippingOptionAmount(opt);
                   return (
                     <li key={opt.id}>
                       <label
@@ -850,7 +719,6 @@ export function CheckoutFlow() {
                               setPickupPoints([]);
                               setSelectedPickupPoint("");
                               setManualPickupAddress("");
-                              setDeliveryQuote(null);
                             }}
                           />
                           <span className="font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone)]">
@@ -858,32 +726,17 @@ export function CheckoutFlow() {
                           </span>
                         </span>
                         <span className="ml-auto shrink-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.15em] text-[color:var(--color-mute)]">
-                          {opt.id === selectedShipping && quotingDelivery
-                            ? t("checkout.deliveryQuoting")
-                            : isCarrierOption(opt, "yandex")
-                              ? opt.id === selectedShipping && deliveryQuote
-                                ? (
-                                    <>
-                                      <CartMoney
-                                        amount={deliveryQuote.amount}
-                                        currencyCode={currency}
-                                      />{" "}
-                                      {t("checkout.shippingOnReceipt")}
-                                    </>
-                                  )
-                                : t("checkout.shippingCalculated")
-                            : opt.price_type === "calculated" &&
-                                amount == null &&
-                                !deliveryQuote
-                              ? t("checkout.shippingCalculated")
-                              : amount === 0
-                                ? t("checkout.shippingFree")
-                                : (
-                                    <CartMoney
-                                      amount={amount}
-                                      currencyCode={currency}
-                                    />
-                                  )}
+                          {isCarrierOption(opt, "yandex") ||
+                          (opt.price_type === "calculated" && amount == null)
+                            ? t("checkout.shippingCalculated")
+                            : amount === 0
+                              ? t("checkout.shippingFree")
+                              : (
+                                  <CartMoney
+                                    amount={amount}
+                                    currencyCode={currency}
+                                  />
+                                )}
                         </span>
                       </label>
                     </li>
@@ -999,42 +852,6 @@ export function CheckoutFlow() {
                 />
               </div>
             )}
-            {needsManualQuote && quoteError && !quotingDelivery ? (
-              <p className="rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-4 py-3 text-sm text-red-300">
-                {quoteError}
-              </p>
-            ) : null}
-            {needsManualQuote && (quotingDelivery || deliveryQuote) ? (
-              <p className="rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-4 py-3 text-sm text-[color:var(--color-bone)]">
-                {quotingDelivery ? (
-                  t("checkout.deliveryQuoting")
-                ) : deliveryQuote ? (
-                  <>
-                    {t("checkout.deliveryQuoteLabel")}{" "}
-                    <CartMoney
-                      amount={deliveryQuote.amount}
-                      currencyCode={currency}
-                    />
-                    {deliveryQuote.delivery_days ? (
-                      <span className="ml-2 text-[color:var(--color-mute)]">
-                        ({t("checkout.deliveryDays", {
-                          days: deliveryQuote.delivery_days,
-                        })})
-                      </span>
-                    ) : null}
-                    <span className="mt-1 block text-[color:var(--color-mute)]">
-                      {isYandexOption
-                        ? needsYandexPickup
-                          ? t("checkout.yandexDeliveryPaidOnReceipt")
-                          : t("checkout.yandexCourierSettledSeparately")
-                        : needsWbPickup
-                          ? t("checkout.wbManualDeliveryHint")
-                          : t("checkout.ozonManualDeliveryHint")}
-                    </span>
-                  </>
-                ) : null}
-              </p>
-            ) : null}
             {/* The logistics step takes no money — say so before the buyer
                 worries about where the card form is. */}
             <p className="rounded-[2px] border border-[color:var(--color-brass)]/30 bg-[color:var(--color-brass)]/5 px-4 py-3 text-sm leading-relaxed text-[color:var(--color-bone-2)]">
@@ -1052,7 +869,6 @@ export function CheckoutFlow() {
                 type="submit"
                 disabled={
                   loading ||
-                  quotingDelivery ||
                   !shippingOptions.length ||
                   (needsPickupPoint && !selectedPickupPoint) ||
                   (needsManualPickupAddress &&
@@ -1060,9 +876,7 @@ export function CheckoutFlow() {
                 }
                 className="w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 sm:flex-[2] font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
               >
-                {quotingDelivery
-                  ? t("checkout.deliveryQuoting")
-                  : `${t("checkout.stepPayment")} →`}
+                {`${t("checkout.stepPayment")} →`}
               </button>
             </div>
           </form>
@@ -1313,54 +1127,6 @@ function checkoutErrorMessage(
   return raw || t("checkout.error");
 }
 
-async function quoteDeliveryEstimate(input: {
-  carrier?: string;
-  delivery_type: "pickup" | "courier";
-  pickup_point_id?: string;
-  city?: string;
-  address?: string;
-  postal_code?: string;
-  items: {
-    unit_price?: number | null;
-    quantity?: number;
-    variant?: {
-      weight?: number | null;
-      length?: number | null;
-      width?: number | null;
-      height?: number | null;
-    } | null;
-  }[];
-}) {
-  const response = await createMedusaSdk().client.fetch<{
-    quote?: Record<string, unknown>;
-    message?: string;
-  }>("/store/delivery/estimate/quote", {
-    method: "POST",
-    body: input,
-  });
-  if (!response.quote) {
-    throw new Error(response.message || "Delivery quote failed.");
-  }
-  return response.quote;
-}
-
-function cartQuoteItems(cart: HttpTypes.StoreCart) {
-  return (cart?.items ?? []).map((item) => {
-    const variant = item.variant as
-      | {
-          weight?: number | null;
-          length?: number | null;
-          width?: number | null;
-          height?: number | null;
-        }
-      | undefined;
-    return {
-      unit_price: item.unit_price,
-      quantity: item.quantity,
-      variant,
-    };
-  });
-}
 
 function Field({
   label,

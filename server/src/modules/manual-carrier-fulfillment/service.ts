@@ -1,7 +1,6 @@
 import { AbstractFulfillmentProviderService, MedusaError } from "@medusajs/framework/utils"
 import type {
   CalculatedShippingOptionPrice,
-  CalculateShippingOptionPriceContext,
   CreateFulfillmentResult,
   FulfillmentDTO,
   FulfillmentItemDTO,
@@ -9,10 +8,6 @@ import type {
   FulfillmentOrderDTO,
   ValidateFulfillmentDataContext,
 } from "@medusajs/framework/types"
-import {
-  mapYandexEstimateError,
-  quoteYandexDeliveryEstimate,
-} from "../delivery-quote/yandex-estimate"
 
 type ManualCarrierData = Record<string, unknown> & {
   pickup_point_id?: string
@@ -61,35 +56,12 @@ export default class ManualCarrierFulfillmentService extends AbstractFulfillment
     return true
   }
 
-  async calculatePrice(
-    optionData: Record<string, unknown>,
-    data: ManualCarrierData,
-    context: CalculateShippingOptionPriceContext
-  ): Promise<CalculatedShippingOptionPrice> {
-    const quoted = numberValue(data.quoted_amount, NaN)
-    if (Number.isFinite(quoted) && quoted >= 0) {
-      return {
-        calculated_amount: quoted,
-        is_calculated_price_tax_inclusive: true,
-      }
-    }
-
-    if (optionData.id === "wb-pickup" && !stringValue(data.pickup_point_address)) {
-      return { calculated_amount: 0, is_calculated_price_tax_inclusive: true }
-    }
-
-    const shippingAddress = asRecord(context.shipping_address)
-    const amount = await this.estimateAmount({
-      delivery_type: "pickup",
-      city: stringValue(data.pickup_point_city) || stringValue(shippingAddress?.city),
-      address: stringValue(data.pickup_point_address),
-      postal_code:
-        stringValue(data.pickup_point_postal_code) ||
-        stringValue(shippingAddress?.postal_code),
-      items: context.items,
-    })
-
-    return { calculated_amount: amount, is_calculated_price_tax_inclusive: true }
+  /**
+   * Zero, always: the tariff is settled with the manager off-site, so it never
+   * enters the order total. Nothing is quoted at checkout any more either.
+   */
+  async calculatePrice(): Promise<CalculatedShippingOptionPrice> {
+    return { calculated_amount: 0, is_calculated_price_tax_inclusive: true }
   }
 
   async createFulfillment(
@@ -118,46 +90,10 @@ export default class ManualCarrierFulfillmentService extends AbstractFulfillment
     throw new Error("Manual carrier returns are processed outside the API.")
   }
 
-  private async estimateAmount(input: {
-    delivery_type: "pickup" | "courier"
-    city?: string
-    address?: string
-    postal_code?: string
-    items: CalculateShippingOptionPriceContext["items"]
-  }) {
-    try {
-      const quote = await quoteYandexDeliveryEstimate({
-        delivery_type: input.delivery_type,
-        city: input.city,
-        address: input.address,
-        postal_code: input.postal_code,
-        items: input.items.map((item) => ({
-          unit_price: numberValue(item.unit_price),
-          quantity: numberValue(item.quantity, 1),
-          variant: item.variant,
-        })),
-      })
-      return quote.amount
-    } catch (error) {
-      throw new MedusaError(
-        MedusaError.Types.INVALID_DATA,
-        mapYandexEstimateError(error)
-      )
-    }
-  }
 }
 
-function asRecord(value: unknown): Record<string, unknown> | undefined {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined
-}
 
 function stringValue(value: unknown) {
   return typeof value === "string" ? value.trim() : value == null ? "" : String(value)
 }
 
-function numberValue(value: unknown, fallback = 0) {
-  const result = Number(value)
-  return Number.isFinite(result) ? result : fallback
-}

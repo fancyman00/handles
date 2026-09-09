@@ -9,11 +9,10 @@ import type {
   ValidateFulfillmentDataContext,
 } from "@medusajs/framework/types"
 import {
+  PREPAID_PAYMENT_METHOD,
   YandexDeliveryClient,
-  yandexPaymentMethod,
   type YandexDeliveryOptions,
 } from "./client"
-import { quoteYandexDeliveryEstimate } from "../delivery-quote/yandex-estimate"
 
 type DeliveryData = Record<string, unknown> & {
   pickup_point_id?: string
@@ -81,12 +80,8 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
   }
 
   /**
-   * Zero, always. At a pickup point Yandex collects the fee from the recipient,
-   * so the cart must not charge it twice; for courier the tariff is settled
-   * with the shop off-site, so it stays out of the order total as well. Either
-   * way it is quoted for display (and stored as `quoted_amount`) through
-   * `/store/delivery/estimate/quote`, and only the pickup case passes it on as
-   * `billing_info.delivery_cost`.
+   * Zero, always: the delivery tariff is settled with the manager off-site and
+   * never enters the order total.
    */
   async calculatePrice(): Promise<CalculatedShippingOptionPrice> {
     return { calculated_amount: 0, is_calculated_price_tax_inclusive: true }
@@ -108,11 +103,6 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
     const parcel = parcelFromItems(items, this.options)
     const address = recordValue(fulfillment.delivery_address) ?? recordValue(order?.shipping_address)
     const pickupPointId = stringValue(data.pickup_point_id)
-    // Courier is prepaid, so there is nothing for Yandex to collect and no
-    // reason to spend a pricing call working out how much that would be.
-    const deliveryCostKopecks = pickupPointId
-      ? await this.deliveryCostKopecks(data, items, order)
-      : 0
     const requestKey = stringValue(fulfillment.id) || stringValue(order?.id) || crypto.randomUUID()
     const destination = pickupPointId
       ? {
@@ -146,11 +136,12 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
       })),
       places: [{ physical_dims: parcel, barcode: requestKey }],
       billing_info: {
-        // Only a pickup point can collect on receipt; a courier request is
-        // rejected if we ask it to, so courier goes out prepaid and Yandex
-        // takes nothing from the recipient.
-        payment_method: yandexPaymentMethod(Boolean(pickupPointId)),
-        delivery_cost: deliveryCostKopecks,
+        // Nothing is collected on delivery. The checkout quotes no tariff any
+        // more, and the pickup widget only ever offers `already_paid` points,
+        // so asking Yandex to take money on receipt would be rejected anyway.
+        // The manager settles the tariff with Yandex off-site.
+        payment_method: PREPAID_PAYMENT_METHOD,
+        delivery_cost: 0,
       },
       recipient_info: {
         first_name: stringValue(address?.first_name),
@@ -177,47 +168,6 @@ export default class YandexFulfillmentService extends AbstractFulfillmentProvide
       },
       labels: [],
     }
-  }
-
-  /**
-   * What Yandex should take from the recipient. The tariff quoted at checkout
-   * is preferred — that is the number the buyer agreed to; a fresh quote is
-   * only a fallback for orders placed before it was stored.
-   */
-  private async deliveryCostKopecks(
-    data: DeliveryData,
-    items: Partial<Omit<FulfillmentItemDTO, "fulfillment">>[],
-    order: Partial<FulfillmentOrderDTO> | undefined
-  ): Promise<number> {
-    const quoted = numberValue(data.quoted_amount, NaN)
-    if (Number.isFinite(quoted) && quoted > 0) return Math.round(quoted * 100)
-
-    const shippingAmount = numberValue(
-      (order as Record<string, any> | undefined)?.shipping_methods?.[0]?.amount,
-      NaN
-    )
-    if (Number.isFinite(shippingAmount) && shippingAmount > 0) {
-      return Math.round(shippingAmount * 100)
-    }
-
-    const address = recordValue(order?.shipping_address)
-    const quote = await quoteYandexDeliveryEstimate(
-      {
-        delivery_type: stringValue(data.pickup_point_id) ? "pickup" : "courier",
-        pickup_point_id: stringValue(data.pickup_point_id) || undefined,
-        city: stringValue(address?.city) || undefined,
-        address: stringValue(address?.address_1) || undefined,
-        postal_code: stringValue(address?.postal_code) || undefined,
-        recipient_pays: true,
-        items: (items as Record<string, unknown>[]).map((item) => ({
-          unit_price: numberValue(item.unit_price),
-          quantity: numberValue(item.quantity, 1),
-          variant: { weight: numberValue(item.weight) },
-        })),
-      },
-      this.options
-    )
-    return Math.round(quote.amount * 100)
   }
 
   private sourceStationId() {

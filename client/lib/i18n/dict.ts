@@ -514,22 +514,6 @@ export const DICT: Record<Locale, Branch> = {
       ozonPickupPlaceholder: "Street and building — as in the Ozon app",
       ozonPickupRequired: "Enter the city and Ozon pickup point address.",
       ozonPickupOpenOnMap: "Find on map",
-      deliveryQuoting: "Calculating delivery…",
-      deliveryQuoteLabel: "Delivery",
-      deliveryDays: "~{days} days",
-      manualDeliveryHint:
-        "We ship manually via the selected pickup point. The price is an estimate via Yandex Delivery.",
-      ozonManualDeliveryHint:
-        "We ship manually via Ozon pickup. Price is approximate (Yandex Delivery estimate).",
-      yandexDeliveryPaidOnReceipt:
-        "Delivery is paid to Yandex when you collect the parcel — it is not added to this order.",
-      yandexCourierSettledSeparately:
-        "Estimated courier tariff. It is not added to this order — the manager agrees the delivery with you separately.",
-      deliveryQuoteFailed:
-        "Could not calculate delivery just now. Try another option, or place the order — the manager will confirm the cost.",
-      shippingOnReceipt: "on receipt",
-      wbManualDeliveryHint:
-        "We ship manually via Wildberries pickup. Price is approximate (Yandex Delivery estimate — WB has no public API).",
       wbPickupHint:
         "Enter the Wildberries pickup point address from the WB app. We ship manually; delivery cost is estimated below.",
       wbPickupAddress: "Pickup point address",
@@ -1404,22 +1388,6 @@ export const DICT: Record<Locale, Branch> = {
       ozonPickupPlaceholder: "Улица, дом — как в приложении Ozon",
       ozonPickupRequired: "Укажите город и адрес ПВЗ Ozon.",
       ozonPickupOpenOnMap: "Найти на карте",
-      deliveryQuoting: "Считаем доставку…",
-      deliveryQuoteLabel: "Доставка",
-      deliveryDays: "~{days} дн.",
-      manualDeliveryHint:
-        "Отправка вручную через выбранный ПВЗ. Стоимость рассчитана по тарифам Яндекс Доставки.",
-      ozonManualDeliveryHint:
-        "Отправка вручную через ПВЗ Ozon. Стоимость ориентировочная (оценка по Яндекс Доставке).",
-      yandexDeliveryPaidOnReceipt:
-        "Доставку вы оплачиваете Яндексу при получении — в сумму заказа она не входит.",
-      yandexCourierSettledSeparately:
-        "Ориентировочная стоимость курьера. В сумму заказа она не входит — менеджер согласует доставку отдельно.",
-      deliveryQuoteFailed:
-        "Не удалось рассчитать доставку. Выберите другой способ или оформите заказ — стоимость подтвердит менеджер.",
-      shippingOnReceipt: "при получении",
-      wbManualDeliveryHint:
-        "Отправка вручную через ПВЗ Wildberries. Стоимость ориентировочная (оценка по Яндекс Доставке — у WB нет публичного API).",
       wbPickupHint:
         "Укажите адрес ПВЗ Wildberries из приложения WB. Отправляем вручную; стоимость показывается ниже.",
       wbPickupAddress: "Адрес пункта выдачи",
