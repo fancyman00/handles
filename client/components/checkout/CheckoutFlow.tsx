@@ -97,6 +97,7 @@ export function CheckoutFlow() {
     null
   );
   const [quotingDelivery, setQuotingDelivery] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
   const [paymentProviders, setPaymentProviders] = useState<
     HttpTypes.StorePaymentProvider[]
   >([]);
@@ -288,6 +289,7 @@ export function CheckoutFlow() {
   useEffect(() => {
     if (step !== 2 || !needsManualQuote || !cart?.items?.length) {
       setDeliveryQuote(null);
+      setQuoteError(null);
       return;
     }
 
@@ -308,12 +310,14 @@ export function CheckoutFlow() {
 
     if (!canQuoteManualPickup && !canQuoteOzonCourier && !canQuoteYandex) {
       setDeliveryQuote(null);
+      setQuoteError(null);
       return;
     }
 
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       setQuotingDelivery(true);
+      setQuoteError(null);
       try {
         const quote = isYandexOption
           ? await quoteDeliveryEstimate({
@@ -344,6 +348,7 @@ export function CheckoutFlow() {
               items: cartQuoteItems(cart),
             });
         if (!cancelled) {
+          setQuoteError(null);
           setDeliveryQuote({
             amount: Number(quote.quoted_amount ?? quote.amount ?? 0),
             delivery_days:
@@ -353,7 +358,12 @@ export function CheckoutFlow() {
           });
         }
       } catch {
-        if (!cancelled) setDeliveryQuote(null);
+        // A failed quote used to leave the row simply absent, which made a
+        // broken carrier look like "nothing to show yet".
+        if (!cancelled) {
+          setDeliveryQuote(null);
+          setQuoteError(t("checkout.deliveryQuoteFailed"));
+        }
       } finally {
         if (!cancelled) setQuotingDelivery(false);
       }
@@ -380,6 +390,7 @@ export function CheckoutFlow() {
     form.postal_code,
     pickupPoints,
     cart,
+    t,
   ]);
 
   if (!enabled) {
@@ -988,6 +999,11 @@ export function CheckoutFlow() {
                 />
               </div>
             )}
+            {needsManualQuote && quoteError && !quotingDelivery ? (
+              <p className="rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-4 py-3 text-sm text-red-300">
+                {quoteError}
+              </p>
+            ) : null}
             {needsManualQuote && (quotingDelivery || deliveryQuote) ? (
               <p className="rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-4 py-3 text-sm text-[color:var(--color-bone)]">
                 {quotingDelivery ? (
@@ -1008,7 +1024,9 @@ export function CheckoutFlow() {
                     ) : null}
                     <span className="mt-1 block text-[color:var(--color-mute)]">
                       {isYandexOption
-                        ? t("checkout.yandexDeliveryPaidOnReceipt")
+                        ? needsYandexPickup
+                          ? t("checkout.yandexDeliveryPaidOnReceipt")
+                          : t("checkout.yandexCourierSettledSeparately")
                         : needsWbPickup
                           ? t("checkout.wbManualDeliveryHint")
                           : t("checkout.ozonManualDeliveryHint")}

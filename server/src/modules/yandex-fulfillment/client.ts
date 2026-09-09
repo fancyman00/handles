@@ -20,11 +20,23 @@ type YandexErrorBody = {
 }
 
 /**
- * The recipient pays for the delivery at the pickup point / to the courier, so
- * every Yandex call is made in the "payment on receipt" mode: the goods are
- * already paid on the site, only `delivery_cost` is collected.
+ * Payment on receipt: the goods are already paid on the site, and the pickup
+ * point collects only `delivery_cost`.
  */
 export const RECIPIENT_PAYMENT_METHOD = "card_on_receipt"
+
+/** Nothing is collected on delivery — the shop settles the tariff with Yandex. */
+export const PREPAID_PAYMENT_METHOD = "already_paid"
+
+/**
+ * Yandex accepts payment on receipt for `self_pickup` only — a courier request
+ * is rejected outright ("Payment method 'card' is not allowed for courier
+ * delivery"), both when pricing and when creating it. So the recipient pays at
+ * a pickup point, and courier goes out prepaid.
+ */
+export function yandexPaymentMethod(selfPickup: boolean) {
+  return selfPickup ? RECIPIENT_PAYMENT_METHOD : PREPAID_PAYMENT_METHOD
+}
 
 export class YandexDeliveryClient {
   private readonly baseUrl: string

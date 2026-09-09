@@ -523,6 +523,10 @@ export const DICT: Record<Locale, Branch> = {
         "We ship manually via Ozon pickup. Price is approximate (Yandex Delivery estimate).",
       yandexDeliveryPaidOnReceipt:
         "Delivery is paid to Yandex when you collect the parcel — it is not added to this order.",
+      yandexCourierSettledSeparately:
+        "Estimated courier tariff. It is not added to this order — the manager agrees the delivery with you separately.",
+      deliveryQuoteFailed:
+        "Could not calculate delivery just now. Try another option, or place the order — the manager will confirm the cost.",
       shippingOnReceipt: "on receipt",
       wbManualDeliveryHint:
         "We ship manually via Wildberries pickup. Price is approximate (Yandex Delivery estimate — WB has no public API).",
@@ -1409,6 +1413,10 @@ export const DICT: Record<Locale, Branch> = {
         "Отправка вручную через ПВЗ Ozon. Стоимость ориентировочная (оценка по Яндекс Доставке).",
       yandexDeliveryPaidOnReceipt:
         "Доставку вы оплачиваете Яндексу при получении — в сумму заказа она не входит.",
+      yandexCourierSettledSeparately:
+        "Ориентировочная стоимость курьера. В сумму заказа она не входит — менеджер согласует доставку отдельно.",
+      deliveryQuoteFailed:
+        "Не удалось рассчитать доставку. Выберите другой способ или оформите заказ — стоимость подтвердит менеджер.",
       shippingOnReceipt: "при получении",
       wbManualDeliveryHint:
         "Отправка вручную через ПВЗ Wildberries. Стоимость ориентировочная (оценка по Яндекс Доставке — у WB нет публичного API).",

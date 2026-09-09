@@ -4,10 +4,8 @@ import {
   quoteYandexDeliveryEstimate,
   type DeliveryEstimateItem,
 } from "../../../../../modules/delivery-quote/yandex-estimate"
-import {
-  RECIPIENT_PAYMENT_METHOD,
-  yandexDeliveryEnabledFromEnv,
-} from "../../../../../modules/yandex-fulfillment/client"
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { yandexDeliveryEnabledFromEnv } from "../../../../../modules/yandex-fulfillment/client"
 
 type QuoteBody = {
   delivery_type?: "pickup" | "courier"
@@ -37,7 +35,7 @@ export async function POST(req: MedusaRequest<QuoteBody>, res: MedusaResponse) {
       delivery_type: req.body?.delivery_type === "courier" ? "courier" : "pickup",
       // Yandex takes the delivery fee from the recipient; the manual carriers
       // are settled with the shop, so their tariff stays quoted as prepaid.
-      payment_method: carrier === "yandex" ? RECIPIENT_PAYMENT_METHOD : undefined,
+      recipient_pays: carrier === "yandex",
       pickup_point_id: String(req.body?.pickup_point_id ?? "").trim() || undefined,
       city: String(req.body?.city ?? "").trim() || undefined,
       address: String(req.body?.address ?? "").trim() || undefined,
@@ -55,6 +53,15 @@ export async function POST(req: MedusaRequest<QuoteBody>, res: MedusaResponse) {
       },
     })
   } catch (error) {
+    // The buyer gets a short message; the carrier's own wording is worth
+    // keeping, but in the log rather than in the checkout.
+    req.scope
+      .resolve(ContainerRegistrationKeys.LOGGER)
+      .error(
+        `Delivery quote failed (carrier=${carrier || "unset"}): ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      )
     return res.status(502).json({
       message: mapYandexEstimateError(error),
     })
