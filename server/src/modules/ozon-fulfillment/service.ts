@@ -13,10 +13,6 @@ import {
   OzonDeliveryClient,
   type OzonDeliveryOptions,
 } from "./client"
-import {
-  mapOzonQuoteError,
-  quoteOzonDeliveryEstimate,
-} from "../delivery-quote/ozon-estimate"
 
 type OzonSelection = Record<string, unknown> & {
   map_point_id?: number | string
@@ -75,10 +71,12 @@ export default class OzonFulfillmentService extends AbstractFulfillmentProviderS
   ) {
     const service = String(optionData.id ?? "")
     const pickup = service === "ozon-pickup"
-    if (pickup && !positiveInteger(data.map_point_id)) {
+    // The buyer types the point in by hand — there is no map_point_id to check,
+    // because listing Ozon's points needs a live Seller API key we don't rely on.
+    if (pickup && !stringValue(data.pickup_point_address)) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
-        "Выберите пункт выдачи Ozon."
+        "Укажите адрес пункта выдачи Ozon."
       )
     }
     return {
@@ -98,64 +96,22 @@ export default class OzonFulfillmentService extends AbstractFulfillmentProviderS
     return true
   }
 
+  /**
+   * Ozon is shipped by hand, so its tariff is whatever the checkout quoted off
+   * Yandex pricing and passed down in `quoted_amount`. We never call the Ozon
+   * Seller API here: pricing must not depend on a key the shop may not hold.
+   */
   async calculatePrice(
-    optionData: Record<string, unknown>,
+    _optionData: Record<string, unknown>,
     data: OzonSelection,
-    context: CalculateShippingOptionPriceContext
+    _context: CalculateShippingOptionPriceContext
   ): Promise<CalculatedShippingOptionPrice> {
-    const pickup = optionData.id === "ozon-pickup"
     const quoted = numberValue(data.quoted_amount, NaN)
-    if (Number.isFinite(quoted) && quoted >= 0) {
-      return {
-        calculated_amount: quoted,
-        is_calculated_price_tax_inclusive: true,
-      }
-    }
-
-    // During option listing Medusa asks for a price before the customer picks a PVZ/slot.
-    if (pickup && !positiveInteger(data.map_point_id)) {
-      return { calculated_amount: 0, is_calculated_price_tax_inclusive: true }
-    }
-    const shippingAddress = asRecord(context.shipping_address)
-    if (!pickup && !hasAddress(shippingAddress)) {
-      return { calculated_amount: 0, is_calculated_price_tax_inclusive: true }
-    }
-
-    try {
-      const quote = await quoteOzonDeliveryEstimate(this.client, this.options, {
-        delivery_type: pickup ? "pickup" : "courier",
-        map_point_id: data.map_point_id,
-        city: pickup
-          ? stringValue(data.pickup_point_city) || stringValue(shippingAddress?.city)
-          : stringValue(shippingAddress?.city),
-        address: pickup
-          ? stringValue(data.pickup_point_address) ||
-            stringValue(data.pickup_point_name) ||
-            formatAddress(shippingAddress)
-          : stringValue(shippingAddress?.address_1),
-        postal_code: pickup
-          ? stringValue(data.pickup_point_postal_code) ||
-            stringValue(shippingAddress?.postal_code)
-          : stringValue(shippingAddress?.postal_code),
-        items: (context.items ?? []).map((item) => {
-          const row = item as unknown as Record<string, unknown>
-          const variant = recordValue(row.variant)
-          return {
-            sku: stringValue(row.sku ?? variant?.sku),
-            quantity: numberValue(row.quantity, 1),
-            metadata: recordValue(variant?.metadata ?? row.metadata),
-          }
-        }),
-      })
-      return {
-        calculated_amount: quote.amount,
-        is_calculated_price_tax_inclusive: true,
-      }
-    } catch (error) {
-      throw new MedusaError(
-        MedusaError.Types.INVALID_DATA,
-        mapOzonQuoteError(error)
-      )
+    return {
+      // During option listing Medusa asks for a price before the buyer has
+      // entered anything, so an absent quote is normal, not an error.
+      calculated_amount: Number.isFinite(quoted) && quoted >= 0 ? quoted : 0,
+      is_calculated_price_tax_inclusive: true,
     }
   }
 
@@ -186,26 +142,6 @@ export default class OzonFulfillmentService extends AbstractFulfillmentProviderS
   }
 }
 
-function formatAddress(address: Record<string, unknown> | undefined) {
-  return [address?.postal_code, address?.city, address?.address_1, address?.address_2]
-    .map(stringValue)
-    .filter(Boolean)
-    .join(", ")
-}
-
-function hasAddress(address: Record<string, unknown> | undefined) {
-  return Boolean(stringValue(address?.city) && stringValue(address?.address_1))
-}
-
-function asRecord(value: unknown): Record<string, unknown> | undefined {
-  return recordValue(value)
-}
-
-function positiveInteger(value: unknown) {
-  const result = Number(value)
-  return Number.isSafeInteger(result) && result > 0 ? result : 0
-}
-
 function numberValue(value: unknown, fallback = 0) {
   const result = Number(value)
   return Number.isFinite(result) ? result : fallback
@@ -213,10 +149,4 @@ function numberValue(value: unknown, fallback = 0) {
 
 function stringValue(value: unknown) {
   return typeof value === "string" ? value.trim() : value == null ? "" : String(value)
-}
-
-function recordValue(value: unknown): Record<string, unknown> | undefined {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined
 }

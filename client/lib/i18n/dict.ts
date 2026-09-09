@@ -509,24 +509,18 @@ export const DICT: Record<Locale, Branch> = {
       yandexStationMissing:
         "Invalid Yandex drop-off point. Set YANDEX_DELIVERY_DROP_OFF_STATION_ID to the sorting center station_id from Yandex docs (self drop-off), not the seller warehouse ID.",
       ozonPickupHint:
-        "Choose an Ozon pickup point in your city. Delivery price is calculated after selection.",
-      ozonPickupLoading: "Loading Ozon pickup points…",
-      ozonPickupEmpty: "No Ozon pickup points found in this city",
-      ozonPickupRequired: "Select an Ozon pickup point.",
-      ozonPickupError: "Could not load Ozon pickup points.",
-      ozonPickupSearch: "Find",
-      ozonPickupAddressFilter: "Street or district",
-      ozonPickupListHint:
-        "Search by city and street. Ozon has no official PVZ widget — pick a point from the list.",
-      ozonPickupOpenOnMap: "Open on map",
-      ozonQuoting: "Calculating Ozon delivery…",
+        "Enter the Ozon pickup point address from the Ozon app. We ship manually; delivery cost is estimated below.",
+      ozonPickupAddress: "Pickup point address",
+      ozonPickupPlaceholder: "Street and building — as in the Ozon app",
+      ozonPickupRequired: "Enter the city and Ozon pickup point address.",
+      ozonPickupOpenOnMap: "Find on map",
       deliveryQuoting: "Calculating delivery…",
       deliveryQuoteLabel: "Delivery",
       deliveryDays: "~{days} days",
       manualDeliveryHint:
         "We ship manually via the selected pickup point. The price is an estimate via Yandex Delivery.",
       ozonManualDeliveryHint:
-        "We ship manually via Ozon pickup. Price is from Ozon Logistics tariff.",
+        "We ship manually via Ozon pickup. Price is approximate (Yandex Delivery estimate).",
       yandexDeliveryPaidOnReceipt:
         "Delivery is paid to Yandex when you collect the parcel — it is not added to this order.",
       shippingOnReceipt: "on receipt",
@@ -535,6 +529,7 @@ export const DICT: Record<Locale, Branch> = {
       wbPickupHint:
         "Enter the Wildberries pickup point address from the WB app. We ship manually; delivery cost is estimated below.",
       wbPickupAddress: "Pickup point address",
+      wbPickupPlaceholder: "Street and building — as in the WB app",
       wbPickupRequired: "Enter the city and Wildberries pickup point address.",
       wbPickupOpenOnMap: "Find on map",
       placeOrder: "Place order",
@@ -1400,24 +1395,18 @@ export const DICT: Record<Locale, Branch> = {
       yandexStationMissing:
         "Неверный пункт отгрузки Яндекс Доставки. Для самопривоза на СЦ задайте YANDEX_DELIVERY_DROP_OFF_STATION_ID — station_id сортировочного центра из документации Яндекса, а не склад продавца.",
       ozonPickupHint:
-        "Выберите ПВЗ Ozon в вашем городе. Стоимость доставки рассчитается после выбора.",
-      ozonPickupLoading: "Загружаем пункты выдачи Ozon…",
-      ozonPickupEmpty: "В этом городе пункты выдачи Ozon не найдены",
-      ozonPickupRequired: "Выберите пункт выдачи Ozon.",
-      ozonPickupError: "Не удалось загрузить пункты выдачи Ozon.",
-      ozonPickupSearch: "Найти",
-      ozonPickupAddressFilter: "Улица или район",
-      ozonPickupListHint:
-        "Найдите город и улицу. У Ozon нет официального виджета ПВЗ — выберите пункт из списка.",
-      ozonPickupOpenOnMap: "Открыть на карте",
-      ozonQuoting: "Считаем доставку Ozon…",
+        "Укажите адрес ПВЗ Ozon из приложения Ozon. Отправляем вручную; стоимость показывается ниже.",
+      ozonPickupAddress: "Адрес пункта выдачи",
+      ozonPickupPlaceholder: "Улица, дом — как в приложении Ozon",
+      ozonPickupRequired: "Укажите город и адрес ПВЗ Ozon.",
+      ozonPickupOpenOnMap: "Найти на карте",
       deliveryQuoting: "Считаем доставку…",
       deliveryQuoteLabel: "Доставка",
       deliveryDays: "~{days} дн.",
       manualDeliveryHint:
         "Отправка вручную через выбранный ПВЗ. Стоимость рассчитана по тарифам Яндекс Доставки.",
       ozonManualDeliveryHint:
-        "Отправка вручную через ПВЗ Ozon. Стоимость по тарифам Ozon Логистики.",
+        "Отправка вручную через ПВЗ Ozon. Стоимость ориентировочная (оценка по Яндекс Доставке).",
       yandexDeliveryPaidOnReceipt:
         "Доставку вы оплачиваете Яндексу при получении — в сумму заказа она не входит.",
       shippingOnReceipt: "при получении",
@@ -1426,6 +1415,7 @@ export const DICT: Record<Locale, Branch> = {
       wbPickupHint:
         "Укажите адрес ПВЗ Wildberries из приложения WB. Отправляем вручную; стоимость показывается ниже.",
       wbPickupAddress: "Адрес пункта выдачи",
+      wbPickupPlaceholder: "Улица, дом — как в приложении WB",
       wbPickupRequired: "Укажите город и адрес ПВЗ Wildberries.",
       wbPickupOpenOnMap: "Найти на карте",
       placeOrder: "Оформить заказ",
