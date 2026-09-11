@@ -7,6 +7,7 @@ import {
 } from "../../../../../modules/delivery-status/actions"
 import {
   describeDelivery,
+  paymentStatusOf,
   STAGE_FLOW,
   STAGE_LABELS,
 } from "../../../../../modules/delivery-status/lib"
@@ -74,7 +75,7 @@ function panel(order: any) {
     order_id: order.id,
     display_id: order.display_id,
     email: order.email,
-    payment_status: order.payment_status,
+    payment_status: paymentStatusOf(order),
     fulfillment_status: order.fulfillment_status,
     summary,
     timeline: STAGE_FLOW.map((stage, index) => ({

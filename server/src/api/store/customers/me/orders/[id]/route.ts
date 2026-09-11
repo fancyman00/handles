@@ -32,7 +32,7 @@ const ORDER_DETAIL_FIELDS = [
   "shipping_methods.name",
   "shipping_methods.amount",
   "shipping_methods.data",
-  "payment_status",
+  "payment_collections.*",
   "fulfillment_status",
   "fulfillments.id",
   "fulfillments.data",

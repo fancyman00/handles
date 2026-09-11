@@ -30,6 +30,19 @@ Start at **[#2](https://github.com/fancyman00/handles/issues/2)**. Everything el
 | [#6](https://github.com/fancyman00/handles/issues/6) | Customer can sign in with Yandex | #4 | Yandex Sign-in method, bind/unbind, verified Yandex wins unverified password |
 | [#7](https://github.com/fancyman00/handles/issues/7) | Customer can sign in with VK including the no-email Cabinet gate | #6 | VK Sign-in, Cabinet blocked until email is supplied and Verified |
 
+## Support chat (beyond #1)
+
+A visitor asks the Seller from a widget on any page; the Seller answers in the dashboard and files the good pairs into a knowledge base that exports as JSONL for later training. Decision: [ADR 0003](./docs/adr/0003-support-chat-and-knowledge-base.md). Language: SupportThread, Seller, KnowledgeItem in [CONTEXT.md](./CONTEXT.md).
+
+| Piece | Where |
+|---|---|
+| Threads, messages, curated pairs | `server/src/modules/support-chat` |
+| Widget endpoints (no sign-in) | `server/src/api/store/support/*` |
+| Inbox, replies, knowledge base, export | `server/src/api/admin/support/*` |
+| Seller screen | `server/src/admin/routes/support` |
+| Storefront widget | `client/components/support/ChatWidget.tsx` |
+| Captcha on the first message | `server/src/modules/support-chat/captcha.ts`, `client/components/support/SmartCaptcha.tsx` |
+
 ## Out of scope (still #1)
 
 Courier Address book, returns, reorder, wishlist, account deletion, carrier tracking, SMS OTP, Google/GitHub/Apple, B2B, Admin User auth changes.

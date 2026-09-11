@@ -2,6 +2,8 @@ node_modules
 .env
 .env.*
 !.env.example
+# Test-only settings for the HTTP integration seam (no real secrets).
+!.env.test
 !docker-env.example
 
 client/.env

@@ -1,6 +1,7 @@
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { sendEmail } from "../customer-verification/lib"
+import { adminOrderLink, notifyManagers } from "../smtp-notification/managers"
 import {
   describeDelivery,
   NOTIFIED_STAGES,
@@ -14,13 +15,14 @@ export const ORDER_DELIVERY_FIELDS = [
   "display_id",
   "email",
   "status",
-  "payment_status",
+  "payment_collections.*",
   "fulfillment_status",
   "currency_code",
   "total",
   "metadata",
   "shipping_address.first_name",
   "shipping_address.last_name",
+  "shipping_address.phone",
   "shipping_address.city",
   "shipping_address.address_1",
   "shipping_address.postal_code",
@@ -68,8 +70,9 @@ export async function orderIdOfFulfillment(
 }
 
 /**
- * Tell the buyer where their order is, once per stage. Every status change in
- * the Admin ends here, so a manager never has to write the e-mail by hand.
+ * Tell the buyer and the managers where the order is, once per stage. Every
+ * status change in the Admin ends here, so a manager never has to write the
+ * e-mail by hand.
  */
 export async function notifyDeliveryStage(
   container: MedusaContainer,
@@ -87,22 +90,47 @@ export async function notifyDeliveryStage(
   if (!options.force && order.metadata?.[NOTIFIED_KEY] === summary.stage) {
     return { sent: false, stage: summary.stage, reason: "already sent" }
   }
+
+  const data = statusEmailData(order, summary)
+  let sent = false
   if (!order.email) {
     logger.warn(`delivery status: order ${order.id} has no e-mail`)
-    return { sent: false, stage: summary.stage, reason: "order has no e-mail" }
+  } else {
+    sent = await sendEmail(container, {
+      to: order.email,
+      template: "order-status",
+      data,
+    })
+    if (!sent) {
+      logger.warn(`delivery status: ${summary.stage} for ${order.id} was not sent`)
+    }
   }
 
-  const sent = await sendEmail(container, {
-    to: order.email,
-    template: "order-status",
-    data: statusEmailData(order, summary),
+  // The managers follow the same stage, so the whole team sees a colleague's
+  // change (or the Yandex poll moving the order) without opening Admin.
+  await notifyManagers(container, "orders", {
+    template: "order-status-internal",
+    data: {
+      ...data,
+      link: adminOrderLink(order.id),
+      customer: [
+        order.shipping_address?.first_name,
+        order.shipping_address?.last_name,
+      ]
+        .filter(Boolean)
+        .join(" "),
+      contact: [order.email, order.shipping_address?.phone]
+        .filter(Boolean)
+        .join(" · "),
+    },
   })
 
   await rememberStage(container, order, summary.stage)
-  if (!sent) {
-    logger.warn(`delivery status: ${summary.stage} for ${order.id} was not sent`)
+  return {
+    sent,
+    stage: summary.stage,
+    reason: order.email ? undefined : "order has no e-mail",
   }
-  return { sent, stage: summary.stage }
 }
 
 export function statusEmailData(order: any, summary: DeliverySummary) {

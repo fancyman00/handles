@@ -1,0 +1,3 @@
+
+# Per-run MikroORM snapshots written by the HTTP integration test seam.
+.snapshot-medusa-*-integration-*.json

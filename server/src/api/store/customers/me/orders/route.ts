@@ -22,7 +22,7 @@ const ORDER_LIST_FIELDS = [
   "shipping_address.address_1",
   "shipping_methods.name",
   "shipping_methods.data",
-  "payment_status",
+  "payment_collections.*",
   "fulfillment_status",
   "fulfillments.id",
   "fulfillments.data",

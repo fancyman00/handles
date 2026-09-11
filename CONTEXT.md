@@ -44,6 +44,18 @@ _Avoid_: saved address, address book
 A street location for courier delivery (street, building, apartment, city).
 _Avoid_: ПВЗ, pickup, PickupPoint
 
+**SupportThread**:
+One question conversation between a visitor and the Seller, opened from the chat widget on any storefront page. It needs no sign-in: it is addressed by its id plus `visitor_key`, a secret the browser keeps. A signed-in Customer's thread also carries their id. Status is open (waiting on the Seller), answered, or closed.
+_Avoid_: ticket, conversation, support case, чат (unqualified — that is the widget UI)
+
+**Seller**:
+The Admin User answering SupportThreads in the dashboard. The same person as an Admin User; "Seller" names the role only in the chat.
+_Avoid_: manager, operator, support agent
+
+**KnowledgeItem**:
+A hand-curated question → answer pair the Seller filed out of a SupportThread, with the wording they approved. The raw transcript is kept as written; a KnowledgeItem is the checked layer above it and the only thing the JSONL training export contains.
+_Avoid_: FAQ entry, dataset row, база знаний as an entity (that is the collection of KnowledgeItems)
+
 **Carrier**:
 The delivery party for an Order: Yandex, Ozon, Wildberries, or warehouse pickup.
 _Avoid_: delivery service, shipping method (a shipping method is the checkout option, not the party)

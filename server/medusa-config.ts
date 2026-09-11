@@ -153,6 +153,9 @@ export default defineConfig({
       resolve: "./src/modules/customer-oauth",
     },
     {
+      resolve: "./src/modules/support-chat",
+    },
+    {
       resolve: "@medusajs/medusa/fulfillment",
       options: {
         providers: [

@@ -1,6 +1,10 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { sendEmail } from "../modules/customer-verification/lib"
+import {
+  adminOrderLink,
+  notifyManagers,
+} from "../modules/smtp-notification/managers"
 
 type OrderLine = {
   title: string
@@ -19,7 +23,7 @@ function formatAddress(address: any): string {
 }
 
 /**
- * Mail the buyer their receipt once the cart is completed, and copy the shop.
+ * Mail the buyer their receipt once the cart is completed, and copy the managers.
  * Medusa ships no order e-mail of its own, so without this an order left the
  * checkout silently.
  */
@@ -60,11 +64,6 @@ export default async function orderPlacedHandler({
     logger.error(`order.placed: order ${event.data.id} not found`)
     return
   }
-  if (!order.email) {
-    logger.warn(`order.placed: order ${order.id} has no e-mail, nothing sent`)
-    return
-  }
-
   const base =
     process.env.STOREFRONT_URL?.replace(/\/$/, "") || "http://localhost:3000"
   const shippingMethod = order.shipping_methods?.[0]
@@ -93,37 +92,37 @@ export default async function orderPlacedHandler({
     link: `${base}/order/${order.id}`,
   }
 
-  const sent = await sendEmail(container, {
-    to: order.email,
-    template: "order-confirmation",
-    data: payload,
-  })
-  if (!sent) {
-    logger.warn(`order.placed: confirmation for ${order.id} was not sent`)
+  if (!order.email) {
+    logger.warn(`order.placed: order ${order.id} has no e-mail, no receipt sent`)
+  } else {
+    const sent = await sendEmail(container, {
+      to: order.email,
+      template: "order-confirmation",
+      data: payload,
+    })
+    if (!sent) {
+      logger.warn(`order.placed: confirmation for ${order.id} was not sent`)
+    }
   }
 
-  // The shop's own copy — without it a new order is only visible in Admin.
-  const shopInbox =
-    process.env.ORDER_NOTIFICATION_EMAIL?.trim() || process.env.SMTP_USER?.trim()
-  if (shopInbox) {
-    const name = [
-      order.shipping_address?.first_name,
-      order.shipping_address?.last_name,
-    ]
-      .filter(Boolean)
-      .join(" ")
-    await sendEmail(container, {
-      to: shopInbox,
-      template: "order-placed-internal",
-      data: {
-        ...payload,
-        customer: name,
-        contact: [order.email, order.shipping_address?.phone]
-          .filter(Boolean)
-          .join(" · "),
-      },
-    })
-  }
+  // The managers' copy — without it a new order is only visible in Admin.
+  const name = [
+    order.shipping_address?.first_name,
+    order.shipping_address?.last_name,
+  ]
+    .filter(Boolean)
+    .join(" ")
+  await notifyManagers(container, "orders", {
+    template: "order-placed-internal",
+    data: {
+      ...payload,
+      link: adminOrderLink(order.id),
+      customer: name,
+      contact: [order.email, order.shipping_address?.phone]
+        .filter(Boolean)
+        .join(" · "),
+    },
+  })
 }
 
 export const config: SubscriberConfig = {

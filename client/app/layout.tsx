@@ -3,6 +3,7 @@ import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { CursorHalo } from "@/components/CursorHalo";
+import { ChatWidget } from "@/components/support/ChatWidget";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { CartProvider } from "@/lib/cart/context";
 import { AuthProvider } from "@/lib/auth/context";
@@ -56,6 +57,7 @@ export default function RootLayout({
           <AuthProvider>
             <CartProvider>
               <CursorHalo />
+              <ChatWidget />
               <Nav />
               <main className="relative">{children}</main>
               <Footer />

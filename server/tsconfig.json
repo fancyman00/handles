@@ -14,5 +14,7 @@
     "rootDir": "."
   },
   "include": ["medusa-config.ts", "src/**/*.ts"],
-  "exclude": ["node_modules", ".medusa", "dist", "src/admin/**/*"]
+  // Test files run through swc under jest, which brings its own globals; the
+  // typecheck build has no jest types (as with integration-tests/).
+  "exclude": ["node_modules", ".medusa", "dist", "src/admin/**/*", "src/**/__tests__/**"]
 }

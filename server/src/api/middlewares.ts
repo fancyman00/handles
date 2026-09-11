@@ -7,6 +7,18 @@ export default defineMiddlewares({
       methods: ["POST"],
       bodyParser: { preserveRawBody: true, sizeLimit: "32kb" },
     },
+    // The support widget is open to any visitor: a question must not need a
+    // sign-in. Authentication is still read when it is there, so a signed-in
+    // Customer's thread carries their id.
+    {
+      matcher: "/store/support/threads",
+      methods: ["POST"],
+      middlewares: [
+        authenticate("customer", ["bearer", "session"], {
+          allowUnauthenticated: true,
+        }),
+      ],
+    },
     // Custom Customer-scoped store routes need a signed-in Customer.
     {
       matcher: "/store/carts/*/merge",

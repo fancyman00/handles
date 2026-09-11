@@ -162,6 +162,10 @@ When `NEXT_PUBLIC_MEDUSA_BACKEND_URL` and `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` a
 
 Without Medusa keys, the catalogue still renders from `client/lib/handles.ts`, but add-to-bag is disabled.
 
+### Письма менеджерам
+
+Каждый новый заказ и каждая смена статуса (собирается, передан в доставку, в пути, готов к выдаче, доставлен, отменён — те же этапы, что видит покупатель) уходят письмом менеджерам из списка «Заказы» в админке: **Настройки → Уведомления менеджерам** (по адресу на строку, хранится в metadata магазина). Письмо ведёт на заказ в админке и содержит имя и контакты покупателя. Вопросы из чата идут по отдельному списку «Поддержка» там же. Пустой список → логин `SMTP_USER`. Один недоступный адрес не мешает остальным.
+
 ### Promo codes
 
 The owner can create, schedule, limit, disable, and delete promo codes in Medusa Admin under
@@ -326,13 +330,23 @@ handles_size_mm=128
 
 If omitted, values are taken from Color/Size options.
 
+## Вопросы покупателей (чат + база знаний)
+
+Виджет «Спросить продавца» стоит на всех страницах витрины: спросить можно без входа и без номера заказа. Диалог живёт по паре id + секретный ключ в браузере покупателя; если покупатель вошёл, тред дополнительно привязан к его Customer. Виджет опрашивает сервер, пока открыт; если покупатель оставил e-mail, ответ ещё и уходит письмом со ссылкой обратно в диалог.
+
+Продавец отвечает в админке: **Вопросы покупателей** → вкладка «Диалоги». У каждого своего ответа есть кнопка «В базу знаний» — она подставляет вопрос покупателя и ответ, оба текста правятся перед сохранением (имена, адреса и номера заказов надо убрать). Вкладка «База знаний» хранит эти пары и отдаёт их кнопкой «Скачать JSONL»: по строке на пару в формате `{"messages":[{system},{user},{assistant}]}` — файл сразу годится для дообучения модели. Сырые переписки в выгрузку не попадают.
+
+Копия нового вопроса уходит по списку «Поддержка» в админке (см. «Письма менеджерам»). Переменная `SUPPORT_EXPORT_SYSTEM_PROMPT` — системная строка в каждой строке выгрузки.
+
+Капча: на первое сообщение нового диалога ставится Yandex SmartCaptcha — задайте `SUPPORT_CAPTCHA_SITE_KEY` и `SUPPORT_CAPTCHA_SECRET` (оба сразу, иначе проверка выключена). Ключи берутся в консоли Yandex Cloud → SmartCaptcha. Витрину пересобирать не нужно: виджет спрашивает ключ у `GET /store/support/config`. Ответы покупателя внутри уже открытого диалога капчей не спрашиваются — их держит секретный ключ треда. Если сервис капчи недоступен, вопрос всё равно проходит: магазин не должен переставать принимать вопросы из-за чужой аварии, лимиты по адресу при этом остаются.
+
+Ограничения без входа: не более 5 новых диалогов в час с одного адреса (хранится солёный хэш, не сам адрес), до 100 сообщений покупателя в диалоге и 4000 символов в сообщении.
+
 ## Current Scope
 
 The catalog loads from Medusa when configured, otherwise falls back to `client/lib/handles.ts`. MoySklad stock API exists on the backend but is not yet shown on the PDP.
 
-Next integration steps:
+Not done yet:
 
-- Add PSB refund reconciliation and online-cash-register receipt data.
-- Add warehouse sync workflows and stock display on the storefront.
-- Customer accounts and order history (Medusa auth).
-- Transactional email (order confirmation).
+- PSB refund reconciliation and online-cash-register receipt data.
+- Warehouse sync workflows and stock display on the storefront.

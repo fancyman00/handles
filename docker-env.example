@@ -88,8 +88,16 @@ SMTP_PASSWORD=
 # Must be a mailbox the SMTP account is allowed to send as.
 SMTP_FROM=ЛОНСО <no-reply@xn--k1aecbo.xn--p1ai>
 SMTP_TIMEOUT_MS=15000
-# Where the shop copy of each new order goes. Blank falls back to SMTP_USER.
-ORDER_NOTIFICATION_EMAIL=
+# Managers' mailboxes (orders / support) are set in Admin → Settings →
+# «Уведомления менеджерам»; while a list is empty its letters go to SMTP_USER.
+# The system line written into every row of the knowledge-base JSONL export.
+SUPPORT_EXPORT_SYSTEM_PROMPT=
+# Yandex SmartCaptcha on the first message of a new chat thread (later messages
+# in the same thread are never challenged). Both keys must be set, otherwise the
+# captcha stays off. Keys: console.yandex.cloud → SmartCaptcha.
+SUPPORT_CAPTCHA_SITE_KEY=
+SUPPORT_CAPTCHA_SECRET=
+SUPPORT_CAPTCHA_TIMEOUT_MS=5000
 EMAIL_BRAND_NAME=ЛОНСО
 
 # --- Sign-in providers (Yandex ID / VK ID) ---

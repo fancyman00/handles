@@ -233,11 +233,15 @@ export function renderTemplate(
         html: layout(heading, body, link, "Задать новый пароль"),
       }
     }
-    case "order-status": {
+    case "order-status":
+    case "order-status-internal": {
+      const internal = template === "order-status-internal"
       const displayId = String(data.displayId ?? "")
       const stageLabel = String(data.stageLabel ?? "Статус обновлён")
       const heading = `Заказ №${displayId}: ${stageLabel.toLowerCase()}`
-      const intro = String(data.intro ?? "")
+      const intro = internal
+        ? `${String(data.customer ?? "")} — ${String(data.contact ?? "")}`.trim()
+        : String(data.intro ?? "")
       const facts: [string, string][] = []
       const carrier = String(data.carrier ?? "")
       const pickupPoint = String(data.pickupPoint ?? "")
@@ -258,9 +262,37 @@ export function renderTemplate(
           heading,
           intro,
           facts,
-          link: trackingUrl || link,
-          cta: trackingUrl ? "Отследить заказ" : "Посмотреть заказ",
+          link: internal ? link : trackingUrl || link,
+          cta: internal
+            ? "Открыть заказ"
+            : trackingUrl
+              ? "Отследить заказ"
+              : "Посмотреть заказ",
         }),
+      }
+    }
+    case "support-reply": {
+      const heading = "Ответ на ваш вопрос"
+      const answer = String(data.answer ?? "")
+      // The answer itself goes in the letter: most buyers read the reply in
+      // the mail and never come back to the widget unless they want to write
+      // again — which is what the link is for.
+      return {
+        subject: `${BRAND} — ответ на ваш вопрос`,
+        text: `${heading}\n\n${answer}\n\n${link}`,
+        html: layout(heading, answer, link, "Ответить в чате"),
+      }
+    }
+    case "support-question": {
+      const from = String(data.from ?? "Гость")
+      const page = String(data.page ?? "")
+      const question = String(data.question ?? "")
+      const heading = `Вопрос от ${from}`
+      const body = page ? `${question}\n\nСтраница: ${page}` : question
+      return {
+        subject: `${BRAND} — вопрос от покупателя`,
+        text: `${heading}\n\n${body}\n\n${link}`,
+        html: layout(heading, body, link, "Ответить"),
       }
     }
     case "order-confirmation":

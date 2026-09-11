@@ -1,3 +1,4 @@
+import { getLastPaymentStatus } from "@medusajs/core-flows"
 /**
  * One vocabulary for "where is this order now", shared by the Admin widget, the
  * customer e-mails and the Cabinet.
@@ -140,7 +141,9 @@ type FulfillmentRow = {
 type OrderRow = {
   id?: string
   status?: string | null
+  currency_code?: string | null
   payment_status?: string | null
+  payment_collections?: Record<string, unknown>[] | null
   fulfillment_status?: string | null
   shipping_methods?: { name?: string; data?: Record<string, unknown> | null }[] | null
   fulfillments?: FulfillmentRow[] | null
@@ -188,13 +191,25 @@ export function activeFulfillment(order: OrderRow): FulfillmentRow | undefined {
   return [...rows].reverse().find((row) => !row.canceled_at) ?? rows[rows.length - 1]
 }
 
+/**
+ * `payment_status` is not a column — Medusa's own order routes derive it from
+ * `payment_collections.*`, and `query.graph` silently leaves it undefined. So
+ * every caller loads the collections and the status is computed here; without
+ * this an order never reached `packing`.
+ */
+export function paymentStatusOf(order: OrderRow): string | undefined {
+  if (order.payment_status) return order.payment_status
+  if (!order.payment_collections?.length) return undefined
+  return getLastPaymentStatus(order as any)
+}
+
 export function describeDelivery(order: OrderRow): DeliverySummary {
   const fulfillment = activeFulfillment(order)
   const data = record(fulfillment?.data) ?? {}
   const methodData = record(order.shipping_methods?.[0]?.data) ?? {}
   const carrier = carrierOf(order)
 
-  const paid = order.payment_status === "captured"
+  const paid = paymentStatusOf(order) === "captured"
   const canceled =
     order.status === "canceled" ||
     (Boolean(fulfillment?.canceled_at) && (order.fulfillments ?? []).every((row) => row.canceled_at))
