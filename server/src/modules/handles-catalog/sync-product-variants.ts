@@ -20,6 +20,7 @@ import {
   serializeMounting,
 } from "./mounting-guide"
 import { parseCatalogConfig, serializeColors, serializeSizes } from "./parse-config"
+import { syncCurrency } from "./variant-prices"
 
 type AdminProduct = {
   id: string
@@ -97,8 +98,7 @@ export async function syncProductVariants(
 
   const handleSlug = (product.handle ?? "HANDLE").replace(/[^a-z0-9-]/gi, "-")
   const config = parseCatalogConfig(md, handleSlug)
-  const currency =
-    process.env.HANDLES_DEFAULT_CURRENCY?.toLowerCase() || "eur"
+  const currency = syncCurrency()
 
   const desired = buildDesiredVariants(config, currency)
   const existing = product.variants ?? []
@@ -214,8 +214,7 @@ export async function seedHandlesCatalog(container: MedusaContainer) {
     throw new Error("No default shipping profile found.")
   }
 
-  const currency =
-    process.env.HANDLES_DEFAULT_CURRENCY?.toLowerCase() || "eur"
+  const currency = syncCurrency()
 
   const toCreate = SEED_HANDLE_PRODUCTS.filter(
     (p) => !existingHandles.has(p.handle)

@@ -195,20 +195,22 @@ export function HomeStage1({ handles }: Props) {
         </div>
       </section>
 
-      {/* Sizes */}
+      {/* Sizes — copy on the left, drawing fills the right, as on /atelier */}
       <section className="border-t border-[color:var(--color-ink-3)] py-24">
-        <div className="mx-auto max-w-[1600px] px-6 md:px-12">
-          <p className="mb-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
-            {t("home.sizesKicker")}
-          </p>
-          <h2 className="max-w-3xl font-[family-name:var(--font-editorial)] text-4xl leading-tight tracking-tight text-[color:var(--color-bone)] md:text-6xl">
-            {t("home.sizesTitle")}
-          </h2>
-          <p className="mt-5 max-w-2xl font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]">
-            {t("home.sizesBody")}
-          </p>
+        <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-12 px-6 md:px-12 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-5">
+            <p className="mb-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+              {t("home.sizesKicker")}
+            </p>
+            <h2 className="max-w-3xl font-[family-name:var(--font-editorial)] text-4xl leading-tight tracking-tight text-[color:var(--color-bone)] md:text-6xl">
+              {t("home.sizesTitle")}
+            </h2>
+            <p className="mt-5 max-w-md font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]">
+              {t("home.sizesBody")}
+            </p>
+          </div>
           <MountingExplorer
-            className="mt-10 max-w-4xl"
+            className="lg:col-span-7"
             sizesMm={[...EDGE_PULL_LENGTHS_MM]}
             initialMm={296}
           />

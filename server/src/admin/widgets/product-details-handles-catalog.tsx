@@ -1,8 +1,8 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import type { DetailWidgetProps, HttpTypes } from "@medusajs/framework/types"
 import { Button, Container, Heading, Input, Label, Text, Textarea } from "@medusajs/ui"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import React, { useEffect, useMemo, useState } from "react"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 
 import { sdk } from "../lib/sdk"
 
@@ -19,7 +19,9 @@ import {
   serializeSizePrices,
   serializeSizes,
   type ColorSizePrices,
+  type HandlesCatalogConfig,
 } from "../../modules/handles-catalog/parse-config"
+import type { VariantPricesResult } from "../../modules/handles-catalog/variant-prices"
 
 const SHAPES = [
   ["architectural-bar", "Прямая ручка"],
@@ -112,88 +114,136 @@ function readDetails(product: HttpTypes.AdminProduct): DetailsForm {
   }
 }
 
+const backendUrl = () => import.meta.env.VITE_BACKEND_URL?.replace(/\/$/, "") || ""
+
+const PRICES_QUERY_KEY = "handles-variant-prices"
+
+/**
+ * Grid cells start from the price each variant actually sells for, so a
+ * price changed on the standard Medusa variant screen shows up here too
+ * (and is not silently reverted by the next save). Metadata fills the gaps.
+ */
+function buildPriceGrid(
+  config: HandlesCatalogConfig,
+  live: VariantPricesResult | undefined
+): Record<string, Record<string, string>> {
+  const liveByCell = new Map<string, number>()
+  for (const row of live?.variants ?? []) {
+    if (row.colorId && row.sizeMm && row.amount != null) {
+      liveByCell.set(`${row.colorId}:${row.sizeMm}`, row.amount)
+    }
+  }
+  return Object.fromEntries(
+    config.colors.map((color) => [
+      color.id,
+      Object.fromEntries(
+        config.sizesMm.map((size) => [
+          String(size),
+          String(
+            liveByCell.get(`${color.id}:${size}`) ??
+              config.colorSizePricesMajor[color.id]?.[String(size)] ??
+              config.sizePricesMajor[String(size)] ??
+              config.basePriceMajor
+          ),
+        ])
+      ),
+    ])
+  )
+}
+
+function buildSizePrices(config: HandlesCatalogConfig): Record<string, string> {
+  return Object.fromEntries(
+    config.sizesMm.map((size) => [
+      String(size),
+      String(config.sizePricesMajor[String(size)] ?? config.basePriceMajor),
+    ])
+  )
+}
+
 const ProductHandlesCatalogWidget = ({
   data: product,
 }: DetailWidgetProps<HttpTypes.AdminProduct>) => {
   const queryClient = useQueryClient()
+
+  // The product detail page loads the product without variants, so current
+  // prices and the variant count come from our own endpoint.
+  const { data: livePrices, isError: livePricesFailed } = useQuery({
+    queryKey: [PRICES_QUERY_KEY, product.id],
+    queryFn: async () => {
+      const response = await fetch(
+        `${backendUrl()}/admin/handles/products/${product.id}/prices`,
+        { credentials: "include" }
+      )
+      if (!response.ok) throw new Error("Не удалось загрузить текущие цены.")
+      return (await response.json()) as VariantPricesResult
+    },
+  })
+
   const initial = useMemo(
     () => parseCatalogConfig(product.metadata ?? {}, product.handle ?? "HANDLE"),
     [product.id, product.metadata, product.handle]
   )
 
-  const [colors, setColors] = useState<HandlesColorDef[]>(initial.colors)
-  const [sizes, setSizes] = useState(initial.sizesMm.join(", "))
-  const [basePrice, setBasePrice] = useState(String(initial.basePriceMajor))
-  const [sizePrices, setSizePrices] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      initial.sizesMm.map((size) => [
-        String(size),
-        String(initial.sizePricesMajor[String(size)] ?? initial.basePriceMajor),
-      ])
-    )
+  const [colors, setColorsRaw] = useState<HandlesColorDef[]>(initial.colors)
+  const [sizes, setSizesRaw] = useState(initial.sizesMm.join(", "))
+  const [basePrice, setBasePriceRaw] = useState(String(initial.basePriceMajor))
+  const [sizePrices, setSizePricesRaw] = useState<Record<string, string>>(() =>
+    buildSizePrices(initial)
   )
-  const [colorSizePrices, setColorSizePrices] = useState<
+  const [colorSizePrices, setColorSizePricesRaw] = useState<
     Record<string, Record<string, string>>
-  >(() =>
-    Object.fromEntries(
-      initial.colors.map((color) => [
-        color.id,
-        Object.fromEntries(
-          initial.sizesMm.map((size) => [
-            String(size),
-            String(
-              initial.colorSizePricesMajor[color.id]?.[String(size)] ??
-                initial.sizePricesMajor[String(size)] ??
-                initial.basePriceMajor
-            ),
-          ])
-        ),
-      ])
-    )
-  )
-  const [skuPrefix, setSkuPrefix] = useState(initial.skuPrefix)
-  const [details, setDetails] = useState<DetailsForm>(() => readDetails(product))
-  const [photos, setPhotos] = useState<string[]>(
+  >(() => buildPriceGrid(initial, livePrices))
+  const [skuPrefix, setSkuPrefixRaw] = useState(initial.skuPrefix)
+  const [details, setDetailsRaw] = useState<DetailsForm>(() => readDetails(product))
+  const [photos, setPhotosRaw] = useState<string[]>(
     () => product.images?.map((image) => image.url).filter(Boolean) ?? []
   )
   const [uploading, setUploading] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  // Unsaved edits must survive the product query refetching in the background
+  // (otherwise typed prices vanish before the seller presses save).
+  const dirty = useRef(false)
+  const touch =
+    <T,>(set: React.Dispatch<React.SetStateAction<T>>) =>
+    (value: React.SetStateAction<T>) => {
+      dirty.current = true
+      set(value)
+    }
+  const setColors = touch(setColorsRaw)
+  const setSizes = touch(setSizesRaw)
+  const setBasePrice = touch(setBasePriceRaw)
+  const setSizePrices = touch(setSizePricesRaw)
+  const setColorSizePrices = touch(setColorSizePricesRaw)
+  const setSkuPrefix = touch(setSkuPrefixRaw)
+  const setDetails = touch(setDetailsRaw)
+  const setPhotos = touch(setPhotosRaw)
+
+  const serverState = JSON.stringify([
+    product.id,
+    product.handle,
+    product.title,
+    product.description,
+    product.weight,
+    product.metadata,
+    product.images?.map((image) => image.url),
+    livePrices,
+  ])
+
   useEffect(() => {
+    if (dirty.current) return
     const config = parseCatalogConfig(product.metadata ?? {}, product.handle ?? "HANDLE")
-    setColors(config.colors)
-    setSizes(config.sizesMm.join(", "))
-    setBasePrice(String(config.basePriceMajor))
-    setSizePrices(
-      Object.fromEntries(
-        config.sizesMm.map((size) => [
-          String(size),
-          String(config.sizePricesMajor[String(size)] ?? config.basePriceMajor),
-        ])
-      )
-    )
-    setColorSizePrices(
-      Object.fromEntries(
-        config.colors.map((color) => [
-          color.id,
-          Object.fromEntries(
-            config.sizesMm.map((size) => [
-              String(size),
-              String(
-                config.colorSizePricesMajor[color.id]?.[String(size)] ??
-                  config.sizePricesMajor[String(size)] ??
-                  config.basePriceMajor
-              ),
-            ])
-          ),
-        ])
-      )
-    )
-    setSkuPrefix(config.skuPrefix)
-    setDetails(readDetails(product))
-    setPhotos(product.images?.map((image) => image.url).filter(Boolean) ?? [])
-  }, [product.id, product.metadata, product.handle])
+    setColorsRaw(config.colors)
+    setSizesRaw(config.sizesMm.join(", "))
+    setBasePriceRaw(String(config.basePriceMajor))
+    setSizePricesRaw(buildSizePrices(config))
+    setColorSizePricesRaw(buildPriceGrid(config, livePrices))
+    setSkuPrefixRaw(config.skuPrefix)
+    setDetailsRaw(readDetails(product))
+    setPhotosRaw(product.images?.map((image) => image.url).filter(Boolean) ?? [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serverState])
 
   const parsedSizes = useMemo(
     () =>
@@ -258,9 +308,8 @@ const ProductHandlesCatalogWidget = ({
         thumbnail: photos[0] ?? null,
       })
 
-      const backend = import.meta.env.VITE_BACKEND_URL?.replace(/\/$/, "") || ""
       const response = await fetch(
-        `${backend}/admin/handles/products/${product.id}/sync-variants`,
+        `${backendUrl()}/admin/handles/products/${product.id}/sync-variants`,
         {
           method: "POST",
           credentials: "include",
@@ -309,7 +358,14 @@ const ProductHandlesCatalogWidget = ({
         message?: string
       }
       if (!response.ok) throw new Error(payload.message ?? "Не удалось сохранить товар.")
-      await queryClient.invalidateQueries({ queryKey: ["product", product.id] })
+      dirty.current = false
+      // Medusa's own product and variant queries, plus our price grid, so the
+      // page below reflects the new prices without a reload.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["products"] }),
+        queryClient.invalidateQueries({ queryKey: ["product_variants"] }),
+        queryClient.invalidateQueries({ queryKey: [PRICES_QUERY_KEY, product.id] }),
+      ])
       return payload.result
     },
     onSuccess: (result) => {
@@ -473,7 +529,7 @@ const ProductHandlesCatalogWidget = ({
         <div className="border-ui-border-base rounded-md border p-3">
           <Label>Цены: покрытие × длина</Label>
           <Text size="small" className="text-ui-fg-subtle mt-1">
-            Каждая ячейка — цена варианта (покрытие + размер). Можно загрузить прайс-лист кнопкой ниже.
+            Каждая ячейка — текущая цена варианта (покрытие + размер){livePrices ? `, ${livePrices.currency.toUpperCase()}` : ""}. Измените нужные ячейки и нажмите «Сохранить и обновить варианты» — цены на сайте обновятся сразу.
           </Text>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
@@ -521,7 +577,8 @@ const ProductHandlesCatalogWidget = ({
           </div>
         </div>
 
-        <Text size="small" className="text-ui-fg-subtle">Сейчас: <strong>{product.variants?.length ?? 0}</strong> · после сохранения: <strong>{colors.length * parsedSizes.length}</strong> вариантов</Text>
+        <Text size="small" className="text-ui-fg-subtle">Сейчас: <strong>{livePrices?.variants.length ?? product.variants?.length ?? 0}</strong> · после сохранения: <strong>{colors.length * parsedSizes.length}</strong> вариантов</Text>
+        {livePricesFailed ? <Text size="small" className="text-ui-fg-error">Не удалось загрузить текущие цены вариантов — в таблице показаны цены из настроек товара.</Text> : null}
         {message ? <Text size="small" className="text-ui-fg-interactive">{message}</Text> : null}
         {error ? <Text size="small" className="text-ui-fg-error">{error}</Text> : null}
 
