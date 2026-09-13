@@ -6,6 +6,7 @@ import {
   type Finish,
   type Handle,
   type HandleColorOption,
+  type HandleImage,
   type HandleShape,
   type HandleVariant,
 } from "@/lib/handles";
@@ -63,6 +64,46 @@ function storefrontAssetUrl(value: string | null | undefined): string | null {
   const asset = value.slice(markerIndex + marker.length).split(/[?#]/, 1)[0];
   if (!asset) return value;
   return `/medusa-static/${asset}?v=${ASSET_CACHE_BUST}`;
+}
+
+/** `handles_photo_finishes`: `{ [upload file name]: colorId }`, set per photo in Admin. */
+function parsePhotoFinishes(
+  md: Record<string, unknown> | null | undefined
+): Record<string, string> {
+  const raw = metaString(md, "handles_photo_finishes");
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    return Object.fromEntries(
+      Object.entries(parsed as Record<string, unknown>)
+        .filter(([, v]) => typeof v === "string" && v)
+        .map(([k, v]) => [k, finishIdFromColorLabel(String(v))])
+    );
+  } catch {
+    return {};
+  }
+}
+
+function uploadFileName(url: string): string {
+  const marker = "/static/uploads/";
+  const at = url.indexOf(marker);
+  return at < 0 ? url : url.slice(at + marker.length).split(/[?#]/, 1)[0];
+}
+
+function mapProductImages(
+  product: StoreProduct,
+  md: Record<string, unknown> | null | undefined
+): HandleImage[] {
+  const finishes = parsePhotoFinishes(md);
+  const out: HandleImage[] = [];
+  for (const image of product.images ?? []) {
+    const url = storefrontAssetUrl(image.url);
+    if (!url) continue;
+    const finish = finishes[uploadFileName(image.url)];
+    out.push(finish ? { url, finish } : { url });
+  }
+  return out;
 }
 
 function parseBool(v: string | undefined): boolean {
@@ -362,6 +403,7 @@ export function mapStoreProductToHandle(
   const tags = parseTags(product);
   const desc = product.description ? stripHtml(product.description) : null;
   const materials = parseMaterials(md).filter((m) => m && m !== "—");
+  const images = mapProductImages(product, md);
   const designer = metaString(md, "handles_designer");
   const madeIn = metaString(md, "handles_made_in");
   const rawWeight = product.weight != null ? Number(product.weight) : NaN;
@@ -397,10 +439,8 @@ export function mapStoreProductToHandle(
     mountingGuide: parseMountingGuide(md?.handles_mounting),
     defaultVariantId: variantId,
     thumbnailUrl: storefrontAssetUrl(product.thumbnail),
-    imageUrls:
-      product.images
-        ?.map((image) => storefrontAssetUrl(image.url))
-        .filter((url): url is string => Boolean(url)) ?? [],
+    imageUrls: images.map((image) => image.url),
+    images,
     modelUrl,
     description: desc,
     manifestoQuote:

@@ -18,7 +18,6 @@ import { SelectionSteps } from "@/components/SelectionSteps";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
-import { formatPrice } from "@/lib/utils";
 import type { Handle } from "@/lib/handles";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 
@@ -402,7 +401,7 @@ function IndexView({ items }: { items: Handle[] }) {
                 {translateCollection(h.collection, t)}
               </div>
               <div className="mt-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
-                {t(`finishes.${h.finish}`)} · {t("catalog.perPiece")}
+                {h.availableColors?.find((c) => c.id === h.finish)?.label || t(`finishes.${h.finish}`)}
               </div>
             </div>
             <div className="col-span-3 hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:block">
@@ -412,11 +411,8 @@ function IndexView({ items }: { items: Handle[] }) {
               {h.dimensions.length} × {h.dimensions.width} ×{" "}
               {h.dimensions.projection} {t("common.mm")}
             </div>
-            <div className="col-span-7 text-right font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] md:col-span-2">
-              {formatPrice(h.price, h.currency)}
-              <div className="mt-1 text-[color:var(--color-mute)] transition group-hover:text-[color:var(--color-brass)]">
-                {t("catalog.view")}
-              </div>
+            <div className="col-span-7 text-right font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-mute)] transition group-hover:text-[color:var(--color-brass)] md:col-span-2">
+              {t("catalog.view")}
             </div>
           </Link>
         </motion.div>

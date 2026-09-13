@@ -116,6 +116,28 @@ function readDetails(product: HttpTypes.AdminProduct): DetailsForm {
 
 const backendUrl = () => import.meta.env.VITE_BACKEND_URL?.replace(/\/$/, "") || ""
 
+/** Photos are matched to finishes by upload file name, so the mapping survives
+ *  the storefront rewriting the host part of the URL. */
+const photoKey = (url: string) => {
+  const marker = "/static/uploads/"
+  const at = url.indexOf(marker)
+  return at < 0 ? url : url.slice(at + marker.length).split(/[?#]/, 1)[0]
+}
+
+function readPhotoFinishes(metadata: HttpTypes.AdminProduct["metadata"]): Record<string, string> {
+  try {
+    const parsed = JSON.parse(read(metadata, "handles_photo_finishes") || "{}")
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {}
+    return Object.fromEntries(
+      Object.entries(parsed as Record<string, unknown>)
+        .filter(([, value]) => typeof value === "string" && value)
+        .map(([key, value]) => [key, String(value)])
+    )
+  } catch {
+    return {}
+  }
+}
+
 const PRICES_QUERY_KEY = "handles-variant-prices"
 
 /**
@@ -198,6 +220,9 @@ const ProductHandlesCatalogWidget = ({
   const [photos, setPhotosRaw] = useState<string[]>(
     () => product.images?.map((image) => image.url).filter(Boolean) ?? []
   )
+  const [photoFinishes, setPhotoFinishesRaw] = useState<Record<string, string>>(() =>
+    readPhotoFinishes(product.metadata)
+  )
   const [uploading, setUploading] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -219,6 +244,7 @@ const ProductHandlesCatalogWidget = ({
   const setSkuPrefix = touch(setSkuPrefixRaw)
   const setDetails = touch(setDetailsRaw)
   const setPhotos = touch(setPhotosRaw)
+  const setPhotoFinishes = touch(setPhotoFinishesRaw)
 
   const serverState = JSON.stringify([
     product.id,
@@ -242,6 +268,7 @@ const ProductHandlesCatalogWidget = ({
     setSkuPrefixRaw(config.skuPrefix)
     setDetailsRaw(readDetails(product))
     setPhotosRaw(product.images?.map((image) => image.url).filter(Boolean) ?? [])
+    setPhotoFinishesRaw(readPhotoFinishes(product.metadata))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serverState])
 
@@ -348,6 +375,13 @@ const ProductHandlesCatalogWidget = ({
               handles_tags: details.tags,
               handles_manifesto_quote: details.manifestoQuote,
               handles_feature: details.featured ? "true" : "false",
+              handles_photo_finishes: JSON.stringify(
+                Object.fromEntries(
+                  photos
+                    .map((url) => [photoKey(url), photoFinishes[photoKey(url)]] as const)
+                    .filter(([, colorId]) => colorId && colors.some((c) => c.id === colorId))
+                )
+              ),
             },
           }),
         }
@@ -498,7 +532,7 @@ const ProductHandlesCatalogWidget = ({
 
         <div className="border-ui-border-base border-t pt-5">
           <Heading level="h3">Фотокарточки товара</Heading>
-          <Text size="small" className="text-ui-fg-subtle mt-1">Первая фотография станет обложкой. Порядок можно менять стрелками.</Text>
+          <Text size="small" className="text-ui-fg-subtle mt-1">Первая фотография станет обложкой. Порядок можно менять стрелками. Укажите под фото, какое покрытие на нём: такое фото покажется в каталоге и на странице товара только для этого покрытия; фото без покрытия видны для всех.</Text>
           <div className="mt-3 grid grid-cols-4 gap-3">
             {photos.map((url, index) => (
               <div key={`${url}-${index}`} className="border-ui-border-base overflow-hidden rounded-md border">
@@ -508,6 +542,25 @@ const ProductHandlesCatalogWidget = ({
                   <button type="button" onClick={() => setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index))} className="text-ui-fg-error px-2">×</button>
                   <button type="button" disabled={index === photos.length - 1} onClick={() => setPhotos((current) => { const next = [...current]; [next[index], next[index + 1]] = [next[index + 1], next[index]]; return next })} className="px-2 disabled:opacity-30">→</button>
                 </div>
+                <select
+                  aria-label="Покрытие на фото"
+                  className="bg-ui-bg-field border-ui-border-base h-7 w-full border-t px-1 text-xs"
+                  value={photoFinishes[photoKey(url)] ?? ""}
+                  onChange={(event) => {
+                    const colorId = event.target.value
+                    setPhotoFinishes((current) => {
+                      const next = { ...current }
+                      if (colorId) next[photoKey(url)] = colorId
+                      else delete next[photoKey(url)]
+                      return next
+                    })
+                  }}
+                >
+                  <option value="">Все покрытия</option>
+                  {colors.filter((color) => color.id).map((color) => (
+                    <option key={color.id} value={color.id}>{color.label || color.id}</option>
+                  ))}
+                </select>
               </div>
             ))}
           </div>

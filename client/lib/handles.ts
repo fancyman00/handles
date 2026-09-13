@@ -65,6 +65,11 @@ export type HandleShape =
   | "architectural-bar"
   | "carved-nub";
 
+export type HandleImage = {
+  url: string;
+  finish?: Finish["id"];
+};
+
 export type HandleColorOption = {
   id: Finish["id"];
   label: string
@@ -109,6 +114,8 @@ export type Handle = {
   finishTextureUrl?: string | null;
   thumbnailUrl?: string | null;
   imageUrls?: string[];
+  /** Product photos; `finish` is the colour the Seller tagged the photo with in Admin. */
+  images?: HandleImage[];
   medusaProductId?: string;
   /** Medusa variants for cart / checkout */
   variants?: HandleVariant[];

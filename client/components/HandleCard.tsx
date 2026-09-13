@@ -6,7 +6,6 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { Handle } from "@/lib/handles";
 import { getFinish, profileLabelKey, profileSpecKey } from "@/lib/handles";
-import { formatPrice } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
 
 const Handle3D = dynamic(
@@ -23,13 +22,20 @@ type Props = {
 export function HandleCard({ handle, index = 0, large = false }: Props) {
   const { t } = useI18n();
   const finish = getFinish(handle.finish);
-  const colorIndex = handle.availableColors?.findIndex(
-    (color) => color.id === handle.finish
-  ) ?? -1;
-  const finishImage = colorIndex >= 0 ? handle.imageUrls?.[colorIndex] : null;
-  const productImage = handle.modelUrl
-    ? null
-    : finishImage ?? handle.thumbnailUrl ?? handle.imageUrls?.[0] ?? null;
+  const finishLabel =
+    handle.availableColors?.find((color) => color.id === handle.finish)?.label ||
+    t(`finishes.${finish.id}`);
+  // A photo the Seller tagged with this finish beats the 3D render; without a
+  // tagged photo the GLB is shown, and only a product with no model at all
+  // falls back to its untagged photos.
+  const finishImage = handle.images?.find((image) => image.finish === handle.finish)?.url;
+  const productImage =
+    finishImage ??
+    (handle.modelUrl
+      ? null
+      : handle.thumbnailUrl ??
+        handle.images?.find((image) => !image.finish)?.url ??
+        null);
 
   return (
     <motion.div
@@ -86,12 +92,6 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
             )}
           </div>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[color:var(--color-ink)]/80 via-[color:var(--color-ink)]/30 to-transparent px-4 pb-3 pt-8">
-            <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-bone)]">
-              {t(`finishes.${finish.id}`)}
-            </p>
-          </div>
-
           {/* rising detail strip on hover */}
           <div className="absolute inset-x-0 bottom-0 z-20 translate-y-full bg-[color:var(--color-ink-2)]/95 px-4 py-3 backdrop-blur transition-transform duration-500 group-hover:translate-y-0">
             <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)]">
@@ -111,17 +111,12 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
         </div>
 
         {/* meta row — compact */}
-        <div className="mt-3 flex items-baseline justify-between gap-3">
-          <div>
-            <h3 className="font-[family-name:var(--font-editorial)] text-xl italic leading-tight tracking-tight text-[color:var(--color-bone)] sm:text-2xl">
-              {t(`finishes.${finish.id}`)}
-            </h3>
-            <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.16em] text-[color:var(--color-mute)]">
-              {t(profileLabelKey(handle))} · {t(profileSpecKey(handle))}
-            </p>
-          </div>
-          <p className="font-[family-name:var(--font-body)] text-sm text-[color:var(--color-brass)]">
-            {formatPrice(handle.price, handle.currency)}
+        <div className="mt-3">
+          <h3 className="font-[family-name:var(--font-editorial)] text-xl italic leading-tight tracking-tight text-[color:var(--color-bone)] sm:text-2xl">
+            {finishLabel}
+          </h3>
+          <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.16em] text-[color:var(--color-mute)]">
+            {t(profileLabelKey(handle))} · {t(profileSpecKey(handle))}
           </p>
         </div>
       </Link>

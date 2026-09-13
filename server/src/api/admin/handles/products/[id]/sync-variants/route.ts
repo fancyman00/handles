@@ -25,6 +25,8 @@ const EDITABLE_METADATA = new Set([
   "handles_edition",
   "handles_manifesto_quote",
   "handles_tags",
+  // JSON { [upload file name]: colorId } — which finish a product photo shows.
+  "handles_photo_finishes",
 ])
 
 export async function POST(req: MedusaRequest, res: MedusaResponse) {

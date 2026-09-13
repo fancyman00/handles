@@ -154,7 +154,9 @@ export function ProductDetail({ handle, allHandles }: Props) {
               >
                 3D
               </button>
-              {handle.imageUrls?.map((url, index) => (
+              {(handle.images ?? [])
+                .filter((image) => !image.finish || image.finish === finishId)
+                .map(({ url }, index) => (
                 <button
                   key={url}
                   type="button"
@@ -164,7 +166,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
                 >
                   <img src={url} alt="" className="h-full w-full object-cover" />
                 </button>
-              ))}
+                ))}
             </div>
 
             <div className="absolute bottom-4 right-4 flex items-center gap-2">
