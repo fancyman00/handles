@@ -3,7 +3,7 @@ import { AboutPage } from "@/components/sections/AboutPage";
 export const metadata = {
   title: "О LONSO — торцевые мебельные ручки",
   description:
-    "Российский бренд с двадцатилетним опытом работы с мебелью. Ручки производятся в Китае по спецификации LONSO.",
+    "Российский бренд с двадцатилетним опытом работы с мебелью. Ручки производятся по спецификации LONSO.",
   openGraph: {
     locale: "ru_RU",
     title: "О LONSO — торцевые мебельные ручки",
