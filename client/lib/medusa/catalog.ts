@@ -52,7 +52,7 @@ function metaString(
 const ASSET_CACHE_BUST =
   process.env.MEDUSA_ASSET_VERSION ??
   process.env.NEXT_PUBLIC_MEDUSA_ASSET_VERSION ??
-  "20260831-geom-restored";
+  "20260913-webp-lossless";
 
 function storefrontAssetUrl(value: string | null | undefined): string | null {
   if (!value) return null;

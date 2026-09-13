@@ -39,8 +39,16 @@ export async function GET(request: Request, { params }: Props) {
   if (etag) headers.set("ETag", etag);
   const lastModified = upstream.headers.get("last-modified");
   if (lastModified) headers.set("Last-Modified", lastModified);
-  // Short cache + revalidate so finish GLB replacements are visible.
-  headers.set("Cache-Control", "public, max-age=60, must-revalidate");
+  // The storefront appends `?v=<MEDUSA_ASSET_VERSION>` to every asset URL it
+  // renders, so a versioned URL can be cached for good; a replaced GLB ships
+  // under a new version. Unversioned requests keep the short revalidating cache.
+  const versioned = new URL(request.url).searchParams.has("v");
+  headers.set(
+    "Cache-Control",
+    versioned
+      ? "public, max-age=31536000, immutable"
+      : "public, max-age=60, must-revalidate"
+  );
 
   // Honour conditional requests from the browser when possible.
   const ifNoneMatch = request.headers.get("if-none-match");

@@ -3,12 +3,13 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Component, useMemo, useState, type ReactNode } from "react";
+import { preload } from "react-dom";
 import { motion } from "motion/react";
 import {
-  CATALOG_FINISH_IDS,
   colorsForHandle,
   getFinish,
   type Handle,
+  type HandleColorOption,
 } from "@/lib/handles";
 import { EDGE_PULL_LENGTHS_MM } from "@/lib/handle-spec";
 import { MountingExplorer } from "@/components/MountingDiagram";
@@ -35,6 +36,10 @@ export function HomeStage1({ handles }: Props) {
   const [webglFailed, setWebglFailed] = useState(false);
   const activeColor =
     colorOptions.find((o) => o.id === feature?.finish) ?? colorOptions[0];
+  // Start the hero GLB download with the HTML instead of after the three.js
+  // chunk has loaded and mounted — the model is the largest thing on the page.
+  const heroModelUrl = activeColor?.modelUrl ?? feature?.modelUrl ?? null;
+  if (heroModelUrl) preload(heroModelUrl, { as: "fetch", crossOrigin: "anonymous" });
   const heroHandle = feature
     ? {
         ...feature,
@@ -44,11 +49,17 @@ export function HomeStage1({ handles }: Props) {
       }
     : null;
 
-  const finishIds = CATALOG_FINISH_IDS.filter((id) =>
-    handles.some((h) => colorsForHandle(h).some((c) => c.id === id))
-  );
-  const displayFinishes =
-    finishIds.length > 0 ? finishIds : [...CATALOG_FINISH_IDS];
+  // The finishes the Seller set up in Admin (name + swatch), in Admin order;
+  // the same finish on several handles is shown once.
+  const displayFinishes = useMemo(() => {
+    const seen = new Map<string, HandleColorOption>();
+    for (const h of handles) {
+      for (const c of colorsForHandle(h)) {
+        if (!seen.has(c.id)) seen.set(c.id, c);
+      }
+    }
+    return Array.from(seen.values());
+  }, [handles]);
 
   return (
     <>
@@ -229,25 +240,26 @@ export function HomeStage1({ handles }: Props) {
           <p className="mt-5 max-w-2xl font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]">
             {t("home.finishesBody")}
           </p>
-          <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-5">
-            {displayFinishes.map((id) => {
-              const finish = getFinish(id);
-              return (
-                <Link
-                  key={id}
-                  href={`/catalog?finish=${id}`}
-                  className="group rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]/30 p-4 transition hover:border-[color:var(--color-brass)]/50"
-                >
-                  <div
-                    className="aspect-square rounded-sm"
-                    style={{ background: finish.hex }}
-                  />
-                  <p className="mt-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-bone-2)] group-hover:text-[color:var(--color-brass)]">
-                    {t(`finishes.${id}`)}
-                  </p>
-                </Link>
-              );
-            })}
+          <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+            {displayFinishes.map((color) => (
+              <Link
+                key={color.id}
+                href={`/catalog?finish=${color.id}`}
+                className="group rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]/30 p-4 transition hover:border-[color:var(--color-brass)]/50"
+              >
+                <div
+                  className="aspect-square rounded-sm"
+                  style={{
+                    background: color.textureUrl
+                      ? `url(${JSON.stringify(color.textureUrl)}) center / cover, ${getFinish(color.id).hex}`
+                      : getFinish(color.id).hex,
+                  }}
+                />
+                <p className="mt-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-bone-2)] group-hover:text-[color:var(--color-brass)]">
+                  {color.label || t(`finishes.${color.id}`)}
+                </p>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

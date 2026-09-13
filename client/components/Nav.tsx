@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
@@ -12,6 +13,14 @@ export function Nav() {
   const { t } = useI18n();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  // Product pages live under the catalogue, so the tab stays lit there too.
+  const catalogActive =
+    pathname === "/catalog" || pathname.startsWith("/catalog/") || pathname.startsWith("/handle/");
+  const isActive = (href: string) => {
+    const path = href.split("#")[0];
+    return path !== "/" && (pathname === path || pathname.startsWith(`${path}/`));
+  };
 
   const primaryItems = [
     { href: "/#profiles", label: t("nav.profiles") },
@@ -59,7 +68,13 @@ export function Nav() {
         <nav className="hidden items-center gap-1 md:flex">
           <Link
             href="/catalog"
-            className="rounded-[2px] bg-[color:var(--color-brass)] px-4 py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.18em] text-[color:var(--color-ink)] transition hover:opacity-90"
+            aria-current={catalogActive ? "page" : undefined}
+            className={cn(
+              "rounded-[2px] px-4 py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.18em] transition",
+              catalogActive
+                ? "bg-[color:var(--color-brass)] text-[color:var(--color-ink)] hover:opacity-90"
+                : "border border-[color:var(--color-brass)]/50 text-[color:var(--color-brass)] hover:border-[color:var(--color-brass)]"
+            )}
           >
             {t("nav.catalog")}
           </Link>
@@ -67,7 +82,13 @@ export function Nav() {
             <Link
               key={it.href}
               href={it.href}
-              className="px-3 py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
+              aria-current={isActive(it.href) ? "page" : undefined}
+              className={cn(
+                "px-3 py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.16em] transition hover:text-[color:var(--color-brass)]",
+                isActive(it.href)
+                  ? "text-[color:var(--color-brass)]"
+                  : "text-[color:var(--color-bone-2)]"
+              )}
             >
               {it.label}
             </Link>
@@ -101,7 +122,13 @@ export function Nav() {
           <Link
             href="/catalog"
             onClick={() => setOpen(false)}
-            className="mb-3 block rounded-[2px] bg-[color:var(--color-brass)] px-4 py-3 text-center font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.18em] text-[color:var(--color-ink)]"
+            aria-current={catalogActive ? "page" : undefined}
+            className={cn(
+              "mb-3 block rounded-[2px] px-4 py-3 text-center font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.18em]",
+              catalogActive
+                ? "bg-[color:var(--color-brass)] text-[color:var(--color-ink)]"
+                : "border border-[color:var(--color-brass)]/50 text-[color:var(--color-brass)]"
+            )}
           >
             {t("nav.catalog")}
           </Link>
