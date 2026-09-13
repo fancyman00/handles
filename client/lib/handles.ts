@@ -103,7 +103,8 @@ export type Handle = {
   dimensions: { length: number; width: number; projection: number };
   weight: number;
   edition: string | null;
-  madeIn: string;
+  /** Country of manufacture as entered in Admin; nothing is assumed when empty. */
+  madeIn: string | null;
   leadDays: number;
   materials: string[];
   tags: string[];

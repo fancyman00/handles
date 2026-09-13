@@ -394,7 +394,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
             <Spec label={t("product.width")} value={`${handle.dimensions.width} ${t("common.mm")}`} />
             <Spec label={t("product.projection")} value={`${handle.dimensions.projection} ${t("common.mm")}`} />
             <Spec label={t("product.weight")} value={`${handle.weight} ${t("common.g")}`} />
-            <Spec label={t("product.madeIn")} value={handle.madeIn} />
+            {handle.madeIn ? <Spec label={t("product.madeIn")} value={handle.madeIn} /> : null}
             <Spec label={t("product.edition")} value={handle.edition ?? t("product.editionOpen")} />
             <Spec
               label={t("product.lead")}

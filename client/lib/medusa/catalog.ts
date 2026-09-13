@@ -425,7 +425,7 @@ export function mapStoreProductToHandle(
     dimensions,
     weight: Number.isFinite(rawWeight) && rawWeight !== 80 ? rawWeight : shape === "arc-bow" ? 160 : 140,
     edition: metaString(md, "handles_edition") ?? null,
-    madeIn: madeIn && madeIn !== "—" ? madeIn : "Китай",
+    madeIn: madeIn && madeIn !== "—" ? madeIn : null,
     leadDays: Number(metaString(md, "handles_lead_days")) || 1,
     materials: materials.length
       ? materials
