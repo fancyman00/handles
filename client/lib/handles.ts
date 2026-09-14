@@ -280,3 +280,41 @@ export function getFinish(id: Finish["id"]) {
     label: id,
   };
 }
+
+export type HandlePriceQuote = {
+  /** Cheapest matching variant. */
+  price: number;
+  currency: string;
+  /** False when several matching variants differ in price — show "from". */
+  exact: boolean;
+};
+
+/**
+ * Price shown in listings. Narrowed by finish and, when the buyer already
+ * picked one, by length — otherwise the cheapest matching variant with a
+ * "from" marker.
+ */
+export function quotePriceForHandle(
+  handle: Handle,
+  finishId?: Finish["id"] | null,
+  sizeMm?: number | null
+): HandlePriceQuote {
+  let matching = handle.variants ?? [];
+  if (finishId && matching.some((v) => v.finish === finishId)) {
+    matching = matching.filter((v) => v.finish === finishId);
+  }
+  if (sizeMm != null && matching.some((v) => v.sizeMm === sizeMm)) {
+    matching = matching.filter((v) => v.sizeMm === sizeMm);
+  }
+  if (!matching.length) {
+    return { price: handle.price, currency: handle.currency, exact: true };
+  }
+  const prices = matching.map((v) => v.price);
+  const min = Math.min(...prices);
+  const cheapest = matching.find((v) => v.price === min) ?? matching[0]!;
+  return {
+    price: min,
+    currency: cheapest.currency,
+    exact: Math.max(...prices) === min,
+  };
+}

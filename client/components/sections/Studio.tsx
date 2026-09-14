@@ -584,11 +584,11 @@ export function Studio({ handles }: { handles: Handle[] }) {
                     "group flex w-full items-center gap-3 rounded-[2px] border px-3 py-2 text-left transition",
                     finishId === f.id
                       ? "border-[color:var(--color-brass)]"
-                      : "border-transparent hover:border-[color:var(--color-ink-3)]"
+                      : "border-[color:var(--color-ink-3)]/60 hover:border-[color:var(--color-brass)]"
                   )}
                 >
                   <span
-                    className="h-5 w-5 shrink-0 rounded-full border border-black/30"
+                    className="h-5 w-5 shrink-0 rounded-full border border-[color:var(--color-bone)]/40 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.3)]"
                     style={{
                       background: option.textureUrl
                         ? `url(${JSON.stringify(option.textureUrl)}) center / cover`

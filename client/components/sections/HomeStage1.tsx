@@ -129,7 +129,7 @@ export function HomeStage1({ handles }: Props) {
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
                   <div
-                    className="h-24 w-24 rounded-full"
+                    className="h-24 w-24 rounded-full border border-[color:var(--color-bone)]/35"
                     style={{
                       background: getFinish(activeColor?.id ?? "matte-gold").hex,
                     }}
@@ -245,18 +245,19 @@ export function HomeStage1({ handles }: Props) {
               <Link
                 key={color.id}
                 href={`/catalog?finish=${color.id}`}
-                className="group rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]/30 p-4 transition hover:border-[color:var(--color-brass)]/50"
+                className="group rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]/30 p-4 transition hover:-translate-y-0.5 hover:border-[color:var(--color-brass)]"
               >
                 <div
-                  className="aspect-square rounded-sm"
+                  className="aspect-square rounded-sm border border-[color:var(--color-bone)]/35 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.28),0_6px_18px_-8px_rgba(0,0,0,0.6)]"
                   style={{
                     background: color.textureUrl
                       ? `url(${JSON.stringify(color.textureUrl)}) center / cover, ${getFinish(color.id).hex}`
                       : getFinish(color.id).hex,
                   }}
                 />
-                <p className="mt-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-bone-2)] group-hover:text-[color:var(--color-brass)]">
-                  {color.label || t(`finishes.${color.id}`)}
+                <p className="mt-3 flex items-center justify-between gap-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-bone-2)] group-hover:text-[color:var(--color-brass)]">
+                  <span>{color.label || t(`finishes.${color.id}`)}</span>
+                  <span aria-hidden className="text-[color:var(--color-brass)]">→</span>
                 </p>
               </Link>
             ))}
@@ -278,7 +279,7 @@ export function HomeStage1({ handles }: Props) {
           </p>
           <Link
             href="/atelier"
-            className="mt-8 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]"
+            className="mt-8 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)]"
           >
             {t("home.mountCta")} →
           </Link>
@@ -329,13 +330,13 @@ export function HomeStage1({ handles }: Props) {
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Link
               href="/catalog"
-              className="rounded-[2px] bg-[color:var(--color-brass)] px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-ink)]"
+              className="rounded-[2px] bg-[color:var(--color-brass)] px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-ink)] transition hover:opacity-90"
             >
               {t("home.finalCatalog")}
             </Link>
             <Link
               href="/contacts#help"
-              className="rounded-[2px] border border-[color:var(--color-brass)]/50 px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]"
+              className="rounded-[2px] border border-[color:var(--color-brass)]/50 px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] transition hover:border-[color:var(--color-brass)] hover:bg-[color:var(--color-brass)]/10"
             >
               {t("home.finalHelp")}
             </Link>
@@ -383,7 +384,7 @@ function ProfileCard({
       </p>
       <Link
         href={href}
-        className="mt-8 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]"
+        className="mt-8 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)]"
       >
         {cta} →
       </Link>

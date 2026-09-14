@@ -124,7 +124,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
               <img
                 src={media}
                 alt={handle.name}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain p-6 md:p-10"
               />
             )}
 
@@ -311,11 +311,11 @@ export function ProductDetail({ handle, allHandles }: Props) {
                       className={`relative aspect-square rounded-full border-2 transition ${
                         isActive
                           ? "border-[color:var(--color-brass)] scale-110"
-                          : "border-transparent hover:border-[color:var(--color-brass)]/50"
+                          : "border-[color:var(--color-ink-3)] hover:border-[color:var(--color-brass)]"
                       }`}
                     >
                       <span
-                        className="absolute inset-1 rounded-full"
+                        className="absolute inset-1 rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,0.3),0_0_0_1px_rgba(0,0,0,0.25)]"
                         style={{
                           background: opt.textureUrl
                             ? `url(${JSON.stringify(opt.textureUrl)}) center / cover`
@@ -382,7 +382,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
 
           <Link
             href="/contacts#help"
-            className="mt-3 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]"
+            className="mt-3 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)]"
           >
             {t("product.helpSize")} →
           </Link>
@@ -459,7 +459,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
             </h2>
             <Link
               href="/catalog"
-              className="hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-brass)] md:inline"
+              className="hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)] md:inline"
             >
               {t("product.relAll")}
             </Link>

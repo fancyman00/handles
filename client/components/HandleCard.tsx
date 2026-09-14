@@ -5,7 +5,13 @@ import dynamic from "next/dynamic";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { Handle } from "@/lib/handles";
-import { getFinish, profileLabelKey, profileSpecKey } from "@/lib/handles";
+import {
+  getFinish,
+  profileLabelKey,
+  profileSpecKey,
+  quotePriceForHandle,
+} from "@/lib/handles";
+import { formatPrice } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
 
 const Handle3D = dynamic(
@@ -17,11 +23,17 @@ type Props = {
   handle: Handle;
   index?: number;
   large?: boolean;
+  /** Length the visitor already filtered by — narrows the quoted price. */
+  lengthMm?: number | null;
 };
 
-export function HandleCard({ handle, index = 0, large = false }: Props) {
+export function HandleCard({ handle, index = 0, large = false, lengthMm = null }: Props) {
   const { t } = useI18n();
   const finish = getFinish(handle.finish);
+  const quote = quotePriceForHandle(handle, handle.finish, lengthMm);
+  const priceLabel = quote.exact
+    ? formatPrice(quote.price, quote.currency)
+    : t("common.priceFrom", { price: formatPrice(quote.price, quote.currency) });
   const finishLabel =
     handle.availableColors?.find((color) => color.id === handle.finish)?.label ||
     t(`finishes.${finish.id}`);
@@ -54,12 +66,14 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
         className="block"
       >
         <div
-          className="relative aspect-[4/5] overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] sm:aspect-[3/4]"
+          className="relative aspect-[4/5] overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] transition group-hover:border-[color:var(--color-brass)] sm:aspect-[3/4]"
           style={{
             background: `radial-gradient(130% 80% at 50% 10%, color-mix(in oklab, ${finish.hex} 18%, transparent) 0%, transparent 55%), linear-gradient(180deg, var(--color-ink-2) 0%, var(--color-ink) 100%)`,
           }}
         >
-          <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
+          <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
+            <span className="text-[color:var(--color-brass)]">{t("common.premium")}</span>
+            <span aria-hidden>·</span>
             {t(profileLabelKey(handle))}
           </div>
 
@@ -76,7 +90,7 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
               <img
                 src={productImage}
                 alt={handle.name}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain p-6"
               />
             ) : (
               <VisibleHandle3D
@@ -111,13 +125,23 @@ export function HandleCard({ handle, index = 0, large = false }: Props) {
         </div>
 
         {/* meta row — compact */}
-        <div className="mt-3">
-          <h3 className="font-[family-name:var(--font-editorial)] text-xl italic leading-tight tracking-tight text-[color:var(--color-bone)] sm:text-2xl">
-            {finishLabel}
-          </h3>
-          <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.16em] text-[color:var(--color-mute)]">
-            {t(profileLabelKey(handle))} · {t(profileSpecKey(handle))}
-          </p>
+        <div className="mt-3 flex items-baseline justify-between gap-3">
+          <div>
+            <h3 className="font-[family-name:var(--font-editorial)] text-xl italic leading-tight tracking-tight text-[color:var(--color-bone)] sm:text-2xl">
+              {finishLabel}
+            </h3>
+            <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.16em] text-[color:var(--color-mute)]">
+              {t(profileLabelKey(handle))} · {t(profileSpecKey(handle))}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="font-[family-name:var(--font-body)] text-sm text-[color:var(--color-brass)]">
+              {priceLabel}
+            </p>
+            <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.16em] text-[color:var(--color-mute)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition group-hover:text-[color:var(--color-brass)] group-hover:decoration-[color:var(--color-brass)]">
+              {t("common.viewPiece")} →
+            </p>
+          </div>
         </div>
       </Link>
     </motion.div>

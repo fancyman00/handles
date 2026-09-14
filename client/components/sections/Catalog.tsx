@@ -9,19 +9,24 @@ import {
   collectionSpecKey,
   getFinish,
   isCatalogFinishId,
+  quotePriceForHandle,
   translateCollection,
   type Finish,
   uniqueCollectionsFrom,
 } from "@/lib/handles";
 import { HandleCard } from "@/components/HandleCard";
 import { SelectionSteps } from "@/components/SelectionSteps";
-import { cn } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import type { Handle } from "@/lib/handles";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 
 type Sort = "curated" | "new" | "price-asc" | "price-desc";
+
+/** Light and dark swatches both need an edge against the page. */
+const SWATCH_OUTLINE =
+  "inset 0 0 0 1px rgba(255,255,255,0.35), 0 0 0 1px color-mix(in oklab, var(--color-bone) 35%, transparent)";
 
 export function Catalog({ handles }: { handles: Handle[] }) {
   const { t } = useI18n();
@@ -85,10 +90,18 @@ export function Catalog({ handles }: { handles: Handle[] }) {
         list.sort((a, b) => b.year - a.year);
         break;
       case "price-asc":
-        list.sort((a, b) => a.price - b.price);
+        list.sort(
+          (a, b) =>
+            quotePriceForHandle(a, finish, lengthMm).price -
+            quotePriceForHandle(b, finish, lengthMm).price
+        );
         break;
       case "price-desc":
-        list.sort((a, b) => b.price - a.price);
+        list.sort(
+          (a, b) =>
+            quotePriceForHandle(b, finish, lengthMm).price -
+            quotePriceForHandle(a, finish, lengthMm).price
+        );
         break;
     }
     return list;
@@ -214,7 +227,7 @@ export function Catalog({ handles }: { handles: Handle[] }) {
                       setFinish(null);
                       setLengthMm(null);
                     }}
-                    className="text-[color:var(--color-brass)]"
+                    className="text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)]"
                   >
                     {t("catalog.clear")}
                   </button>
@@ -268,12 +281,13 @@ export function Catalog({ handles }: { handles: Handle[] }) {
                       key={`${handle.slug}-${handle.finish}`}
                       handle={handle}
                       index={i}
+                      lengthMm={lengthMm}
                     />
                   ))}
                 </motion.div>
               ) : (
                 <motion.div key="index" layout className="pt-12">
-                  <IndexView items={displayed} />
+                  <IndexView items={displayed} lengthMm={lengthMm} />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -328,8 +342,8 @@ function FilterRow<T extends string | null>({
             >
               {o.dot && (
                 <span
-                  className="h-2.5 w-2.5 rounded-full border border-black/20"
-                  style={{ background: o.dot }}
+                  className="h-3 w-3 rounded-full"
+                  style={{ background: o.dot, boxShadow: SWATCH_OUTLINE }}
                 />
               )}
               <span>{o.label}</span>
@@ -376,11 +390,13 @@ function ViewBtn({
   );
 }
 
-function IndexView({ items }: { items: Handle[] }) {
+function IndexView({ items, lengthMm }: { items: Handle[]; lengthMm: number | null }) {
   const { t } = useI18n();
   return (
     <div className="divide-y divide-[color:var(--color-ink-3)] border-y border-[color:var(--color-ink-3)]">
-      {items.map((h, i) => (
+      {items.map((h, i) => {
+        const quote = quotePriceForHandle(h, h.finish, lengthMm);
+        return (
         <motion.div
           layout
           key={`${h.slug}-${h.finish}-${i}`}
@@ -408,15 +424,23 @@ function IndexView({ items }: { items: Handle[] }) {
               {translateCollection(h.collection, t)}
             </div>
             <div className="col-span-3 hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:block">
-              {h.dimensions.length} × {h.dimensions.width} ×{" "}
+              {lengthMm ?? h.dimensions.length} × {h.dimensions.width} ×{" "}
               {h.dimensions.projection} {t("common.mm")}
             </div>
-            <div className="col-span-7 text-right font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-mute)] transition group-hover:text-[color:var(--color-brass)] md:col-span-2">
-              {t("catalog.view")}
+            <div className="col-span-7 text-right font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] md:col-span-2">
+              {quote.exact
+                ? formatPrice(quote.price, quote.currency)
+                : t("common.priceFrom", {
+                    price: formatPrice(quote.price, quote.currency),
+                  })}
+              <div className="mt-1 text-[color:var(--color-mute)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition group-hover:text-[color:var(--color-brass)] group-hover:decoration-[color:var(--color-brass)]">
+                {t("catalog.view")}
+              </div>
             </div>
           </Link>
         </motion.div>
-      ))}
+        );
+      })}
     </div>
   );
 }

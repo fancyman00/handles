@@ -92,7 +92,7 @@ export function DeliveryPayment() {
             </p>
             <Link
               href="/legal/returns"
-              className="mt-6 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]"
+              className="mt-6 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)]"
             >
               {t("delivery.returnsLink")} →
             </Link>
