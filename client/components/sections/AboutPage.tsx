@@ -2,6 +2,8 @@
 
 import { useI18n } from "@/lib/i18n/provider";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
+import { EcoBadge } from "@/components/EcoBadge";
+import { EcoCertificate } from "@/components/sections/EcoCertificate";
 
 export function AboutPage() {
   const { t } = useI18n();
@@ -22,7 +24,9 @@ export function AboutPage() {
           <p>{t("about.p3")}</p>
           <p>{t("about.p4")}</p>
         </div>
+        <EcoBadge className="mt-10" href="#documents" />
       </section>
+      <EcoCertificate />
     </div>
   );
 }

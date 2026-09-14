@@ -23,6 +23,7 @@ import { HandleCard } from "@/components/HandleCard";
 import { MountingDiagram } from "@/components/MountingDiagram";
 import { SelectionSteps } from "@/components/SelectionSteps";
 import { Reveal } from "@/components/Reveal";
+import { EcoBadge, EcoMark, ECO_CERTIFICATE_ANCHOR } from "@/components/EcoBadge";
 import {
   formatMountingLabel,
   mountingForLength,
@@ -195,10 +196,13 @@ export function ProductDetail({ handle, allHandles }: Props) {
         {/* Info */}
         <div className="md:col-span-5">
           <Reveal>
-            <p className="mb-4 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
-              <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
-              {t(profileLabelKey(handle))}
-            </p>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+                <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
+                {t(profileLabelKey(handle))}
+              </p>
+              <EcoBadge />
+            </div>
             <h1 className="font-[family-name:var(--font-editorial)] text-5xl leading-[0.92] tracking-tight text-[color:var(--color-bone)] md:text-6xl">
               {t("product.titleTemplate", {
                 profile: t(profileLabelKey(handle)),
@@ -237,9 +241,10 @@ export function ProductDetail({ handle, allHandles }: Props) {
             ) : null}
           </Reveal>
 
-          {/* Configurator: length → finish → quantity. Sticky from md up —
-              on one column it would pin over the specs scrolling beneath it. */}
-          <div className="mt-8 md:sticky md:top-24 md:z-20 rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]/95 p-5 backdrop-blur-sm md:p-6">
+          {/* Configurator: length → finish → quantity. Not sticky: the 3D
+              viewer already pins on the left, and a pinned panel here would
+              slide over the specs and mounting diagram scrolling beneath it. */}
+          <div className="mt-8 rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)] p-5 md:p-6">
             <SelectionSteps active="qty" className="mb-6" />
 
             {/* Length picker */}
@@ -446,6 +451,14 @@ export function ProductDetail({ handle, allHandles }: Props) {
             <Perk icon="✦" label={t("product.perk3")} />
             <Perk icon="+" label={t("product.perk4")} />
             <Perk icon="=" label={t("product.perk5")} />
+            <Link
+              href={ECO_CERTIFICATE_ANCHOR}
+              title={t("eco.badgeHint")}
+              className="flex items-center gap-2 border border-[color:var(--color-eco)]/45 px-3 py-3 text-[color:var(--color-eco)] transition hover:border-[color:var(--color-eco)]"
+            >
+              <EcoMark size={16} />
+              <span>{t("eco.perk")}</span>
+            </Link>
           </div>
 
           {handle.materials.length > 0 && handle.materials[0] !== "—" ? (

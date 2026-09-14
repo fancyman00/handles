@@ -3,6 +3,7 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import {
   createShippingOptionsWorkflow,
   createShippingProfilesWorkflow,
+  deleteShippingOptionsWorkflow,
   createStockLocationsWorkflow,
   linkSalesChannelsToStockLocationWorkflow,
   updateProductsWorkflow,
@@ -17,11 +18,13 @@ const ZONE_NAME = "Russia"
 const OPTION_NAMES = {
   manual: "Самовывоз / договорная доставка",
   yandexPickup: "Яндекс Доставка — ПВЗ",
-  yandexCourier: "Яндекс Доставка — курьер",
   ozonPickup: "Ozon — ПВЗ",
-  ozonCourier: "Ozon — курьер",
   wbPickup: "Wildberries — ПВЗ",
 } as const
+
+// Courier-to-door was offered earlier; the shop now ships free to pickup
+// points only, so options created by older bootstraps are retired.
+const RETIRED_OPTION_NAMES = ["Яндекс Доставка — курьер", "Ozon — курьер"]
 
 const STORE_RULES = [
   { attribute: "enabled_in_store", value: "true", operator: "eq" as const },
@@ -198,7 +201,24 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
     { service_zone: { id: serviceZoneId } },
     { take: 50 }
   )
-  const existingNames = new Set(existingOptions.map((row) => row.name))
+  const retired = existingOptions.filter((row) =>
+    RETIRED_OPTION_NAMES.includes(row.name)
+  )
+  if (retired.length) {
+    await deleteShippingOptionsWorkflow(container).run({
+      input: { ids: retired.map((row) => row.id) },
+    })
+    logger.info(
+      `Checkout setup: retired courier shipping options: ${retired
+        .map((row) => row.name)
+        .join(", ")}`
+    )
+  }
+  const existingNames = new Set(
+    existingOptions
+      .filter((row) => !RETIRED_OPTION_NAMES.includes(row.name))
+      .map((row) => row.name)
+  )
 
   type FlatOption = {
     name: string
@@ -287,23 +307,6 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
     })
   }
 
-  if (yandexProviderId && !existingNames.has(OPTION_NAMES.yandexCourier)) {
-    calculatedOptions.push({
-      name: OPTION_NAMES.yandexCourier,
-      price_type: "calculated",
-      provider_id: yandexProviderId,
-      service_zone_id: serviceZoneId,
-      shipping_profile_id: shippingProfile.id,
-      data: { id: "yandex-courier", delivery_type: "courier" },
-      type: {
-        label: "Курьер",
-        description: "Курьер Яндекс Доставки до двери",
-        code: "yandex-courier",
-      },
-      rules: STORE_RULES,
-    })
-  }
-
   if (ozonProviderId && !existingNames.has(OPTION_NAMES.ozonPickup)) {
     calculatedOptions.push({
       name: OPTION_NAMES.ozonPickup,
@@ -316,23 +319,6 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
         label: "ПВЗ",
         description: "Пункт выдачи Ozon (отправка вручную через ПВЗ)",
         code: "ozon-pickup",
-      },
-      rules: STORE_RULES,
-    })
-  }
-
-  if (ozonProviderId && !existingNames.has(OPTION_NAMES.ozonCourier)) {
-    calculatedOptions.push({
-      name: OPTION_NAMES.ozonCourier,
-      price_type: "calculated",
-      provider_id: ozonProviderId,
-      service_zone_id: serviceZoneId,
-      shipping_profile_id: shippingProfile.id,
-      data: { id: "ozon-courier", delivery_type: "courier" },
-      type: {
-        label: "Курьер",
-        description: "Курьер Ozon до двери (отправка вручную через ПВЗ)",
-        code: "ozon-courier",
       },
       rules: STORE_RULES,
     })

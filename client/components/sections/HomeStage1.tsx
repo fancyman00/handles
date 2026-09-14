@@ -15,6 +15,7 @@ import { EDGE_PULL_LENGTHS_MM } from "@/lib/handle-spec";
 import { MountingExplorer } from "@/components/MountingDiagram";
 import { useI18n } from "@/lib/i18n/provider";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
+import { EcoBadge } from "@/components/EcoBadge";
 
 const Handle3D = dynamic(
   () => import("@/components/three/Handle3D").then((m) => m.Handle3D),
@@ -88,7 +89,7 @@ export function HomeStage1({ handles }: Props) {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/catalog"
-                className="rounded-[2px] bg-[color:var(--color-brass)] px-8 py-4 font-[family-name:var(--font-mono)] text-[13px] font-medium uppercase tracking-[0.2em] text-[color:var(--color-ink)] shadow-[0_0_40px_rgba(122,128,136,0.25)] transition hover:opacity-90"
+                className="rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-8 py-4 font-[family-name:var(--font-mono)] text-[13px] font-medium uppercase tracking-[0.2em] text-[color:var(--color-bone)] transition hover:border-[color:var(--color-brass-deep)] hover:bg-[color:var(--color-brass-deep)] hover:text-[color:var(--color-ink)]"
               >
                 {t("hero.cta")}
               </Link>
@@ -99,9 +100,12 @@ export function HomeStage1({ handles }: Props) {
                 {t("hero.try")}
               </Link>
             </div>
-            <p className="mt-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
-              {t("hero.trust")}
-            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+                {t("hero.trust")}
+              </p>
+              <EcoBadge />
+            </div>
             <div className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-[color:var(--color-ink-3)] pt-6">
               {[1, 2, 3].map((n) => (
                 <div key={n}>
@@ -301,7 +305,7 @@ export function HomeStage1({ handles }: Props) {
           <div className="mt-10 flex flex-wrap gap-3">
             <Link
               href="/studio"
-              className="rounded-[2px] bg-[color:var(--color-brass)] px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-ink)] transition hover:opacity-90"
+              className="rounded-[2px] bg-[color:var(--color-brass)] px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-brass-deep)] hover:text-[color:var(--color-ink)]"
             >
               {t("home.proStudio")}
             </Link>
@@ -330,7 +334,7 @@ export function HomeStage1({ handles }: Props) {
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Link
               href="/catalog"
-              className="rounded-[2px] bg-[color:var(--color-brass)] px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-ink)] transition hover:opacity-90"
+              className="rounded-[2px] bg-[color:var(--color-brass)] px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-brass-deep)] hover:text-[color:var(--color-ink)]"
             >
               {t("home.finalCatalog")}
             </Link>

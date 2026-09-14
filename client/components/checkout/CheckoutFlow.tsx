@@ -151,14 +151,10 @@ export function CheckoutFlow() {
   const needsYandexPickup = isCarrierPickup(selectedShippingOption, "yandex");
   const needsOzonPickup = isCarrierPickup(selectedShippingOption, "ozon");
   const needsWbPickup = isCarrierPickup(selectedShippingOption, "wb");
-  const needsCourierAddress =
-    (isCarrierOption(selectedShippingOption, "yandex") && !needsYandexPickup) ||
-    (isCarrierOption(selectedShippingOption, "ozon") && !needsOzonPickup);
   // Ozon and WB pickup are both typed in by hand now, so Yandex is the only
   // carrier that still resolves to a point object from a list.
   const needsPickupPoint = needsYandexPickup;
   const needsManualPickupAddress = needsOzonPickup || needsWbPickup;
-  const isYandexOption = isCarrierOption(selectedShippingOption, "yandex");
 
   const activePickupCarrier = needsOzonPickup
     ? "ozon"
@@ -346,14 +342,16 @@ export function CheckoutFlow() {
       const { shipping_options } = await sdk.store.fulfillment.listCartOptions({
         cart_id: cart!.id,
       });
-      const options = (shipping_options ?? []) as ShippingOptionRow[];
+      // Courier-to-door is not offered: every Order is collected at a pickup
+      // point or the warehouse, and delivery is free.
+      const options = ((shipping_options ?? []) as ShippingOptionRow[]).filter(
+        (opt) => !isCourierOption(opt)
+      );
       setShippingOptions(options);
       const preferred =
         options.find((opt) => isCarrierPickup(opt, "yandex")) ??
         options.find((opt) => isCarrierPickup(opt, "ozon")) ??
         options.find((opt) => isCarrierPickup(opt, "wb")) ??
-        options.find((opt) => isCarrierOption(opt, "yandex")) ??
-        options.find((opt) => isCarrierOption(opt, "ozon")) ??
         options[0];
       setSelectedShipping(preferred?.id ?? "");
       setPickupPoints([]);
@@ -381,14 +379,6 @@ export function CheckoutFlow() {
     setLocalError(null);
     if (!selectedShipping) {
       setLocalError(t("checkout.noShipping"));
-      return;
-    }
-    if (needsCourierAddress && !form.address_1.trim()) {
-      setLocalError(t("checkout.courierAddressRequired"));
-      return;
-    }
-    if (needsCourierAddress && (!form.city.trim() || !form.postal_code.trim())) {
-      setLocalError(t("checkout.courierLocationRequired"));
       return;
     }
     if (needsYandexPickup && !selectedPickupPoint) {
@@ -445,18 +435,14 @@ export function CheckoutFlow() {
           pickup_point_latitude: pickupPoint?.latitude,
           pickup_point_longitude: pickupPoint?.longitude,
           delivery_type: "pickup",
-          // Yandex charges this to the recipient on collection (billing_info).
+          // Nothing is collected on receipt: the Yandex claim goes out as
+          // `already_paid` and the manager settles the tariff off-site.
         };
-      } else if (isCarrierOption(selectedShippingOption, "ozon")) {
+      } else if (needsOzonPickup) {
         shippingData = {
-          pickup_point_address: needsOzonPickup
-            ? manualPickupAddress
-            : form.address_1,
+          pickup_point_address: manualPickupAddress,
           pickup_point_city: form.city,
-          pickup_point_postal_code: needsOzonPickup
-            ? undefined
-            : form.postal_code,
-          delivery_type: needsOzonPickup ? "pickup" : "courier",
+          delivery_type: "pickup",
           carrier: "ozon",
           manual_fulfillment: true,
         };
@@ -467,10 +453,6 @@ export function CheckoutFlow() {
           delivery_type: "pickup",
           carrier: "wb",
           manual_fulfillment: true,
-        };
-      } else if (isYandexOption) {
-        shippingData = {
-          delivery_type: "courier",
         };
       }
 
@@ -697,7 +679,6 @@ export function CheckoutFlow() {
             ) : (
               <ul className="space-y-2">
                 {shippingOptions.map((opt) => {
-                  const amount = shippingOptionAmount(opt);
                   return (
                     <li key={opt.id}>
                       <label
@@ -725,58 +706,14 @@ export function CheckoutFlow() {
                             {shippingOptionLabel(opt)}
                           </span>
                         </span>
-                        <span className="ml-auto shrink-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.15em] text-[color:var(--color-mute)]">
-                          {isCarrierOption(opt, "yandex") ||
-                          (opt.price_type === "calculated" && amount == null)
-                            ? t("checkout.shippingCalculated")
-                            : amount === 0
-                              ? t("checkout.shippingFree")
-                              : (
-                                  <CartMoney
-                                    amount={amount}
-                                    currencyCode={currency}
-                                  />
-                                )}
+                        <span className="ml-auto shrink-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.15em] text-[color:var(--color-brass)]">
+                          {t("checkout.shippingFree")}
                         </span>
                       </label>
                     </li>
                   );
                 })}
               </ul>
-            )}
-            {needsCourierAddress && (
-              <div className="space-y-4 border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-4">
-                <p className="text-sm text-[color:var(--color-mute)]">
-                  {t("checkout.courierAddressHint")}
-                </p>
-                <Field label={t("checkout.address")}>
-                  <input
-                    required
-                    value={form.address_1}
-                    onChange={(e) => setField("address_1", e.target.value)}
-                    className={inputClass}
-                    placeholder={t("checkout.addressHint")}
-                  />
-                </Field>
-                <div className="grid grid-cols-2 gap-4">
-                  <Field label={t("checkout.city")}>
-                    <input
-                      required
-                      value={form.city}
-                      onChange={(e) => setField("city", e.target.value)}
-                      className={inputClass}
-                    />
-                  </Field>
-                  <Field label={t("checkout.postal")}>
-                    <input
-                      required
-                      value={form.postal_code}
-                      onChange={(e) => setField("postal_code", e.target.value)}
-                      className={inputClass}
-                    />
-                  </Field>
-                </div>
-              </div>
             )}
             {activePickupCarrier && savedPickups.length > 0 && (
               <div className="space-y-2 border border-[color:var(--color-brass)]/30 bg-[color:var(--color-ink-2)] p-4">
@@ -1013,13 +950,13 @@ export function CheckoutFlow() {
             <div className="flex justify-between gap-4">
               <dt>{t("cart.shipping")}</dt>
               <dd className="text-[color:var(--color-bone)]">
-                {cart?.shipping_methods?.length ? (
+                {(cart?.shipping_total ?? 0) > 0 ? (
                   <CartMoney
                     amount={cart?.shipping_total}
                     currencyCode={currency}
                   />
                 ) : (
-                  "—"
+                  t("checkout.shippingFree")
                 )}
               </dd>
             </div>
@@ -1042,20 +979,20 @@ export function CheckoutFlow() {
   );
 }
 
-function shippingOptionAmount(option: ShippingOptionRow) {
-  if (typeof option.amount === "number") return option.amount;
-  return null;
-}
-
 function shippingOptionLabel(option: ShippingOptionRow) {
   if (String(option.data?.id ?? "") === "manual-pickup") return "Самовывоз со склада";
   if (isCarrierPickup(option, "yandex")) return "Яндекс Доставка — ПВЗ";
   if (isCarrierPickup(option, "ozon")) return "Ozon — ПВЗ";
   if (isCarrierPickup(option, "wb")) return "Wildberries — ПВЗ";
-  if (isCarrierOption(option, "ozon")) return "Ozon — курьер";
-  if (isCarrierOption(option, "yandex")) return "Яндекс Доставка — курьер";
   if (option.name?.trim()) return option.name;
   return option.id;
+}
+
+function isCourierOption(option: ShippingOptionRow) {
+  const haystack = [option.name, option.data?.id, option.data?.delivery_type]
+    .map((value) => String(value ?? "").toLowerCase())
+    .join(" ");
+  return haystack.includes("courier") || haystack.includes("курьер");
 }
 
 function isCarrierOption(

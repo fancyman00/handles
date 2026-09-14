@@ -60,6 +60,7 @@ export function Footer() {
               [t("footer.lAbout"), "/about"],
               [t("footer.lDelivery"), "/delivery-payment"],
               [t("footer.lContacts"), "/contacts"],
+              [t("footer.lCertificates"), "/about#documents"],
             ]}
           />
           <FooterCol

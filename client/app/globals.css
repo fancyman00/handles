@@ -13,6 +13,8 @@
   --color-oxide: #353a40;
   --color-rust: #1e2125;
   --color-mute: #6d737a;
+  /* Eco certificate mark: a quiet sage that sits inside the grey scale. */
+  --color-eco: #8ea393;
 
   --font-display: "Fraunces", "Times New Roman", serif;
   --font-editorial: "Instrument Serif", "Times New Roman", serif;
@@ -35,6 +37,7 @@
   --color-bone-2: #1f2429;
   --color-bone-3: #353a40;
   --color-mute: #54595f;
+  --color-eco: #4f7358;
 }
 
 /* The original display fonts are Latin-only. Keep the same type scale while
