@@ -141,10 +141,13 @@ export function ProductDetail({ handle, allHandles }: Props) {
               </svg>
             </div>
 
-            <div className="absolute left-4 top-4 flex items-center gap-3 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone)] backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full bg-[color:var(--color-brass)] shadow-[0_0_12px_rgba(122,128,136,0.9)]" />
-              {t("product.live")}
-            </div>
+            {/* The 3D hints only make sense while the 3D view is showing. */}
+            {media === "3d" && (
+              <div className="absolute left-4 top-4 flex items-center gap-3 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone)] backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full bg-[color:var(--color-brass)] shadow-[0_0_12px_rgba(122,128,136,0.9)]" />
+                {t("product.live")}
+              </div>
+            )}
 
             <div className="absolute bottom-4 left-4 z-10 flex max-w-[55%] gap-2 overflow-x-auto">
               <button
@@ -170,14 +173,15 @@ export function ProductDetail({ handle, allHandles }: Props) {
             </div>
 
             <div className="absolute bottom-4 right-4 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setAutoRotate((a) => !a)}
-                disabled={media !== "3d"}
-                className="rounded-full border border-[color:var(--color-brass)]/40 bg-[color:var(--color-ink)]/60 px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
-              >
-                {autoRotate ? t("product.pause") : t("product.play")}
-              </button>
+              {media === "3d" && (
+                <button
+                  type="button"
+                  onClick={() => setAutoRotate((a) => !a)}
+                  className="rounded-full border border-[color:var(--color-brass)]/40 bg-[color:var(--color-ink)]/60 px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
+                >
+                  {autoRotate ? t("product.pause") : t("product.play")}
+                </button>
+              )}
               <Link
                 href="/studio"
                 className="rounded-full border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-brass)]"
@@ -302,13 +306,19 @@ export function ProductDetail({ handle, allHandles }: Props) {
                 {colorOptions.map((opt) => {
                   const f = FINISHES.find((x) => x.id === opt.id) ?? FINISHES[0]!;
                   const isActive = opt.id === finishId;
+                  const swatchBackground = opt.textureUrl
+                    ? `url(${JSON.stringify(opt.textureUrl)}) center / cover`
+                    : `radial-gradient(120% 80% at 30% 20%, ${lighten(
+                        f.hex,
+                        40
+                      )} 0%, ${f.hex} 50%, ${darken(f.hex, 40)} 100%)`;
                   return (
                     <button
                       key={opt.id}
                       type="button"
-                      title={t(`finishes.${opt.id}`)}
+                      aria-label={t(`finishes.${opt.id}`)}
                       onClick={() => setFinishId(opt.id)}
-                      className={`relative aspect-square rounded-full border-2 transition ${
+                      className={`group relative aspect-square rounded-full border-2 transition hover:z-20 focus-visible:z-20 ${
                         isActive
                           ? "border-[color:var(--color-brass)] scale-110"
                           : "border-[color:var(--color-ink-3)] hover:border-[color:var(--color-brass)]"
@@ -316,15 +326,25 @@ export function ProductDetail({ handle, allHandles }: Props) {
                     >
                       <span
                         className="absolute inset-1 rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,0.3),0_0_0_1px_rgba(0,0,0,0.25)]"
-                        style={{
-                          background: opt.textureUrl
-                            ? `url(${JSON.stringify(opt.textureUrl)}) center / cover`
-                            : `radial-gradient(120% 80% at 30% 20%, ${lighten(
-                                f.hex,
-                                40
-                              )} 0%, ${f.hex} 50%, ${darken(f.hex, 40)} 100%)`,
-                        }}
+                        style={{ background: swatchBackground }}
                       />
+                      {/* Enlarged texture preview: the 60px swatch hides the brushing, so hover blows it up. */}
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute bottom-full left-1/2 mb-3 block w-44 -translate-x-1/2 translate-y-2 scale-95 rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-2 opacity-0 shadow-[0_18px_40px_rgba(0,0,0,0.45)] transition duration-200 group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+                      >
+                        <span
+                          className="block aspect-square w-full rounded-[2px]"
+                          style={{
+                            background: opt.textureUrl
+                              ? `url(${JSON.stringify(opt.textureUrl)}) center / 200%`
+                              : swatchBackground,
+                          }}
+                        />
+                        <span className="mt-2 block text-center font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)]">
+                          {t(`finishes.${opt.id}`)}
+                        </span>
+                      </span>
                     </button>
                   );
                 })}
