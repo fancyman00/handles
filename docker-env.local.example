@@ -35,7 +35,7 @@ YANDEX_PAY_TAX_CODE=
 
 # Modulbank internet acquiring (card payment on the bank's page). Enables itself
 # when merchant + secret key are set; MODULBANK_ENABLED=false forces it off.
-# Receipts: attach the OFD.ru (Ferma) cash register in the Modulbank cabinet;
+# Receipts: enable the bank's "Облачные чеки" cash register in the Modulbank cabinet;
 # the site only passes receipt_items with the taxation values below.
 MODULBANK_ENABLED=
 MODULBANK_MERCHANT=

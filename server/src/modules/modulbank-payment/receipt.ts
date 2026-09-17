@@ -1,7 +1,7 @@
 /**
  * 54-ФЗ receipt lines for Modulbank's `receipt_items`. The bank forwards them
- * to the cash register connected in its cabinet (OFD.ru Ferma here), so the
- * site never talks to OFD.ru directly — it only has to describe the sale.
+ * to the cash register connected in its cabinet (the bank's own "Облачные
+ * чеки"), so the site never talks to a fiscal service — it only describes the sale.
  */
 
 export type ReceiptDefaults = {

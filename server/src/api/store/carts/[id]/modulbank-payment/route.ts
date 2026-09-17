@@ -43,7 +43,7 @@ const CART_FIELDS = [
 /**
  * Start a Modulbank payment for this cart. The generic payment-session route
  * would let the browser dictate the receipt lines; here they are read from the
- * cart itself, so the fiscal receipt the bank sends to OFD.ru always matches
+ * cart itself, so the fiscal receipt the bank issues always matches
  * what is actually sold. Returns the signed form the storefront posts to the
  * bank's payment page.
  */

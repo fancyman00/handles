@@ -55,7 +55,7 @@ export type ModulbankSessionData = {
  * Modulbank internet acquiring: the browser posts a signed form to the bank's
  * hosted page, the bank charges the card in one stage and posts the result to
  * our callback. Receipt lines ride along in the form; the bank fiscalizes them
- * through the OFD.ru cash register attached in its cabinet.
+ * through the cloud cash register ("Облачные чеки") attached in its cabinet.
  */
 export default class ModulbankPaymentProviderService extends AbstractPaymentProvider<ModulbankPaymentOptions> {
   static identifier = "modulbank"
