@@ -3,7 +3,7 @@ import { LocalizedPageTitle } from "@/components/LocalizedPageTitle";
 
 export const metadata = {
   title: "Оформление заказа — LONSO",
-  description: "Оформление заказа торцевых ручек LONSO. Доставка и оплата через менеджера.",
+  description: "Оформление заказа торцевых ручек LONSO. Бесплатная доставка до пункта выдачи, оплата картой онлайн или по счёту.",
 };
 
 export default function CheckoutPage() {
