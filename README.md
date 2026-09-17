@@ -192,9 +192,19 @@ rules, and calculates the discount server-side before payment.
 cd server && npm run seed:checkout
 ```
 
-5. **Payment provider** on the region — Yandex Pay appears when its API key is set (or `YANDEX_PAY_ENABLED=true`).
+5. **Payment providers** on the region — `seed-checkout` always attaches the manual provider (the manager confirms and arranges payment) and adds Modulbank when it is registered. Yandex Pay appears when its API key is set (or `YANDEX_PAY_ENABLED=true`).
 
-Yandex Pay and Yandex Delivery modules auto-enable when their credentials are present and the `*_ENABLED` flag is left empty. Set `*_ENABLED=false` to force them off.
+Modulbank, Yandex Pay and Yandex Delivery modules auto-enable when their credentials are present and the `*_ENABLED` flag is left empty. Set `*_ENABLED=false` to force them off.
+
+### Модульбанк + OFD.ru (оплата картой и чеки)
+
+Оплата картой идёт через интернет-эквайринг Модульбанка: витрина отправляет подписанную форму на страницу банка (`pay.modulbank.ru/pay`), банк списывает деньги в один этап и присылает результат на `POST {MEDUSA_BACKEND_URL}/hooks/modulbank`. Этот адрес указывать в кабинете банка не нужно — он передаётся в каждой форме (`callback_url`), но бэкенд должен быть доступен из интернета.
+
+Чеки по 54-ФЗ пробивает сам банк: в личном кабинете Модульбанка (магазин → «Онлайн-касса») выбирается **OFD.ru** и вводятся логин/пароль кассы Ferma из кабинета OFD.ru («Кассы» → «Кассы Ferma» → «Настройки ККТ»). Сайт передаёт в форме `receipt_contact` (e-mail покупателя) и `receipt_items` — позиции собираются на сервере из корзины (`POST /store/carts/:id/modulbank-payment`), поэтому чек всегда совпадает с заказом. Система налогообложения и ставка НДС задаются переменными `MODULBANK_SNO` / `MODULBANK_VAT` и должны совпадать с настройками кассы в OFD.ru.
+
+Переменные: `MODULBANK_MERCHANT`, `MODULBANK_SECRET_KEY` (из кабинета банка), `MODULBANK_TEST_MODE=true` для тестовых платежей (в кабинете есть тестовые карты), `MODULBANK_SNO`, `MODULBANK_VAT`, `MODULBANK_PAYMENT_OBJECT`, `MODULBANK_PAYMENT_METHOD`. Возвраты из админки Medusa уходят в банк через `/api/v1/refund` по `transaction_id`, который сохранён в платёжной сессии из callback-а; чек возврата формирует банк.
+
+В checkout покупатель выбирает «Картой онлайн» (по умолчанию) или «Оплата после подтверждения» (ручной провайдер). После возврата со страницы банка витрина несколько раз пробует завершить корзину; если покупатель не вернулся, заказ всё равно создаётся из callback-а.
 
 ### Ozon и Яндекс Доставка
 
@@ -355,5 +365,4 @@ The catalog loads from Medusa when configured, otherwise falls back to `client/l
 
 Not done yet:
 
-- PSB refund reconciliation and online-cash-register receipt data.
 - Warehouse sync workflows and stock display on the storefront.

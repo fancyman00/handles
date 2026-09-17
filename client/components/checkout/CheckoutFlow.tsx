@@ -16,6 +16,10 @@ import {
 } from "@/lib/account/pickup";
 import { CartMoney } from "@/components/cart/CartMoney";
 import { YandexPickupWidget } from "@/components/checkout/YandexPickupWidget";
+import {
+  startModulbankPayment,
+  submitModulbankForm,
+} from "@/lib/checkout/modulbank";
 import { ManualPickupPicker } from "@/components/checkout/ManualPickupPicker";
 import { cn } from "@/lib/utils";
 import { formatRuPhoneInput, parseRuPhone } from "@/lib/ru-phone";
@@ -98,6 +102,12 @@ export function CheckoutFlow() {
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [returnBankName, setReturnBankName] = useState("банке");
   const handlingBankReturn = useRef(false);
+  // "online" posts the buyer to the Modulbank page; "manual" places the order
+  // and leaves payment to the manager. Online is the default when available.
+  const [paymentChoice, setPaymentChoice] = useState<"online" | "manual">(
+    "online"
+  );
+  const [redirectingToBank, setRedirectingToBank] = useState(false);
 
   const countryCode = (region?.countryCode ?? "us").toLowerCase();
   const currency = cart?.currency_code ?? "eur";
@@ -133,9 +143,15 @@ export function CheckoutFlow() {
     }));
   }, [customer]);
 
+  const modulbankProviderId = useMemo(
+    () => paymentProviders.find((p) => p.id.includes("modulbank"))?.id ?? null,
+    [paymentProviders]
+  );
+  const payOnline = Boolean(modulbankProviderId) && paymentChoice === "online";
+
   const checkoutPaymentId = useMemo(() => {
     const withoutYandex = paymentProviders.filter(
-      (p) => !p.id.includes("yandex-pay")
+      (p) => !p.id.includes("yandex-pay") && !p.id.includes("modulbank")
     );
     return (
       withoutYandex.find((p) => p.id.includes("manual"))?.id ||
@@ -207,15 +223,17 @@ export function CheckoutFlow() {
   useEffect(() => {
     if (!ready || handlingBankReturn.current) return;
     const params = new URLSearchParams(window.location.search);
+    const modulbankReturn = params.get("modulbank_return");
     const yandexPayReturn = params.get("yandex_pay_return");
-    if (!yandexPayReturn) return;
-    if (yandexPayReturn !== "success") {
+    const bankReturn = modulbankReturn ?? yandexPayReturn;
+    if (!bankReturn) return;
+    if (bankReturn !== "success") {
       setStep(3);
       setLocalError(t("checkout.paymentCancelled"));
       window.history.replaceState({}, "", window.location.pathname);
       return;
     }
-    const bankName = "Яндекс Пэй";
+    const bankName = modulbankReturn ? "Модульбанке" : "Яндекс Пэй";
     const paymentCartId = params.get("cart_id");
     if (!paymentCartId) return;
     handlingBankReturn.current = true;
@@ -468,59 +486,89 @@ export function CheckoutFlow() {
     }
   };
 
+  // Signed-in pickup checkout upserts the point used (Ozon/Yandex/WB only —
+  // warehouse pickup and courier Address are never saved). #5
+  // Ozon and WB have no point id to key on, so they dedup on city+address.
+  const rememberPickupPoint = () => {
+    if (!customer) return;
+    const pickupPoint = pickupPoints.find(
+      (point) => point.id === selectedPickupPoint
+    );
+    if (needsManualPickupAddress && manualPickupAddress.trim()) {
+      void savePickupPoint({
+        carrier: needsWbPickup ? "wb" : "ozon",
+        external_id: null,
+        name: manualPickupAddress,
+        address: manualPickupAddress,
+        city: form.city,
+      });
+    } else if (needsYandexPickup && pickupPoint) {
+      void savePickupPoint({
+        carrier: "yandex",
+        external_id: pickupPoint.id,
+        name: pickupPoint.name,
+        address: pickupPoint.address,
+        city: pickupPoint.city || form.city,
+        postal_code: pickupPoint.postalCode || null,
+        latitude: pickupPoint.latitude,
+        longitude: pickupPoint.longitude,
+      });
+    }
+  };
+
+  // Mark carts completed while signed in so the Cabinet can tell them from
+  // Guest Orders before the email is Verified (#4). Order inherits this.
+  const markPlacedSignedIn = async () => {
+    if (customer && cart) {
+      await updateCart({
+        metadata: {
+          ...(cart.metadata ?? {}),
+          placed_signed_in: true,
+        },
+      });
+    }
+  };
+
   const placeOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(null);
+
+    if (payOnline && cart) {
+      // The bank page replaces the checkout, so everything that normally
+      // follows the order is done before leaving; the order itself is created
+      // on return (or by the bank callback if the buyer never comes back).
+      setRedirectingToBank(true);
+      try {
+        await markPlacedSignedIn();
+        rememberPickupPoint();
+        submitModulbankForm(await startModulbankPayment(cart.id));
+        return;
+      } catch (err) {
+        setRedirectingToBank(false);
+        setLocalError(
+          checkoutErrorMessage(
+            err instanceof Error ? err.message : t("checkout.error"),
+            t
+          )
+        );
+        return;
+      }
+    }
+
     const providerId = checkoutPaymentId;
     if (!providerId) {
       setLocalError(t("checkout.noPayment"));
       return;
     }
     try {
-      // Mark carts completed while signed in so the Cabinet can tell them from
-      // Guest Orders before the email is Verified (#4). Order inherits this.
-      if (customer && cart) {
-        await updateCart({
-          metadata: {
-            ...(cart.metadata ?? {}),
-            placed_signed_in: true,
-          },
-        });
-      }
+      await markPlacedSignedIn();
       await initiatePayment(providerId);
       const result = await completeCheckout();
       if (!result.ok) {
         setLocalError(checkoutErrorMessage(result.message, t));
         return;
       }
-      // Signed-in pickup checkout upserts the point used (Ozon/Yandex/WB only —
-      // warehouse pickup and courier Address are never saved). #5
-      // Ozon and WB have no point id to key on, so they dedup on city+address.
-      if (customer) {
-        const pickupPoint = pickupPoints.find(
-          (point) => point.id === selectedPickupPoint
-        );
-        if (needsManualPickupAddress && manualPickupAddress.trim()) {
-          void savePickupPoint({
-            carrier: needsWbPickup ? "wb" : "ozon",
-            external_id: null,
-            name: manualPickupAddress,
-            address: manualPickupAddress,
-            city: form.city,
-          });
-        } else if (needsYandexPickup && pickupPoint) {
-          void savePickupPoint({
-            carrier: "yandex",
-            external_id: pickupPoint.id,
-            name: pickupPoint.name,
-            address: pickupPoint.address,
-            city: pickupPoint.city || form.city,
-            postal_code: pickupPoint.postalCode || null,
-            latitude: pickupPoint.latitude,
-            longitude: pickupPoint.longitude,
-          });
-        }
-      }
+      rememberPickupPoint();
       sessionStorage.setItem(
         LAST_ORDER_KEY,
         JSON.stringify({
@@ -792,7 +840,9 @@ export function CheckoutFlow() {
             {/* The logistics step takes no money — say so before the buyer
                 worries about where the card form is. */}
             <p className="rounded-[2px] border border-[color:var(--color-brass)]/30 bg-[color:var(--color-brass)]/5 px-4 py-3 text-sm leading-relaxed text-[color:var(--color-bone-2)]">
-              {t("checkout.paymentLaterHint")}
+              {modulbankProviderId
+                ? t("checkout.paymentNextStepHint")
+                : t("checkout.paymentLaterHint")}
             </p>
             <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row">
               <button
@@ -822,11 +872,60 @@ export function CheckoutFlow() {
         {step === 3 && (
           <form onSubmit={placeOrder} className="space-y-4">
             <h2 className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
-              {t("checkout.paymentMethod")}
+              {modulbankProviderId
+                ? t("checkout.paymentChoice")
+                : t("checkout.paymentMethod")}
             </h2>
-            <p className="text-sm text-[color:var(--color-bone-2)]">
-              {t("checkout.manualHint")}
-            </p>
+            {modulbankProviderId ? (
+              <ul className="space-y-2">
+                {(
+                  [
+                    {
+                      id: "online" as const,
+                      label: t("checkout.payOnline"),
+                      hint: t("checkout.payOnlineHint"),
+                    },
+                    {
+                      id: "manual" as const,
+                      label: t("checkout.payManual"),
+                      hint: t("checkout.manualHint"),
+                    },
+                  ] as const
+                ).map((choice) => (
+                  <li key={choice.id}>
+                    <label
+                      className={cn(
+                        "flex cursor-pointer items-start gap-3 rounded-[2px] border px-4 py-3 transition",
+                        paymentChoice === choice.id
+                          ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/5"
+                          : "border-[color:var(--color-ink-3)] hover:border-[color:var(--color-brass)]/50"
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="payment"
+                        value={choice.id}
+                        checked={paymentChoice === choice.id}
+                        onChange={() => setPaymentChoice(choice.id)}
+                        className="mt-1 accent-[color:var(--color-brass)]"
+                      />
+                      <span className="min-w-0">
+                        <span className="block font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone)]">
+                          {choice.label}
+                        </span>
+                        <span className="mt-1 block text-xs leading-relaxed text-[color:var(--color-mute)]">
+                          {choice.hint}
+                        </span>
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-[color:var(--color-bone-2)]">
+                {t("checkout.manualHint")}
+              </p>
+            )}
             <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row">
               <button
                 type="button"
@@ -837,10 +936,16 @@ export function CheckoutFlow() {
               </button>
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || redirectingToBank}
                 className="w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 sm:flex-[2] font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
               >
-                {loading ? t("checkout.placing") : t("checkout.placeOrder")}
+                {redirectingToBank
+                  ? t("checkout.redirectingToBank")
+                  : loading
+                    ? t("checkout.placing")
+                    : payOnline
+                      ? t("checkout.payNow")
+                      : t("checkout.placeOrder")}
               </button>
             </div>
           </form>

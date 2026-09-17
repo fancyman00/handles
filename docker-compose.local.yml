@@ -22,6 +22,11 @@ services:
       YANDEX_PAY_API_URL: https://sandbox.pay.yandex.ru
       YANDEX_PAY_API_KEY: ${YANDEX_PAY_TEST_API_KEY:-}
       YANDEX_PAY_MERCHANT_ID: ${YANDEX_PAY_TEST_MERCHANT_ID:-}
+      MODULBANK_MERCHANT: ${MODULBANK_MERCHANT:-}
+      MODULBANK_SECRET_KEY: ${MODULBANK_SECRET_KEY:-}
+      MODULBANK_TEST_MODE: "true"
+      MODULBANK_SNO: ${MODULBANK_SNO:-usn_income}
+      MODULBANK_VAT: ${MODULBANK_VAT:-none}
       # Every letter lands in Mailpit (http://localhost:8025) instead of a real mailbox.
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
