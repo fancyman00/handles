@@ -518,7 +518,7 @@ export const DICT: Record<Locale, Branch> = {
         "Nothing is charged here. Pick the carrier and the pickup point — our manager will then contact you to confirm the order and arrange payment.",
       yandexPayHint: "You will be redirected to the secure Yandex Pay checkout.",
       paymentChoice: "Payment",
-      payOnline: "Card online — Modulbank",
+      payOnline: "Card online",
       payOnlineHint:
         "You will be redirected to the bank's secure page. The receipt is sent to your e-mail.",
       payManual: "Pay after confirmation",
@@ -578,6 +578,8 @@ export const DICT: Record<Locale, Branch> = {
       emailSent: "A confirmation will be sent to {email}.",
       managerNext:
         "The order is not paid yet. Our manager will contact you to confirm the pickup point and send payment details.",
+      paidNext:
+        "Payment received. The fiscal receipt is sent by the bank to your e-mail; our manager will contact you to confirm the pickup point.",
       continue: "Continue shopping",
       notFound: "Order not found",
       loading: "Loading order…",
@@ -1437,7 +1439,7 @@ export const DICT: Record<Locale, Branch> = {
         "Здесь ничего не списывается. Выберите перевозчика и пункт выдачи — дальше менеджер свяжется с вами, подтвердит заказ и согласует оплату.",
       yandexPayHint: "После нажатия вы перейдёте на защищённую страницу Яндекс Пэй.",
       paymentChoice: "Оплата",
-      payOnline: "Картой онлайн — Модульбанк",
+      payOnline: "Картой онлайн",
       payOnlineHint:
         "Вы перейдёте на защищённую страницу банка. Чек придёт на ваш e-mail.",
       payManual: "Оплата после подтверждения",
@@ -1497,6 +1499,8 @@ export const DICT: Record<Locale, Branch> = {
       emailSent: "Подтверждение отправим на {email}.",
       managerNext:
         "Заказ ещё не оплачен. Менеджер свяжется с вами, подтвердит пункт выдачи и пришлёт реквизиты для оплаты.",
+      paidNext:
+        "Оплата получена. Кассовый чек банк отправил на ваш e-mail; менеджер свяжется с вами, чтобы подтвердить пункт выдачи.",
       continue: "Продолжить покупки",
       notFound: "Заказ не найден",
       loading: "Загрузка заказа…",

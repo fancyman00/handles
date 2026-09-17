@@ -264,6 +264,7 @@ export function CheckoutFlow() {
               email: order.email ?? form.email,
               total: order.total,
               currency_code: order.currency_code,
+              paid: true,
             })
           );
           await resetCart();

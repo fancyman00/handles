@@ -72,7 +72,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     {
       name: PaymentWebhookEvents.WebhookReceived,
       data: {
-        provider: MODULBANK_PROVIDER_ID,
+        // The payment module prepends `pp_` itself.
+        provider: MODULBANK_PROVIDER_ID.replace(/^pp_/, ""),
         payload: { data: values, rawData: req.rawBody, headers: req.headers },
       },
     },
