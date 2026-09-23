@@ -1,4 +1,8 @@
 import { Modules, defineConfig } from "@medusajs/framework/utils"
+import {
+  robokassaConfigured,
+  robokassaOptionsFromEnv,
+} from "./src/modules/robokassa-payment/config"
 
 const STORE_CORS = process.env.STORE_CORS || "http://localhost:3000"
 const ADMIN_CORS = process.env.ADMIN_CORS || "http://localhost:7001,http://localhost:9000"
@@ -68,6 +72,7 @@ const yandexPayEnabled = enabledOrAuto(
   process.env.YANDEX_PAY_ENABLED,
   Boolean(process.env.YANDEX_PAY_API_KEY?.trim())
 )
+const robokassaEnabled = enabledOrAuto(process.env.ROBOKASSA_ENABLED, robokassaConfigured())
 const yandexDeliveryEnabled = enabledOrAuto(
   process.env.YANDEX_DELIVERY_ENABLED,
   Boolean(process.env.YANDEX_DELIVERY_TOKEN?.trim())
@@ -230,6 +235,16 @@ export default defineConfig({
             resolve: "./src/modules/manual-payment",
             id: "manual",
           },
+          // Card/SBP payments and fiscal receipts are handled by Robokassa.
+          ...(robokassaEnabled
+            ? [
+                {
+                  resolve: "./src/modules/robokassa-payment",
+                  id: "robokassa",
+                  options: robokassaOptionsFromEnv(),
+                },
+              ]
+            : []),
           ...(yandexPayEnabled
             ? [
                 {

@@ -192,9 +192,19 @@ rules, and calculates the discount server-side before payment.
 cd server && npm run seed:checkout
 ```
 
-5. **Payment provider** on the region — Yandex Pay appears when its API key is set (or `YANDEX_PAY_ENABLED=true`).
+5. **Payment providers** on the region — `seed-checkout` always attaches the manual provider and adds Robokassa when it is registered. Yandex Pay appears when its API key is set (or `YANDEX_PAY_ENABLED=true`).
 
-Yandex Pay and Yandex Delivery modules auto-enable when their credentials are present and the `*_ENABLED` flag is left empty. Set `*_ENABLED=false` to force them off.
+Robokassa, Yandex Pay and Yandex Delivery modules auto-enable when their credentials are present and the `*_ENABLED` flag is left empty. Set `*_ENABLED=false` to force them off.
+
+### Робокасса (карта / СБП и онлайн-чеки)
+
+Витрина отправляет подписанную форму на страницу Робокассы (`auth.robokassa.ru/Merchant/Index.aspx`). В личном кабинете Робокассы укажите **Result URL** `{MEDUSA_BACKEND_URL}/hooks/robokassa`, метод `POST` и тот же алгоритм хеширования, что в `ROBOKASSA_HASH_ALGORITHM`. Backend проверяет подпись паролем №2, сумму и номер счёта, после чего завершает заказ даже без возврата покупателя на сайт.
+
+Для фискализации подключите онлайн-кассу в Робокассе. Состав `Receipt` собирается на сервере из корзины (`POST /store/carts/:id/robokassa-payment`), поэтому покупатель не может подменить позиции. Система налогообложения и НДС задаются через `ROBOKASSA_SNO` / `ROBOKASSA_VAT`; карта и СБП включаются в личном кабинете.
+
+Переменные: `ROBOKASSA_MERCHANT_LOGIN`, `ROBOKASSA_PASSWORD_1`, `ROBOKASSA_PASSWORD_2`, `ROBOKASSA_HASH_ALGORITHM` (`md5`, `sha256` или `sha512`), `ROBOKASSA_TEST_MODE`, а также параметры чека из `docker-env.example`. Для возвратов из Medusa сгенерируйте Password3 и задайте `ROBOKASSA_PASSWORD_3`; операция находится через `OpStateExt`, а возврат отправляется в Refund API с чеком возврата.
+
+В checkout покупатель выбирает «Картой онлайн» (по умолчанию) или «Оплата после подтверждения» (ручной провайдер). После возврата со страницы банка витрина несколько раз пробует завершить корзину; если покупатель не вернулся, заказ всё равно создаётся из callback-а.
 
 ### Ozon и Яндекс Доставка
 
@@ -355,5 +365,4 @@ The catalog loads from Medusa when configured, otherwise falls back to `client/l
 
 Not done yet:
 
-- PSB refund reconciliation and online-cash-register receipt data.
 - Warehouse sync workflows and stock display on the storefront.

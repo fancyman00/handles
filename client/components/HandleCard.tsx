@@ -37,17 +37,14 @@ export function HandleCard({ handle, index = 0, large = false, lengthMm = null }
   const finishLabel =
     handle.availableColors?.find((color) => color.id === handle.finish)?.label ||
     t(`finishes.${finish.id}`);
-  // A photo the Seller tagged with this finish beats the 3D render; without a
-  // tagged photo the GLB is shown, and only a product with no model at all
-  // falls back to its untagged photos.
-  const finishImage = handle.images?.find((image) => image.finish === handle.finish)?.url;
-  const productImage =
-    finishImage ??
-    (handle.modelUrl
-      ? null
-      : handle.thumbnailUrl ??
-        handle.images?.find((image) => !image.finish)?.url ??
-        null);
+  // The catalog card always shows the GLB when the product has one; photos
+  // (a finish-tagged one first) only stand in for a product with no model.
+  const productImage = handle.modelUrl
+    ? null
+    : handle.images?.find((image) => image.finish === handle.finish)?.url ??
+      handle.thumbnailUrl ??
+      handle.images?.find((image) => !image.finish)?.url ??
+      null;
 
   return (
     <motion.div
@@ -84,7 +81,7 @@ export function HandleCard({ handle, index = 0, large = false, lengthMm = null }
             </div>
           )}
 
-          {/* Real product media from admin; the uploaded GLB is the fallback. */}
+          {/* The uploaded GLB; admin photos only when there is no model. */}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center transition-transform duration-[1600ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">
             {productImage ? (
               <img

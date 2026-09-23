@@ -15,6 +15,8 @@ type OrderSnapshot = {
   email?: string;
   total?: number;
   currency_code?: string;
+  /** True when the card payment was captured before the order was placed. */
+  paid?: boolean;
 };
 
 export function OrderConfirmation({ orderId }: { orderId: string }) {
@@ -54,7 +56,7 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
       try {
         const sdk = createMedusaSdk();
         const { order: remote } = await sdk.store.order.retrieve(orderId, {
-          fields: ORDER_FIELDS,
+          fields: `${ORDER_FIELDS},payment_status`,
         });
         if (!cancelled && remote) {
           setOrder({
@@ -63,6 +65,7 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
             email: remote.email ?? undefined,
             total: remote.total,
             currency_code: remote.currency_code,
+            paid: remote.payment_status === "captured",
           });
         }
       } catch {
@@ -125,9 +128,9 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
           {t("order.emailSent", { email: order.email })}
         </p>
       )}
-      {/* The order is placed, not paid — the next move is the manager's. */}
+      {/* Card orders are already paid; the rest wait for the manager's invoice. */}
       <p className="mt-6 max-w-lg rounded-[2px] border border-[color:var(--color-brass)]/30 bg-[color:var(--color-brass)]/5 px-4 py-3 text-left font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)]">
-        {t("order.managerNext")}
+        {t(order.paid ? "order.paidNext" : "order.managerNext")}
       </p>
       <Link
         href="/catalog"

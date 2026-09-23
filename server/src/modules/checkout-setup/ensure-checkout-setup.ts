@@ -12,6 +12,11 @@ import {
 } from "@medusajs/medusa/core-flows"
 
 const WAREHOUSE_NAME = "Handles Warehouse"
+const WAREHOUSE_ADDRESS = {
+  address_1: "ул. Менделеева, 100",
+  city: "Волгоград",
+  country_code: "ru",
+} as const
 const FULFILLMENT_SET_NAME = "Handles Russia Delivery"
 const ZONE_NAME = "Russia"
 
@@ -98,18 +103,18 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
         locations: [
           {
             name: WAREHOUSE_NAME,
-            address: {
-              address_1: "Склад Handles",
-              city: "Москва",
-              country_code: "ru",
-              postal_code: "101000",
-            },
+            address: WAREHOUSE_ADDRESS,
           },
         ],
       },
     })
     stockLocation = result[0]
     logger.info(`Checkout setup: created stock location ${stockLocation.id}`)
+  } else {
+    stockLocation = await stockLocationModule.updateStockLocations(stockLocation.id, {
+      address: WAREHOUSE_ADDRESS,
+    })
+    logger.info(`Checkout setup: updated warehouse address for ${stockLocation.id}`)
   }
 
   await updateStoresWorkflow(container).run({
@@ -378,11 +383,13 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
     await paymentModule.listPaymentProviders({}, { take: 50 })
   ).filter((row) => (row as { is_enabled?: boolean }).is_enabled !== false)
   const paymentIds = paymentProviders.map((row) => row.id)
+  // Manual (pay after the manager confirms) is always on; Robokassa joins it
+  // when its provider is registered, so the checkout can offer card payment.
   const preferredPayments = [
-    paymentIds.find((id) => id.includes("manual") && !id.includes("yandex")),
-    paymentIds.find((id) => id.includes("system_default")),
+    paymentIds.find((id) => id.includes("manual") && !id.includes("yandex")) ??
+      paymentIds.find((id) => id.includes("system_default")),
+    paymentIds.find((id) => id.includes("robokassa")),
   ].filter((id, index, all): id is string => Boolean(id) && all.indexOf(id) === index)
-    .slice(0, 1)
 
   if (!preferredPayments.length) {
     logger.warn(

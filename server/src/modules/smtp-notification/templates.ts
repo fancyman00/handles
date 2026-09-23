@@ -306,12 +306,15 @@ export function renderTemplate(
         | null
       const address = String(data.address ?? "")
       const total = Number(data.total ?? 0)
+      const paid = Boolean(data.paid)
       const heading = internal
-        ? `Новый заказ №${displayId}`
-        : `Заказ №${displayId} принят`
+        ? `Новый заказ №${displayId}${paid ? " — оплачен картой" : ""}`
+        : `Заказ №${displayId} ${paid ? "оплачен" : "принят"}`
       const intro = internal
         ? `${String(data.customer ?? "")} — ${String(data.contact ?? "")}`.trim()
-        : "Заказ принят, оплата пока не произведена. Менеджер свяжется с вами, чтобы подтвердить пункт выдачи и прислать реквизиты для оплаты."
+        : paid
+          ? "Оплата получена, кассовый чек банк отправил отдельным письмом. Менеджер свяжется с вами, чтобы подтвердить пункт выдачи."
+          : "Заказ принят, оплата пока не произведена. Менеджер свяжется с вами, чтобы подтвердить пункт выдачи и прислать реквизиты для оплаты."
       const shared = { heading, intro, lines, currency, shipping, address, total, link }
       return {
         subject: internal

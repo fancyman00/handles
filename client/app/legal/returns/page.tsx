@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/sections/LegalPage";
 export const metadata = {
   title: "Возврат и гарантия — LONSO",
   description:
-    "Условия возврата и гарантии LONSO публикуются после утверждения. Без заявлений о 30 днях или пожизненном сервисе.",
+    "Порядок оплаты, возврата товара и денег, гарантийные условия LONSO: 7 дней на возврат, возврат средств на карту в течение 10 дней.",
 };
 
 export default function Page() {

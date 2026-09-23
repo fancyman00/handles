@@ -454,9 +454,9 @@ export function ProductDetail({ handle, allHandles }: Props) {
             <Link
               href={ECO_CERTIFICATE_ANCHOR}
               title={t("eco.badgeHint")}
-              className="flex items-center gap-2 border border-[color:var(--color-eco)]/45 px-3 py-3 text-[color:var(--color-eco)] transition hover:border-[color:var(--color-eco)]"
+              className="flex items-center gap-2.5 border-[1.5px] border-[color:var(--color-eco)] bg-[color:var(--color-eco)]/12 px-3 py-3 font-medium text-[color:var(--color-eco)] transition hover:bg-[color:var(--color-eco)]/22"
             >
-              <EcoMark size={16} />
+              <EcoMark size={22} />
               <span>{t("eco.perk")}</span>
             </Link>
           </div>

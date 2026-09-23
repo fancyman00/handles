@@ -55,6 +55,7 @@ export default async function orderPlacedHandler({
       "shipping_address.address_1",
       "shipping_address.city",
       "shipping_address.postal_code",
+      "payment_collections.status",
     ],
     filters: { id: event.data.id },
   })
@@ -68,6 +69,11 @@ export default async function orderPlacedHandler({
     process.env.STOREFRONT_URL?.replace(/\/$/, "") || "http://localhost:3000"
   const shippingMethod = order.shipping_methods?.[0]
   const address = formatAddress(order.shipping_address)
+  // A card payment is captured before the cart completes, so at this point a
+  // "completed" collection means the money is already in.
+  const paid = (order.payment_collections ?? []).some(
+    (collection: any) => collection?.status === "completed"
+  )
 
   const payload = {
     displayId: String(order.display_id ?? order.id.slice(-8)),
@@ -90,6 +96,7 @@ export default async function orderPlacedHandler({
       : null,
     address: address ? `Доставка: ${address}` : "",
     link: `${base}/order/${order.id}`,
+    paid,
   }
 
   if (!order.email) {

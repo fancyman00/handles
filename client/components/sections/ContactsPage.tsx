@@ -58,6 +58,18 @@ export function ContactsPage() {
                 <a href="mailto:hello@xn--k1aecbo.xn--p1ai">hello@лонсо.рф</a>
               </dd>
             </div>
+            <div>
+              <dt>{t("footer.legalNameLabel")}</dt>
+              <dd className="mt-1 text-[color:var(--color-bone)]">{t("footer.legalName")}</dd>
+            </div>
+            <div>
+              <dt>{t("footer.innLabel")}</dt>
+              <dd className="mt-1 text-[color:var(--color-bone)]">{t("footer.inn")}</dd>
+            </div>
+            <div>
+              <dt>{t("footer.addressLabel")}</dt>
+              <dd className="mt-1 normal-case tracking-normal text-[color:var(--color-bone)]">{t("footer.address")}</dd>
+            </div>
           </dl>
         </div>
 
