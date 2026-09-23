@@ -378,12 +378,12 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
     await paymentModule.listPaymentProviders({}, { take: 50 })
   ).filter((row) => (row as { is_enabled?: boolean }).is_enabled !== false)
   const paymentIds = paymentProviders.map((row) => row.id)
-  // Manual (pay after the manager confirms) is always on; Modulbank joins it
+  // Manual (pay after the manager confirms) is always on; Robokassa joins it
   // when its provider is registered, so the checkout can offer card payment.
   const preferredPayments = [
     paymentIds.find((id) => id.includes("manual") && !id.includes("yandex")) ??
       paymentIds.find((id) => id.includes("system_default")),
-    paymentIds.find((id) => id.includes("modulbank")),
+    paymentIds.find((id) => id.includes("robokassa")),
   ].filter((id, index, all): id is string => Boolean(id) && all.indexOf(id) === index)
 
   if (!preferredPayments.length) {

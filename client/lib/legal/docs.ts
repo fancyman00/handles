@@ -54,7 +54,7 @@ const ru: Record<LegalKind, LegalDoc> = {
         heading: "4. Цена и оплата",
         paragraphs: [
           "Цены указаны в рублях РФ за одну ручку и действительны на момент оформления заказа. Цена подтверждённого заказа не изменяется.",
-          "Способы оплаты: (а) банковской картой онлайн на защищённой платёжной странице банка-эквайера АО «Модульбанк» — данные карты вводятся на стороне банка и Продавцу не передаются; (б) по счёту или иным способом, согласованным с менеджером после оформления заказа (в том числе для юридических лиц).",
+          "Способы оплаты: (а) банковской картой или через СБП на защищённой платёжной странице Робокассы — платёжные данные вводятся на стороне платёжного сервиса и Продавцу не передаются; (б) по счёту или иным способом, согласованным с менеджером после оформления заказа (в том числе для юридических лиц).",
           "Кассовый чек в соответствии с 54-ФЗ направляется на электронную почту или телефон, указанные при оформлении.",
         ],
       },
@@ -98,7 +98,7 @@ const ru: Record<LegalKind, LegalDoc> = {
       {
         heading: "Оплата",
         paragraphs: [
-          "Онлайн-оплата картой проходит на странице банка-эквайера (АО «Модульбанк»). Принимаются карты МИР, Visa и Mastercard российских банков. Списание происходит сразу; заказ переходит в обработку после подтверждения оплаты банком.",
+          "Онлайн-оплата картой или через СБП проходит на защищённой странице Робокассы. Списание происходит сразу; заказ переходит в обработку после подтверждения оплаты платёжным сервисом.",
           "Если оплата не прошла, заказ сохраняется — его можно оплатить повторно из личного кабинета или согласовать другой способ оплаты с менеджером.",
         ],
       },
@@ -161,7 +161,7 @@ const ru: Record<LegalKind, LegalDoc> = {
       {
         heading: "4. Передача третьим лицам",
         paragraphs: [
-          "Данные передаются только в объёме, необходимом для исполнения заказа: службам доставки и пунктам выдачи (Яндекс Доставка, Ozon, Wildberries), банку-эквайеру (АО «Модульбанк») и оператору фискальных данных для формирования чека, хостинг-провайдеру, на серверах которого размещён сайт. Данные хранятся и обрабатываются на территории Российской Федерации.",
+          "Данные передаются только в объёме, необходимом для исполнения заказа: службам доставки и пунктам выдачи (Яндекс Доставка, Ozon, Wildberries), платёжному сервису Робокасса и оператору фискальных данных для формирования чека, хостинг-провайдеру, на серверах которого размещён сайт. Данные хранятся и обрабатываются на территории Российской Федерации.",
           "Оператор не продаёт персональные данные и не передаёт их в рекламных целях.",
         ],
       },
@@ -241,7 +241,7 @@ const en: Record<LegalKind, LegalDoc> = {
         heading: "4. Price and payment",
         paragraphs: [
           "Prices are in Russian roubles per handle and apply at the moment of ordering. The price of a confirmed order does not change.",
-          "Payment: (a) by bank card online on the secure payment page of the acquiring bank Modulbank — card details are entered on the bank's side and never reach the Seller; (b) by invoice or another method agreed with a manager after ordering (including for legal entities).",
+          "Payment: (a) by bank card or Faster Payments System on Robokassa's secure payment page — payment details never reach the Seller; (b) by invoice or another method agreed with a manager after ordering (including for legal entities).",
           "A fiscal receipt under Federal Law 54-FZ is sent to the email or phone provided at checkout.",
         ],
       },
@@ -285,7 +285,7 @@ const en: Record<LegalKind, LegalDoc> = {
       {
         heading: "Payment",
         paragraphs: [
-          "Online card payment runs on the acquiring bank's page (Modulbank). MIR, Visa and Mastercard cards issued by Russian banks are accepted. The amount is charged immediately; the order is processed once the bank confirms payment.",
+          "Online card or Faster Payments System payment runs on Robokassa's secure page. The amount is charged immediately; the order is processed once the payment service confirms payment.",
           "If a payment fails, the order is kept — pay again from your account or agree another method with a manager.",
         ],
       },
@@ -348,7 +348,7 @@ const en: Record<LegalKind, LegalDoc> = {
       {
         heading: "4. Sharing",
         paragraphs: [
-          "Data is shared only as needed to fulfil the order: with carriers and pickup networks (Yandex Delivery, Ozon, Wildberries), the acquiring bank (Modulbank) and the fiscal data operator for the receipt, and the hosting provider running the site. Data is stored and processed in the Russian Federation.",
+          "Data is shared only as needed to fulfil the order: with carriers and pickup networks (Yandex Delivery, Ozon, Wildberries), Robokassa and the fiscal data operator for the receipt, and the hosting provider running the site. Data is stored and processed in the Russian Federation.",
           "The Operator does not sell personal data or share it for advertising.",
         ],
       },

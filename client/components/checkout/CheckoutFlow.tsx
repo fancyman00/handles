@@ -17,9 +17,9 @@ import {
 import { CartMoney } from "@/components/cart/CartMoney";
 import { YandexPickupWidget } from "@/components/checkout/YandexPickupWidget";
 import {
-  startModulbankPayment,
-  submitModulbankForm,
-} from "@/lib/checkout/modulbank";
+  startRobokassaPayment,
+  submitRobokassaForm,
+} from "@/lib/checkout/robokassa";
 import { ManualPickupPicker } from "@/components/checkout/ManualPickupPicker";
 import { cn } from "@/lib/utils";
 import { formatRuPhoneInput, parseRuPhone } from "@/lib/ru-phone";
@@ -102,7 +102,7 @@ export function CheckoutFlow() {
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [returnBankName, setReturnBankName] = useState("банке");
   const handlingBankReturn = useRef(false);
-  // "online" posts the buyer to the Modulbank page; "manual" places the order
+  // "online" posts the buyer to Robokassa; "manual" places the order
   // and leaves payment to the manager. Online is the default when available.
   const [paymentChoice, setPaymentChoice] = useState<"online" | "manual">(
     "online"
@@ -143,15 +143,15 @@ export function CheckoutFlow() {
     }));
   }, [customer]);
 
-  const modulbankProviderId = useMemo(
-    () => paymentProviders.find((p) => p.id.includes("modulbank"))?.id ?? null,
+  const robokassaProviderId = useMemo(
+    () => paymentProviders.find((p) => p.id.includes("robokassa"))?.id ?? null,
     [paymentProviders]
   );
-  const payOnline = Boolean(modulbankProviderId) && paymentChoice === "online";
+  const payOnline = Boolean(robokassaProviderId) && paymentChoice === "online";
 
   const checkoutPaymentId = useMemo(() => {
     const withoutYandex = paymentProviders.filter(
-      (p) => !p.id.includes("yandex-pay") && !p.id.includes("modulbank")
+      (p) => !p.id.includes("yandex-pay") && !p.id.includes("robokassa")
     );
     return (
       withoutYandex.find((p) => p.id.includes("manual"))?.id ||
@@ -223,9 +223,9 @@ export function CheckoutFlow() {
   useEffect(() => {
     if (!ready || handlingBankReturn.current) return;
     const params = new URLSearchParams(window.location.search);
-    const modulbankReturn = params.get("modulbank_return");
+    const robokassaReturn = params.get("robokassa_return");
     const yandexPayReturn = params.get("yandex_pay_return");
-    const bankReturn = modulbankReturn ?? yandexPayReturn;
+    const bankReturn = robokassaReturn ?? yandexPayReturn;
     if (!bankReturn) return;
     if (bankReturn !== "success") {
       setStep(3);
@@ -233,7 +233,7 @@ export function CheckoutFlow() {
       window.history.replaceState({}, "", window.location.pathname);
       return;
     }
-    const bankName = modulbankReturn ? "Модульбанке" : "Яндекс Пэй";
+    const bankName = robokassaReturn ? "Робокассе" : "Яндекс Пэй";
     const paymentCartId = params.get("cart_id");
     if (!paymentCartId) return;
     handlingBankReturn.current = true;
@@ -542,7 +542,7 @@ export function CheckoutFlow() {
       try {
         await markPlacedSignedIn();
         rememberPickupPoint();
-        submitModulbankForm(await startModulbankPayment(cart.id));
+        submitRobokassaForm(await startRobokassaPayment(cart.id));
         return;
       } catch (err) {
         setRedirectingToBank(false);
@@ -841,7 +841,7 @@ export function CheckoutFlow() {
             {/* The logistics step takes no money — say so before the buyer
                 worries about where the card form is. */}
             <p className="rounded-[2px] border border-[color:var(--color-brass)]/30 bg-[color:var(--color-brass)]/5 px-4 py-3 text-sm leading-relaxed text-[color:var(--color-bone-2)]">
-              {modulbankProviderId
+              {robokassaProviderId
                 ? t("checkout.paymentNextStepHint")
                 : t("checkout.paymentLaterHint")}
             </p>
@@ -873,11 +873,11 @@ export function CheckoutFlow() {
         {step === 3 && (
           <form onSubmit={placeOrder} className="space-y-4">
             <h2 className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
-              {modulbankProviderId
+              {robokassaProviderId
                 ? t("checkout.paymentChoice")
                 : t("checkout.paymentMethod")}
             </h2>
-            {modulbankProviderId ? (
+            {robokassaProviderId ? (
               <ul className="space-y-2">
                 {(
                   [

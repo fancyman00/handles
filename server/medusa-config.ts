@@ -1,8 +1,8 @@
 import { Modules, defineConfig } from "@medusajs/framework/utils"
 import {
-  modulbankConfigured,
-  modulbankOptionsFromEnv,
-} from "./src/modules/modulbank-payment/config"
+  robokassaConfigured,
+  robokassaOptionsFromEnv,
+} from "./src/modules/robokassa-payment/config"
 
 const STORE_CORS = process.env.STORE_CORS || "http://localhost:3000"
 const ADMIN_CORS = process.env.ADMIN_CORS || "http://localhost:7001,http://localhost:9000"
@@ -72,7 +72,7 @@ const yandexPayEnabled = enabledOrAuto(
   process.env.YANDEX_PAY_ENABLED,
   Boolean(process.env.YANDEX_PAY_API_KEY?.trim())
 )
-const modulbankEnabled = enabledOrAuto(process.env.MODULBANK_ENABLED, modulbankConfigured())
+const robokassaEnabled = enabledOrAuto(process.env.ROBOKASSA_ENABLED, robokassaConfigured())
 const yandexDeliveryEnabled = enabledOrAuto(
   process.env.YANDEX_DELIVERY_ENABLED,
   Boolean(process.env.YANDEX_DELIVERY_TOKEN?.trim())
@@ -235,14 +235,13 @@ export default defineConfig({
             resolve: "./src/modules/manual-payment",
             id: "manual",
           },
-          // Card payments on the bank's hosted page; receipts go to OFD.ru
-          // through the cash register attached in the Modulbank cabinet.
-          ...(modulbankEnabled
+          // Card/SBP payments and fiscal receipts are handled by Robokassa.
+          ...(robokassaEnabled
             ? [
                 {
-                  resolve: "./src/modules/modulbank-payment",
-                  id: "modulbank",
-                  options: modulbankOptionsFromEnv(),
+                  resolve: "./src/modules/robokassa-payment",
+                  id: "robokassa",
+                  options: robokassaOptionsFromEnv(),
                 },
               ]
             : []),

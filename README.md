@@ -192,17 +192,17 @@ rules, and calculates the discount server-side before payment.
 cd server && npm run seed:checkout
 ```
 
-5. **Payment providers** on the region — `seed-checkout` always attaches the manual provider (the manager confirms and arranges payment) and adds Modulbank when it is registered. Yandex Pay appears when its API key is set (or `YANDEX_PAY_ENABLED=true`).
+5. **Payment providers** on the region — `seed-checkout` always attaches the manual provider and adds Robokassa when it is registered. Yandex Pay appears when its API key is set (or `YANDEX_PAY_ENABLED=true`).
 
-Modulbank, Yandex Pay and Yandex Delivery modules auto-enable when their credentials are present and the `*_ENABLED` flag is left empty. Set `*_ENABLED=false` to force them off.
+Robokassa, Yandex Pay and Yandex Delivery modules auto-enable when their credentials are present and the `*_ENABLED` flag is left empty. Set `*_ENABLED=false` to force them off.
 
-### Модульбанк (оплата картой / СБП и облачные чеки)
+### Робокасса (карта / СБП и онлайн-чеки)
 
-Оплата картой идёт через интернет-эквайринг Модульбанка: витрина отправляет подписанную форму на страницу банка (`pay.modulbank.ru/pay`), банк списывает деньги в один этап и присылает результат на `POST {MEDUSA_BACKEND_URL}/hooks/modulbank`. Этот адрес указывать в кабинете банка не нужно — он передаётся в каждой форме (`callback_url`), но бэкенд должен быть доступен из интернета.
+Витрина отправляет подписанную форму на страницу Робокассы (`auth.robokassa.ru/Merchant/Index.aspx`). В личном кабинете Робокассы укажите **Result URL** `{MEDUSA_BACKEND_URL}/hooks/robokassa`, метод `POST` и тот же алгоритм хеширования, что в `ROBOKASSA_HASH_ALGORITHM`. Backend проверяет подпись паролем №2, сумму и номер счёта, после чего завершает заказ даже без возврата покупателя на сайт.
 
-Чеки по 54-ФЗ пробивает сам банк через свой сервис **«Облачные чеки»** (Модулькасса): он подключается в личном кабинете Модульбанка к магазину, отдельная касса и ОФД не нужны. Сайт передаёт в форме `receipt_contact` (e-mail покупателя) и `receipt_items` — позиции собираются на сервере из корзины (`POST /store/carts/:id/modulbank-payment`), поэтому чек всегда совпадает с заказом. Система налогообложения и ставка НДС задаются переменными `MODULBANK_SNO` / `MODULBANK_VAT` и должны совпадать с настройками кассы в кабинете банка. Способы оплаты на странице банка (карта, СБП/QR) включаются там же — в форме сайт их не задаёт.
+Для фискализации подключите онлайн-кассу в Робокассе. Состав `Receipt` собирается на сервере из корзины (`POST /store/carts/:id/robokassa-payment`), поэтому покупатель не может подменить позиции. Система налогообложения и НДС задаются через `ROBOKASSA_SNO` / `ROBOKASSA_VAT`; карта и СБП включаются в личном кабинете.
 
-Переменные: `MODULBANK_MERCHANT`, `MODULBANK_SECRET_KEY` (из кабинета банка), `MODULBANK_TEST_MODE=true` для тестовых платежей (в кабинете есть тестовые карты), `MODULBANK_SNO`, `MODULBANK_VAT`, `MODULBANK_PAYMENT_OBJECT`, `MODULBANK_PAYMENT_METHOD`. Возвраты из админки Medusa уходят в банк через `/api/v1/refund` по `transaction_id`, который сохранён в платёжной сессии из callback-а; чек возврата формирует банк.
+Переменные: `ROBOKASSA_MERCHANT_LOGIN`, `ROBOKASSA_PASSWORD_1`, `ROBOKASSA_PASSWORD_2`, `ROBOKASSA_HASH_ALGORITHM` (`md5`, `sha256` или `sha512`), `ROBOKASSA_TEST_MODE`, а также параметры чека из `docker-env.example`. Для возвратов из Medusa сгенерируйте Password3 и задайте `ROBOKASSA_PASSWORD_3`; операция находится через `OpStateExt`, а возврат отправляется в Refund API с чеком возврата.
 
 В checkout покупатель выбирает «Картой онлайн» (по умолчанию) или «Оплата после подтверждения» (ручной провайдер). После возврата со страницы банка витрина несколько раз пробует завершить корзину; если покупатель не вернулся, заказ всё равно создаётся из callback-а.
 

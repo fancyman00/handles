@@ -39,22 +39,23 @@ YANDEX_PAY_METHODS=SPLIT,CARD
 YANDEX_PAY_TIMEOUT_MS=10000
 YANDEX_PAY_TAX_CODE=
 
-# Modulbank internet acquiring (card payment on the bank's page). Enables itself
-# when merchant + secret key are set; MODULBANK_ENABLED=false forces it off.
-# Receipts: enable the bank's "Облачные чеки" cash register in the Modulbank cabinet;
-# the site only passes receipt_items with the taxation values below.
-MODULBANK_ENABLED=
-MODULBANK_MERCHANT=
-MODULBANK_SECRET_KEY=
-# true → test transactions (testing=1); the callback of the other kind is rejected.
-MODULBANK_TEST_MODE=true
+# Robokassa hosted payments. Set Result URL in the cabinet to
+# ${MEDUSA_BACKEND_URL}/hooks/robokassa using POST and the same hash algorithm.
+ROBOKASSA_ENABLED=
+ROBOKASSA_MERCHANT_LOGIN=
+ROBOKASSA_PASSWORD_1=
+ROBOKASSA_PASSWORD_2=
+# Password #3 is only required for refunds from the Medusa admin.
+ROBOKASSA_PASSWORD_3=
+ROBOKASSA_HASH_ALGORITHM=md5
+ROBOKASSA_TEST_MODE=true
 # osn | usn_income | usn_income_outcome | esn | patent
-MODULBANK_SNO=usn_income
+ROBOKASSA_SNO=usn_income
 # none | vat0 | vat10 | vat20 | vat110 | vat120
-MODULBANK_VAT=none
-MODULBANK_PAYMENT_OBJECT=commodity
-MODULBANK_PAYMENT_METHOD=full_prepayment
-MODULBANK_TIMEOUT_MS=10000
+ROBOKASSA_VAT=none
+ROBOKASSA_PAYMENT_OBJECT=commodity
+ROBOKASSA_PAYMENT_METHOD=full_payment
+ROBOKASSA_TIMEOUT_MS=10000
 HANDLES_DEFAULT_CURRENCY=rub
 
 YANDEX_DELIVERY_ENABLED=false

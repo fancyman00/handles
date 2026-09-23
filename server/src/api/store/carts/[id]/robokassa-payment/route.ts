@@ -1,15 +1,12 @@
-import type {
-  AuthenticatedMedusaRequest,
-  MedusaResponse,
-} from "@medusajs/framework/http"
+import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import {
   createPaymentCollectionForCartWorkflow,
   createPaymentSessionsWorkflow,
 } from "@medusajs/medusa/core-flows"
-import { MODULBANK_PROVIDER_ID } from "../../../../../modules/modulbank-payment/config"
-import type { SaleLine } from "../../../../../modules/modulbank-payment/receipt"
-import type { ModulbankSessionData } from "../../../../../modules/modulbank-payment/service"
+import { ROBOKASSA_PROVIDER_ID } from "../../../../../modules/robokassa-payment/config"
+import type { SaleLine } from "../../../../../modules/robokassa-payment/receipt"
+import type { RobokassaSessionData } from "../../../../../modules/robokassa-payment/service"
 
 const CART_FIELDS = [
   "id",
@@ -24,8 +21,6 @@ const CART_FIELDS = [
   "items.variant_title",
   "items.quantity",
   "items.total",
-  // Totals are computed, not stored: the query only decorates them when the
-  // underlying price, adjustment and tax fields are part of the selection.
   "items.unit_price",
   "items.is_tax_inclusive",
   "items.adjustments.*",
@@ -40,23 +35,12 @@ const CART_FIELDS = [
   "billing_address.phone",
 ]
 
-/**
- * Start a Modulbank payment for this cart. The generic payment-session route
- * would let the browser dictate the receipt lines; here they are read from the
- * cart itself, so the fiscal receipt the bank issues always matches
- * what is actually sold. Returns the signed form the storefront posts to the
- * bank's payment page.
- */
+/** Build a signed Robokassa payment form from server-owned cart data. */
 export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const cartId = req.params.id
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-
   const loadCart = async () => {
-    const { data } = await query.graph({
-      entity: "cart",
-      fields: CART_FIELDS,
-      filters: { id: cartId },
-    })
+    const { data } = await query.graph({ entity: "cart", fields: CART_FIELDS, filters: { id: cartId } })
     return data[0] as CartRow | undefined
   }
 
@@ -64,9 +48,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
   if (!cart) return res.status(404).json({ message: "Cart not found" })
   if (cart.completed_at) return res.status(400).json({ message: "Cart already completed" })
   const email = cart.email?.trim()
-  if (!email) {
-    return res.status(400).json({ message: "Укажите e-mail: на него придёт чек." })
-  }
+  if (!email) return res.status(400).json({ message: "Укажите e-mail: на него придёт чек." })
 
   if (!cart.payment_collection?.id) {
     await createPaymentCollectionForCartWorkflow(req.scope).run({ input: { cart_id: cartId } })
@@ -93,7 +75,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
     }
   }
 
-  const data: ModulbankSessionData = {
+  const data: RobokassaSessionData = {
     cart_id: cart.id,
     email,
     phone: cart.shipping_address?.phone?.trim() || cart.billing_address?.phone?.trim() || "",
@@ -102,7 +84,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
   await createPaymentSessionsWorkflow(req.scope).run({
     input: {
       payment_collection_id: collectionId,
-      provider_id: MODULBANK_PROVIDER_ID,
+      provider_id: ROBOKASSA_PROVIDER_ID,
       customer_id: req.auth_context?.actor_id,
       data,
     },
@@ -110,18 +92,18 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
 
   const paymentModule = req.scope.resolve(Modules.PAYMENT)
   const [session] = await paymentModule.listPaymentSessions(
-    { payment_collection_id: collectionId, provider_id: MODULBANK_PROVIDER_ID },
+    { payment_collection_id: collectionId, provider_id: ROBOKASSA_PROVIDER_ID },
     { take: 1, order: { created_at: "DESC" } }
   )
-  const sessionData = (session?.data ?? {}) as ModulbankSessionData
-  if (!sessionData.modulbank_payment_url || !sessionData.modulbank_form_fields) {
-    return res.status(502).json({ message: "Модульбанк не вернул платёжную форму." })
+  const sessionData = (session?.data ?? {}) as RobokassaSessionData
+  if (!sessionData.robokassa_payment_url || !sessionData.robokassa_form_fields) {
+    return res.status(502).json({ message: "Робокасса не вернула платёжную форму." })
   }
 
-  res.json({
+  return res.json({
     payment_session_id: session.id,
-    payment_url: sessionData.modulbank_payment_url,
-    form_fields: sessionData.modulbank_form_fields,
+    payment_url: sessionData.robokassa_payment_url,
+    form_fields: sessionData.robokassa_form_fields,
   })
 }
 
