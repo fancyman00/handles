@@ -44,19 +44,19 @@ export function HandleSurfaceDebugPanel({
       )}
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]">
+        <span className="text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]">
           Texture debug
         </span>
         <button
           type="button"
           onClick={() => onChange(defaults)}
-          className="text-[9px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)]"
+          className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)]"
         >
           Reset
         </button>
       </div>
 
-      <p className="mb-3 text-[9px] uppercase tracking-[0.16em] text-[color:var(--color-mute)]">
+      <p className="mb-3 text-[10px] uppercase tracking-[0.16em] text-[color:var(--color-mute)]">
         {finishId} · {finish.label}
       </p>
 
@@ -97,7 +97,7 @@ export function HandleSurfaceDebugPanel({
         onChange={(n) => set("profileTiles", n)}
       />
 
-      <p className="mt-3 mb-1 text-[9px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+      <p className="mt-3 mb-1 text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
         Материал
       </p>
       <SliderRow
@@ -147,7 +147,7 @@ export function HandleSurfaceDebugPanel({
         type="button"
         onClick={copy}
         className={cn(
-          "mt-3 w-full rounded-[2px] border px-2 py-1.5 text-[9px] uppercase tracking-[0.2em] transition",
+          "mt-3 w-full rounded-[2px] border px-2 py-1.5 text-[10px] uppercase tracking-[0.2em] transition",
           copied
             ? "border-[color:var(--color-brass)] text-[color:var(--color-brass)]"
             : "border-[color:var(--color-ink-3)] hover:border-[color:var(--color-brass)]/60"
@@ -179,8 +179,8 @@ function SliderRow({
   return (
     <div className="mb-2">
       <div className="mb-0.5 flex items-baseline justify-between">
-        <span className="text-[10px] uppercase tracking-[0.16em]">{label}</span>
-        <span className="text-[9px] tabular-nums text-[color:var(--color-mute)]">
+        <span className="text-[11px] uppercase tracking-[0.16em]">{label}</span>
+        <span className="text-[10px] tabular-nums text-[color:var(--color-mute)]">
           {hint ? `${hint} ` : ""}
           {fmt(value)}
         </span>

@@ -20,7 +20,7 @@ export function ProcessSection() {
       className="relative overflow-hidden border-t border-[color:var(--color-ink-3)] py-28 md:py-40"
     >
       <div className="mx-auto mb-16 max-w-[1600px] px-6 md:px-12">
-        <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+        <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
           <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
           {t("process.kicker")}
         </p>
@@ -51,7 +51,7 @@ export function ProcessSection() {
               }`}
             >
               <div>
-                <div className="flex items-baseline justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+                <div className="flex items-baseline justify-between font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
                   <span className="text-[color:var(--color-brass)]">
                     — {s.n}
                   </span>
@@ -60,7 +60,7 @@ export function ProcessSection() {
                 <h3 className="mt-10 font-[family-name:var(--font-editorial)] text-5xl italic leading-none tracking-tight text-[color:var(--color-bone)]">
                   {t(`process.${s.key}n`)}
                 </h3>
-                <p className="mt-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+                <p className="mt-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
                   {t(`process.${s.key}p`)}
                 </p>
               </div>

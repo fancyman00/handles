@@ -31,7 +31,7 @@ export function DeliveryPayment() {
         </motion.div>
 
         <div className="relative z-10 mx-auto max-w-[1600px] px-6 md:px-12">
-          <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+          <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
             <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
             {t("delivery.kicker")}
           </p>
@@ -62,7 +62,7 @@ export function DeliveryPayment() {
                 transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                 className="flex min-h-[280px] flex-col justify-between rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-6"
               >
-                <div className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
+                <div className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
                   {item.id}
                 </div>
                 <div>
@@ -92,7 +92,7 @@ export function DeliveryPayment() {
             </p>
             <Link
               href="/legal/returns"
-              className="mt-6 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)]"
+              className="mt-6 inline-flex font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)]"
             >
               {t("delivery.returnsLink")} →
             </Link>

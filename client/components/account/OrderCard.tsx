@@ -42,7 +42,7 @@ export function OrderCard({
 
       {error && <Notice tone="error">{error}</Notice>}
       {!order && !error && (
-        <p className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+        <p className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
           {t("account.loading")}
         </p>
       )}
@@ -53,7 +53,7 @@ export function OrderCard({
             <h2 className="font-[family-name:var(--font-editorial)] text-2xl italic text-[color:var(--color-bone)]">
               {t("account.orderNumber")} #{order.display_id}
             </h2>
-            <span className="rounded-[2px] border border-[color:var(--color-ink-3)] px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)]">
+            <span className="rounded-[2px] border border-[color:var(--color-ink-3)] px-2 py-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)]">
               {order.delivery?.stage_label ?? order.status}
             </span>
           </div>
@@ -61,7 +61,7 @@ export function OrderCard({
           {order.delivery && <DeliveryStatus delivery={order.delivery} />}
 
           <div className="border border-[color:var(--color-ink-3)]">
-            <p className="border-b border-[color:var(--color-ink-3)] px-4 py-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+            <p className="border-b border-[color:var(--color-ink-3)] px-4 py-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
               {t("account.orderItems")}
             </p>
             <ul className="divide-y divide-[color:var(--color-ink-3)]">
@@ -82,7 +82,7 @@ export function OrderCard({
               ))}
             </ul>
             <div className="flex items-center justify-between border-t border-[color:var(--color-ink-3)] px-4 py-3">
-              <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+              <span className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
                 {t("account.orderTotal")}
               </span>
               <span className="font-[family-name:var(--font-mono)] text-[color:var(--color-brass)]">
@@ -93,7 +93,7 @@ export function OrderCard({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="border border-[color:var(--color-ink-3)] p-4">
-              <p className="mb-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+              <p className="mb-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
                 {t("account.orderContact")}
               </p>
               <p className="text-sm text-[color:var(--color-bone)]">{order.email}</p>
@@ -104,7 +104,7 @@ export function OrderCard({
               )}
             </div>
             <div className="border border-[color:var(--color-ink-3)] p-4">
-              <p className="mb-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+              <p className="mb-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
                 {t("account.orderReceipt")}
               </p>
               <p className="text-sm text-[color:var(--color-bone)]">

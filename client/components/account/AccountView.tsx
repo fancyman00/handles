@@ -25,7 +25,7 @@ export function AccountView() {
 
   if (!ready) {
     return (
-      <p className="pt-10 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+      <p className="pt-10 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
         {t("account.loading")}
       </p>
     );

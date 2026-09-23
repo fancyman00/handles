@@ -13,7 +13,7 @@ export function DeliveryStatus({ delivery }: { delivery: OrderDelivery }) {
 
   return (
     <div className="border border-[color:var(--color-ink-3)] p-4">
-      <p className="mb-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+      <p className="mb-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
         Статус доставки
       </p>
 
@@ -24,7 +24,7 @@ export function DeliveryStatus({ delivery }: { delivery: OrderDelivery }) {
           {delivery.steps.map((step, index) => (
             <li key={step.stage} className="flex items-center gap-2">
               <span
-                className={`font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.16em] ${
+                className={`font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.16em] ${
                   step.current
                     ? "text-[color:var(--color-brass)]"
                     : step.done
@@ -64,7 +64,7 @@ export function DeliveryStatus({ delivery }: { delivery: OrderDelivery }) {
           href={delivery.tracking_url}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 inline-block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.24em] text-[color:var(--color-brass)]"
+          className="mt-3 inline-block font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.24em] text-[color:var(--color-brass)]"
         >
           Отследить заказ
         </a>

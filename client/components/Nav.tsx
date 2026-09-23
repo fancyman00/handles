@@ -70,7 +70,7 @@ export function Nav() {
             href="/catalog"
             aria-current={catalogActive ? "page" : undefined}
             className={cn(
-              "rounded-[2px] px-4 py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.18em] transition",
+              "rounded-[2px] px-4 py-2 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em] transition",
               catalogActive
                 ? "bg-[color:var(--color-brass)] text-[color:var(--color-ink)] hover:opacity-90"
                 : "border border-[color:var(--color-brass)]/50 text-[color:var(--color-brass)] hover:border-[color:var(--color-brass)]"
@@ -84,7 +84,7 @@ export function Nav() {
               href={it.href}
               aria-current={isActive(it.href) ? "page" : undefined}
               className={cn(
-                "px-3 py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.16em] transition hover:text-[color:var(--color-brass)]",
+                "px-3 py-2 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.16em] transition hover:text-[color:var(--color-brass)]",
                 isActive(it.href)
                   ? "text-[color:var(--color-brass)]"
                   : "text-[color:var(--color-bone-2)]"
@@ -110,7 +110,7 @@ export function Nav() {
             aria-label="Menu"
             onClick={() => setOpen((v) => !v)}
           >
-            <span className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em]">
+            <span className="font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.2em]">
               {open ? "×" : "☰"}
             </span>
           </button>
@@ -124,7 +124,7 @@ export function Nav() {
             onClick={() => setOpen(false)}
             aria-current={catalogActive ? "page" : undefined}
             className={cn(
-              "mb-3 block rounded-[2px] px-4 py-3 text-center font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.18em]",
+              "mb-3 block rounded-[2px] px-4 py-3 text-center font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em]",
               catalogActive
                 ? "bg-[color:var(--color-brass)] text-[color:var(--color-ink)]"
                 : "border border-[color:var(--color-brass)]/50 text-[color:var(--color-brass)]"
@@ -137,13 +137,13 @@ export function Nav() {
               key={it.href}
               href={it.href}
               onClick={() => setOpen(false)}
-              className="block py-2.5 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em] text-[color:var(--color-bone-2)]"
+              className="block py-2.5 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.18em] text-[color:var(--color-bone-2)]"
             >
               {it.label}
             </Link>
           ))}
           <div className="my-3 border-t border-[color:var(--color-ink-3)] pt-3">
-            <p className="mb-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+            <p className="mb-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
               {t("nav.more")}
             </p>
             {secondaryItems.map((it) => (
@@ -151,7 +151,7 @@ export function Nav() {
                 key={it.href}
                 href={it.href}
                 onClick={() => setOpen(false)}
-                className="block py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.18em] text-[color:var(--color-bone-3)]"
+                className="block py-2 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em] text-[color:var(--color-bone-3)]"
               >
                 {it.label}
               </Link>
@@ -162,7 +162,7 @@ export function Nav() {
           </div>
           <a
             href="tel:+79616655188"
-            className="mt-2 block py-2 font-[family-name:var(--font-mono)] text-[12px] tracking-[0.06em] text-[color:var(--color-brass)]"
+            className="mt-2 block py-2 font-[family-name:var(--font-mono)] text-[13px] tracking-[0.06em] text-[color:var(--color-brass)]"
           >
             {t("nav.phone")}
           </a>

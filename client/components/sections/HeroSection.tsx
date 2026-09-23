@@ -58,7 +58,7 @@ export function HeroSection({ handles }: Props) {
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.2 }}
-          className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-mute)]"
+          className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-mute)]"
         >
           <div className="text-[color:var(--color-brass)]">
             {t("hero.editionNumber")}
@@ -73,7 +73,7 @@ export function HeroSection({ handles }: Props) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1.2, delay: 0.4 }}
-          className="hidden flex-col items-end gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-mute)] md:flex"
+          className="hidden flex-col items-end gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-mute)] md:flex"
         >
           <div>{t("hero.coords")}</div>
           <div>{t("hero.place")}</div>
@@ -87,7 +87,7 @@ export function HeroSection({ handles }: Props) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
+            className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
           >
             <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
             {t("hero.kicker")}
@@ -118,14 +118,14 @@ export function HeroSection({ handles }: Props) {
           >
             <Link
               href="/catalog"
-              className="group relative inline-flex items-center gap-3 rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-transparent hover:text-[color:var(--color-brass)]"
+              className="group relative inline-flex items-center gap-3 rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-transparent hover:text-[color:var(--color-brass)]"
             >
               {t("hero.cta")}
               <span>→</span>
             </Link>
             <Link
               href="/studio"
-              className="group relative inline-flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone-2)]"
+              className="group relative inline-flex items-center gap-3 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone-2)]"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--color-brass)]/60 transition group-hover:bg-[color:var(--color-brass)]/10">
                 ▶
@@ -160,14 +160,14 @@ export function HeroSection({ handles }: Props) {
               modelSize={1.95}
             />
 
-            <div className="pointer-events-none absolute left-4 top-4 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-bone)] backdrop-blur-sm">
+            <div className="pointer-events-none absolute left-4 top-4 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.28em] text-[color:var(--color-bone)] backdrop-blur-sm">
               <div>{t("hero.hudLive")}</div>
               <div className="mt-2 max-w-[160px] text-[color:var(--color-bone-3)]">
                 {heroHandle.name} · {heroLabel}
               </div>
             </div>
 
-            <div className="pointer-events-none absolute bottom-4 right-4 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 text-right font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-4 right-4 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 text-right font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.28em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
               <div>{finishLabel}</div>
               <div>{dimLabel}</div>
               <div className="text-[color:var(--color-brass)]">
@@ -187,7 +187,7 @@ export function HeroSection({ handles }: Props) {
             </svg>
           </motion.div>
 
-          <div className="mt-3 flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.28em] text-[color:var(--color-mute)]">
+          <div className="mt-3 flex items-center justify-between font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.28em] text-[color:var(--color-mute)]">
             <span>{heroHandle.name}</span>
             <span className="text-[color:var(--color-brass)]">
               {t("hero.hudCta")}
@@ -196,7 +196,7 @@ export function HeroSection({ handles }: Props) {
         </div>
       </div>
 
-      <div className="relative z-10 flex items-center justify-center pb-10 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-mute)]">
+      <div className="relative z-10 flex items-center justify-center pb-10 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-mute)]">
         <div className="flex items-center gap-3">
           <span className="animate-pulse">◉</span>
           {t("hero.scroll", { n: String(totalHandles) })}
@@ -212,7 +212,7 @@ function Stat({ n, label }: { n: string; label: string }) {
       <div className="font-[family-name:var(--font-editorial)] text-3xl italic text-[color:var(--color-brass)]">
         {n}
       </div>
-      <div className="mt-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+      <div className="mt-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
         {label}
       </div>
     </div>

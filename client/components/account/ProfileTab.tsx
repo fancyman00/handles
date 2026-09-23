@@ -51,7 +51,7 @@ export function ProfileTab() {
           className={`${inputClass} opacity-70`}
         />
       </Field>
-      <p className="-mt-2 text-xs text-[color:var(--color-mute)]">
+      <p className="-mt-2 text-[13px] text-[color:var(--color-mute)]">
         {t("account.emailReadonly")}
       </p>
 

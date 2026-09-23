@@ -276,7 +276,7 @@ export function CheckoutFlow() {
 
   if (!ready) {
     return (
-      <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+      <p className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
         …
       </p>
     );
@@ -305,7 +305,7 @@ export function CheckoutFlow() {
         ) : null}
         <Link
           href="/cart"
-          className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
+          className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
         >
           {t("checkout.backToCart")}
         </Link>
@@ -591,12 +591,12 @@ export function CheckoutFlow() {
       <div className="lg:col-span-7">
         <Link
           href="/cart"
-          className="mb-8 inline-block font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]"
+          className="mb-8 inline-block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]"
         >
           {t("checkout.backToCart")}
         </Link>
 
-        <nav className="mb-10 flex flex-wrap gap-x-5 gap-y-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] sm:gap-x-6 sm:tracking-[0.25em]">
+        <nav className="mb-10 flex flex-wrap gap-x-5 gap-y-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] sm:gap-x-6 sm:tracking-[0.25em]">
           <StepLabel n={1} active={step >= 1} label={t("checkout.stepContact")} />
           <StepLabel n={2} active={step >= 2} label={t("checkout.stepShipping")} />
           <StepLabel n={3} active={step >= 3} label={t("checkout.stepPayment")} />
@@ -656,7 +656,7 @@ export function CheckoutFlow() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-4 w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
+              className="mt-4 w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
             >
               {t("checkout.saveAddress")}
             </button>
@@ -669,7 +669,7 @@ export function CheckoutFlow() {
             className={cn("space-y-4", step !== 2 && "hidden")}
             aria-hidden={step !== 2}
           >
-            <h2 className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            <h2 className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               {t("checkout.shippingMethod")}
             </h2>
             {shippingOptions.length === 0 ? (
@@ -706,7 +706,7 @@ export function CheckoutFlow() {
                             {shippingOptionLabel(opt)}
                           </span>
                         </span>
-                        <span className="ml-auto shrink-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.15em] text-[color:var(--color-brass)]">
+                        <span className="ml-auto shrink-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.15em] text-[color:var(--color-brass)]">
                           {t("checkout.shippingFree")}
                         </span>
                       </label>
@@ -717,7 +717,7 @@ export function CheckoutFlow() {
             )}
             {activePickupCarrier && savedPickups.length > 0 && (
               <div className="space-y-2 border border-[color:var(--color-brass)]/30 bg-[color:var(--color-ink-2)] p-4">
-                <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+                <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
                   {t("account.tabPickup")}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -726,7 +726,7 @@ export function CheckoutFlow() {
                       key={saved.id}
                       type="button"
                       onClick={() => applySavedPickup(saved)}
-                      className="rounded-[2px] border border-[color:var(--color-ink-3)] px-3 py-1.5 text-left text-xs text-[color:var(--color-bone-2)] transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-bone)]"
+                      className="rounded-[2px] border border-[color:var(--color-ink-3)] px-3 py-1.5 text-left text-[13px] text-[color:var(--color-bone-2)] transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-bone)]"
                     >
                       {saved.name}
                       <span className="block text-[color:var(--color-mute)]">
@@ -798,7 +798,7 @@ export function CheckoutFlow() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="w-full rounded-[2px] border border-[color:var(--color-ink-3)] py-4 sm:flex-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)]"
+                className="w-full rounded-[2px] border border-[color:var(--color-ink-3)] py-4 sm:flex-1 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone)]"
               >
                 ← {t("checkout.stepContact")}
               </button>
@@ -811,7 +811,7 @@ export function CheckoutFlow() {
                   (needsManualPickupAddress &&
                     (!manualPickupAddress.trim() || !form.city.trim()))
                 }
-                className="w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 sm:flex-[2] font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
+                className="w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 sm:flex-[2] font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
               >
                 {`${t("checkout.stepPayment")} →`}
               </button>
@@ -821,7 +821,7 @@ export function CheckoutFlow() {
 
         {step === 3 && (
           <form onSubmit={placeOrder} className="space-y-4">
-            <h2 className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            <h2 className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               {t("checkout.paymentMethod")}
             </h2>
             <p className="text-sm text-[color:var(--color-bone-2)]">
@@ -831,14 +831,14 @@ export function CheckoutFlow() {
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="w-full rounded-[2px] border border-[color:var(--color-ink-3)] py-4 sm:flex-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)]"
+                className="w-full rounded-[2px] border border-[color:var(--color-ink-3)] py-4 sm:flex-1 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone)]"
               >
                 ← {t("checkout.stepShipping")}
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 sm:flex-[2] font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
+                className="w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 sm:flex-[2] font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] disabled:opacity-60"
               >
                 {loading ? t("checkout.placing") : t("checkout.placeOrder")}
               </button>
@@ -868,7 +868,7 @@ export function CheckoutFlow() {
           >
             <label
               htmlFor="checkout-promo-code"
-              className="mb-2 block font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]"
+              className="mb-2 block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]"
             >
               {t("checkout.promoCode")}
             </label>
@@ -887,7 +887,7 @@ export function CheckoutFlow() {
               <button
                 type="submit"
                 disabled={updatingPromo || !promoCode.trim()}
-                className="rounded-[2px] border border-[color:var(--color-brass)] px-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-brass)] disabled:opacity-50"
+                className="rounded-[2px] border border-[color:var(--color-brass)] px-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-brass)] disabled:opacity-50"
               >
                 {updatingPromo ? "…" : t("checkout.promoApply")}
               </button>
@@ -905,7 +905,7 @@ export function CheckoutFlow() {
                 {cart.promotions.map((promotion) => (
                   <li
                     key={promotion.id}
-                    className="flex items-center justify-between gap-3 text-xs text-[color:var(--color-bone-2)]"
+                    className="flex items-center justify-between gap-3 text-[13px] text-[color:var(--color-bone-2)]"
                   >
                     <span>
                       {promotion.code || t("checkout.automaticDiscount")}
@@ -915,7 +915,7 @@ export function CheckoutFlow() {
                         type="button"
                         disabled={updatingPromo}
                         onClick={() => void removeAppliedPromo(promotion.code!)}
-                        className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)] disabled:opacity-50"
+                        className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)] disabled:opacity-50"
                       >
                         {t("checkout.promoRemove")}
                       </button>
@@ -925,7 +925,7 @@ export function CheckoutFlow() {
               </ul>
             ) : null}
           </form>
-          <dl className="mt-4 space-y-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+          <dl className="mt-4 space-y-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
             <div className="flex justify-between gap-4">
               <dt>{t("cart.subtotal")}</dt>
               <dd className="text-[color:var(--color-bone)]">
@@ -961,7 +961,7 @@ export function CheckoutFlow() {
               </dd>
             </div>
           </dl>
-          <div className="mt-4 flex justify-between border-t border-[color:var(--color-ink-3)] pt-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-bone)]">
+          <div className="mt-4 flex justify-between border-t border-[color:var(--color-ink-3)] pt-4 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-bone)]">
             <span>{t("cart.total")}</span>
             <CartMoney amount={cart?.total} currencyCode={currency} />
           </div>
@@ -1074,7 +1074,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+      <span className="mb-1 block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
         {label}
       </span>
       {children}

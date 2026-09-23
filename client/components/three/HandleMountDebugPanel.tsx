@@ -48,7 +48,7 @@ export function HandleMountDebugPanel({
   return (
     <div className="pointer-events-auto absolute bottom-16 left-4 z-20 w-[252px] max-h-[min(68%,560px)] overflow-y-auto rounded-sm border border-[color:var(--color-brass)]/45 bg-[color:var(--color-ink-2)]/95 p-3 font-[family-name:var(--font-mono)] text-[color:var(--color-bone-2)] shadow-lg backdrop-blur">
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]">
+        <span className="text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]">
           Mount debug
         </span>
         <button
@@ -63,7 +63,7 @@ export function HandleMountDebugPanel({
               },
             })
           }
-          className="text-[9px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)]"
+          className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)]"
         >
           Reset
         </button>
@@ -77,7 +77,7 @@ export function HandleMountDebugPanel({
               type="button"
               onClick={() => setSlot(id)}
               className={cn(
-                "rounded-[2px] border px-2 py-1 text-[9px] uppercase tracking-[0.18em]",
+                "rounded-[2px] border px-2 py-1 text-[10px] uppercase tracking-[0.18em]",
                 active === id
                   ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/15 text-[color:var(--color-brass)]"
                   : "border-[color:var(--color-ink-3)] text-[color:var(--color-mute)]"
@@ -118,7 +118,7 @@ export function HandleMountDebugPanel({
         onSlide={(n) => setPose({ ...pose, profileDeg: n })}
       />
 
-      <p className="mt-3 mb-1 text-[9px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+      <p className="mt-3 mb-1 text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
         Смещение мм · {pair ? (active === "left" ? "левая" : "правая") : "ручка"}
       </p>
       {(["x", "y", "z"] as const).map((axis) => (
@@ -139,13 +139,13 @@ export function HandleMountDebugPanel({
               right: poseFacingPartner(value.left),
             })
           }
-          className="mt-3 w-full rounded-[2px] border border-[color:var(--color-ink-3)] px-2 py-1.5 text-[9px] uppercase tracking-[0.16em] hover:border-[color:var(--color-brass)]/60"
+          className="mt-3 w-full rounded-[2px] border border-[color:var(--color-ink-3)] px-2 py-1.5 text-[10px] uppercase tracking-[0.16em] hover:border-[color:var(--color-brass)]/60"
         >
           Правая креплением к левой
         </button>
       )}
 
-      <label className="mt-2 flex items-center gap-2 text-[10px] uppercase tracking-[0.16em]">
+      <label className="mt-2 flex items-center gap-2 text-[11px] uppercase tracking-[0.16em]">
         <input
           type="checkbox"
           checked={value.showAxes}
@@ -158,7 +158,7 @@ export function HandleMountDebugPanel({
         type="button"
         onClick={copy}
         className={cn(
-          "mt-3 w-full rounded-[2px] border px-2 py-1.5 text-[9px] uppercase tracking-[0.2em] transition",
+          "mt-3 w-full rounded-[2px] border px-2 py-1.5 text-[10px] uppercase tracking-[0.2em] transition",
           copied
             ? "border-[color:var(--color-brass)] text-[color:var(--color-brass)]"
             : "border-[color:var(--color-ink-3)] hover:border-[color:var(--color-brass)]/60"
@@ -186,8 +186,8 @@ function AxisRow({
   return (
     <div className="mb-2">
       <div className="mb-0.5 flex items-baseline justify-between">
-        <span className="text-[10px] uppercase tracking-[0.16em]">{label}</span>
-        <span className="text-[9px] text-[color:var(--color-mute)]">
+        <span className="text-[11px] uppercase tracking-[0.16em]">{label}</span>
+        <span className="text-[10px] text-[color:var(--color-mute)]">
           {hint} {fmt(value)}°
         </span>
       </div>
@@ -223,7 +223,7 @@ function OffsetRow({
 }) {
   return (
     <div className="mb-1 flex items-center gap-1">
-      <span className="w-4 text-[10px] uppercase text-[color:var(--color-brass)]">{axis}</span>
+      <span className="w-4 text-[11px] uppercase text-[color:var(--color-brass)]">{axis}</span>
       <button type="button" className={stepClass} onClick={() => onChange(value - 1)}>
         −
       </button>
@@ -239,13 +239,13 @@ function OffsetRow({
       <button type="button" className={stepClass} onClick={() => onChange(value + 1)}>
         +
       </button>
-      <span className="w-8 text-right text-[9px] tabular-nums">{value}</span>
+      <span className="w-8 text-right text-[10px] tabular-nums">{value}</span>
     </div>
   );
 }
 
 const stepClass =
-  "shrink-0 rounded-[2px] border border-[color:var(--color-ink-3)] px-1.5 py-0.5 text-[9px] uppercase tracking-wider hover:border-[color:var(--color-brass)]/50";
+  "shrink-0 rounded-[2px] border border-[color:var(--color-ink-3)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider hover:border-[color:var(--color-brass)]/50";
 
 function sliderDeg(deg: number) {
   const wrapped = wrapDeg(deg);

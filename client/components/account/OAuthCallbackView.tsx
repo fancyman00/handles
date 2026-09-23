@@ -68,7 +68,7 @@ export function OAuthCallbackView({ provider }: { provider: string }) {
   return (
     <div className="space-y-4">
       {state === "pending" ? (
-        <p className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+        <p className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
           {t("account.loading")}
         </p>
       ) : (

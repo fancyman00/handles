@@ -86,7 +86,7 @@ export function EcoBadge({ className, variant = "chip", href = ECO_CERTIFICATE_A
       href={href}
       title={t("eco.badgeHint")}
       className={cn(
-        "group inline-flex items-center gap-2 rounded-full border border-[color:var(--color-eco)]/45 py-1.5 pl-1.5 pr-3.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-eco)] transition hover:border-[color:var(--color-eco)] hover:bg-[color:var(--color-eco)]/8",
+        "group inline-flex items-center gap-2 rounded-full border border-[color:var(--color-eco)]/45 py-1.5 pl-1.5 pr-3.5 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-eco)] transition hover:border-[color:var(--color-eco)] hover:bg-[color:var(--color-eco)]/8",
         className
       )}
     >

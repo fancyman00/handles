@@ -299,7 +299,7 @@ button:disabled {
 
 .kbd {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   padding: 3px 6px;
   border: 1px solid color-mix(in oklab, var(--color-ink) 18%, transparent);

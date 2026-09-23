@@ -26,7 +26,7 @@ export function SelectionSteps({ active, className }: Props) {
   return (
     <ol
       className={cn(
-        "flex flex-wrap items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em]",
+        "flex flex-wrap items-center gap-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.16em]",
         className
       )}
       aria-label={t("hero.coords")}

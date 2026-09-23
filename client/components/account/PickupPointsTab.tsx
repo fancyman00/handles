@@ -81,7 +81,7 @@ export function PickupPointsTab() {
   if (error) return <Notice tone="error">{error}</Notice>;
   if (!points) {
     return (
-      <p className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+      <p className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
         {t("account.loading")}
       </p>
     );
@@ -104,12 +104,12 @@ export function PickupPointsTab() {
             >
               <div className="min-w-0">
                 <p className="text-sm text-[color:var(--color-bone)]">
-                  <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-brass)]">
+                  <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-brass)]">
                     {p.carrier}
                   </span>{" "}
                   {p.name}
                 </p>
-                <p className="truncate text-xs text-[color:var(--color-mute)]">
+                <p className="truncate text-[13px] text-[color:var(--color-mute)]">
                   {[p.city, p.address].filter(Boolean).join(", ")}
                 </p>
               </div>

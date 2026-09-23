@@ -27,7 +27,7 @@ export function StudioCTASection({ handles }: Props) {
 
       <div className="relative mx-auto grid max-w-[1600px] grid-cols-1 gap-16 px-6 md:grid-cols-12 md:px-12">
         <div className="md:col-span-6">
-          <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+          <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
             <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
             {t("studioCTA.kicker")}
           </p>
@@ -53,20 +53,20 @@ export function StudioCTASection({ handles }: Props) {
           <div className="mt-10 flex flex-wrap gap-4">
             <Link
               href="/studio"
-              className="group inline-flex items-center gap-3 rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-transparent hover:text-[color:var(--color-brass)]"
+              className="group inline-flex items-center gap-3 rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-transparent hover:text-[color:var(--color-brass)]"
             >
               {t("studioCTA.open")}
               <span>↗</span>
             </Link>
             <Link
               href="/catalog"
-              className="group inline-flex items-center gap-3 rounded-[2px] border border-[color:var(--color-brass)]/40 px-6 py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone-2)] transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
+              className="group inline-flex items-center gap-3 rounded-[2px] border border-[color:var(--color-brass)]/40 px-6 py-4 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone-2)] transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
             >
               {t("studioCTA.browse")}
             </Link>
           </div>
 
-          <div className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-[color:var(--color-ink-3)] pt-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+          <div className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-[color:var(--color-ink-3)] pt-6 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
             <div>
               <span className="block text-[color:var(--color-bone)]">
                 {t("studioCTA.p1t")}
@@ -127,10 +127,10 @@ export function StudioCTASection({ handles }: Props) {
               ))}
             </svg>
 
-            <div className="pointer-events-none absolute left-4 top-4 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone)] backdrop-blur-sm">
+            <div className="pointer-events-none absolute left-4 top-4 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-bone)] backdrop-blur-sm">
               {t("studioCTA.hudTag")}
             </div>
-            <div className="pointer-events-none absolute bottom-4 right-4 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 text-right font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-4 right-4 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 text-right font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
               <div>{t("studioCTA.hudName")}</div>
               <div>{t("studioCTA.hudDim")}</div>
             </div>

@@ -11,7 +11,7 @@ export function AboutPage() {
     <div className="pt-28">
       <LocalizedDocumentTitle translationKey="pageTitle.about" />
       <section className="mx-auto max-w-[900px] px-6 pb-32 md:px-12">
-        <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+        <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
           <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
           {t("about.kicker")}
         </p>

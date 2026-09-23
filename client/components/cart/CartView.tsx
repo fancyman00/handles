@@ -29,7 +29,7 @@ export function CartView() {
 
   if (!ready) {
     return (
-      <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+      <p className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
         …
       </p>
     );
@@ -47,13 +47,13 @@ export function CartView() {
         <div className="mt-6 flex flex-wrap justify-center gap-4">
           <Link
             href="/catalog"
-            className="inline-block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
+            className="inline-block font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
           >
             {t("cart.emptyCta")}
           </Link>
           <Link
             href="/#profiles"
-            className="inline-block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)]"
+            className="inline-block font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)]"
           >
             {t("cart.emptyCompare")}
           </Link>
@@ -82,12 +82,12 @@ export function CartView() {
                 {item.product_title ?? item.title}
               </Link>
               {item.variant_title && (
-                <p className="mt-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+                <p className="mt-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
                   {item.variant_title}
                 </p>
               )}
               <div className="mt-4 flex flex-wrap items-center gap-4">
-                <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+                <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
                   <span>{t("cart.qty")}</span>
                   <div className="flex items-center rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)]">
                     <button
@@ -102,7 +102,7 @@ export function CartView() {
                       −
                     </button>
                     <span
-                      className="min-w-9 border-x border-[color:var(--color-ink-3)] px-2 text-center text-xs text-[color:var(--color-bone)]"
+                      className="min-w-9 border-x border-[color:var(--color-ink-3)] px-2 text-center text-[13px] text-[color:var(--color-bone)]"
                       aria-live="polite"
                     >
                       {item.quantity}
@@ -122,7 +122,7 @@ export function CartView() {
                   type="button"
                   disabled={loading}
                   onClick={() => removeLine(item.id)}
-                  className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)] transition hover:text-[color:var(--color-brass)]"
+                  className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-mute)] transition hover:text-[color:var(--color-brass)]"
                 >
                   {t("cart.remove")}
                 </button>
@@ -137,10 +137,10 @@ export function CartView() {
 
       <aside className="lg:col-span-5">
         <div className="sticky top-28 rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-6">
-          <h2 className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+          <h2 className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
             {t("cart.title")}
           </h2>
-          <dl className="mt-6 space-y-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em]">
+          <dl className="mt-6 space-y-3 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em]">
             <div className="flex justify-between text-[color:var(--color-bone-2)]">
               <dt>{t("cart.subtotal")}</dt>
               <dd>
@@ -179,14 +179,14 @@ export function CartView() {
           <Link
             href="/checkout"
             className={cn(
-              "mt-8 flex w-full items-center justify-center rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-brass-deep)]"
+              "mt-8 flex w-full items-center justify-center rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-4 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-brass-deep)]"
             )}
           >
             {t("cart.checkout")}
           </Link>
           <Link
             href="/catalog"
-            className="mt-4 block text-center font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]"
+            className="mt-4 block text-center font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]"
           >
             {t("cart.continue")}
           </Link>

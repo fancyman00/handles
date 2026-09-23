@@ -100,7 +100,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
     <div className="pt-28">
       {/* Breadcrumb */}
       <div className="mx-auto max-w-[1600px] px-6 pb-6 md:px-12">
-        <nav className="flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+        <nav className="flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
           <Link href="/catalog" className="hover:text-[color:var(--color-brass)]">
             {t("product.crumbCatalog")}
           </Link>
@@ -144,7 +144,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
 
             {/* The 3D hints only make sense while the 3D view is showing. */}
             {media === "3d" && (
-              <div className="absolute left-4 top-4 flex items-center gap-3 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone)] backdrop-blur-sm">
+              <div className="absolute left-4 top-4 flex items-center gap-3 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-bone)] backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-[color:var(--color-brass)] shadow-[0_0_12px_rgba(122,128,136,0.9)]" />
                 {t("product.live")}
               </div>
@@ -154,7 +154,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
               <button
                 type="button"
                 onClick={() => setMedia("3d")}
-                className={`h-12 min-w-12 rounded-[2px] border bg-[color:var(--color-ink)]/80 font-[family-name:var(--font-mono)] text-[9px] uppercase text-[color:var(--color-bone)] backdrop-blur ${media === "3d" ? "border-[color:var(--color-brass)]" : "border-[color:var(--color-ink-3)]"}`}
+                className={`h-12 min-w-12 rounded-[2px] border bg-[color:var(--color-ink)]/80 font-[family-name:var(--font-mono)] text-[10px] uppercase text-[color:var(--color-bone)] backdrop-blur ${media === "3d" ? "border-[color:var(--color-brass)]" : "border-[color:var(--color-ink-3)]"}`}
               >
                 3D
               </button>
@@ -178,14 +178,14 @@ export function ProductDetail({ handle, allHandles }: Props) {
                 <button
                   type="button"
                   onClick={() => setAutoRotate((a) => !a)}
-                  className="rounded-full border border-[color:var(--color-brass)]/40 bg-[color:var(--color-ink)]/60 px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
+                  className="rounded-full border border-[color:var(--color-brass)]/40 bg-[color:var(--color-ink)]/60 px-3 py-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
                 >
                   {autoRotate ? t("product.pause") : t("product.play")}
                 </button>
               )}
               <Link
                 href="/studio"
-                className="rounded-full border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-brass)]"
+                className="rounded-full border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-3 py-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-brass)]"
               >
                 {t("product.tryOn")}
               </Link>
@@ -197,7 +197,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
         <div className="md:col-span-5">
           <Reveal>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="flex items-center gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+              <p className="flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
                 <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
                 {t(profileLabelKey(handle))}
               </p>
@@ -210,10 +210,10 @@ export function ProductDetail({ handle, allHandles }: Props) {
                 length: String(centres),
               })}
             </h1>
-            <p className="mt-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+            <p className="mt-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
               {t(profileSpecKey(handle))}
             </p>
-            <p className="mt-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+            <p className="mt-3 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
               {t("product.subtitleTemplate", {
                 length: String(centres),
                 mounting: mountingLabel ?? "—",
@@ -232,7 +232,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
               <blockquote className="mt-6 border-l border-[color:var(--color-brass)] pl-4 font-[family-name:var(--font-editorial)] text-xl italic leading-snug text-[color:var(--color-bone-3)]">
                 &ldquo;{manifesto}&rdquo;
                 {handle.designer && handle.designer !== "—" ? (
-                  <footer className="mt-2 font-[family-name:var(--font-mono)] text-[10px] uppercase not-italic tracking-[0.25em] text-[color:var(--color-mute)]">
+                  <footer className="mt-2 font-[family-name:var(--font-mono)] text-[11px] uppercase not-italic tracking-[0.25em] text-[color:var(--color-mute)]">
                     — {handle.designer}
                     {handle.year ? `, ${handle.year}` : ""}
                   </footer>
@@ -249,7 +249,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
 
             {/* Length picker */}
             <div>
-              <div className="mb-3 flex items-center justify-between gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+              <div className="mb-3 flex items-center justify-between gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
                 <span>{t("product.sizeLength")}</span>
                 <span className="text-[color:var(--color-brass)]">
                   {centres} {t("common.mm")}
@@ -269,8 +269,8 @@ export function ProductDetail({ handle, allHandles }: Props) {
                           : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-2)] hover:border-[color:var(--color-brass)]/50"
                       }`}
                     >
-                      <span className="block text-[10px] tracking-[0.22em]">{c} мм</span>
-                      <span className="mt-0.5 block text-[9px] tracking-[0.08em] opacity-75">
+                      <span className="block text-[11px] tracking-[0.22em]">{c} мм</span>
+                      <span className="mt-0.5 block text-[10px] tracking-[0.08em] opacity-75">
                         {formatPrice(variant?.price ?? handle.price, variant?.currency ?? handle.currency)}
                       </span>
                     </button>
@@ -279,7 +279,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
               </div>
               {mountingLabel ? (
                 <p className="mt-3 font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)]">
-                  <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]">
+                  <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)]">
                     {t("product.mounting")}
                   </span>
                   <span className="mx-2 text-[color:var(--color-mute)]">·</span>
@@ -290,7 +290,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
 
             {/* Finish picker */}
             <div className="mt-6 border-t border-[color:var(--color-ink-3)] pt-6">
-              <div className="mb-4 flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em]">
+              <div className="mb-4 flex items-center justify-between font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em]">
                 <span className="text-[color:var(--color-mute)]">
                   {t("product.finish")}
                 </span>
@@ -346,7 +346,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
                               : swatchBackground,
                           }}
                         />
-                        <span className="mt-2 block text-center font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)]">
+                        <span className="mt-2 block text-center font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)]">
                           {t(`finishes.${opt.id}`)}
                         </span>
                       </span>
@@ -360,14 +360,14 @@ export function ProductDetail({ handle, allHandles }: Props) {
             <div className="mt-6 border-t border-[color:var(--color-ink-3)] pt-6">
               <div className="flex flex-wrap items-end gap-4">
                 <div className="flex-1">
-                  <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+                  <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
                     {t("product.perPiece")}
                   </p>
                   <div className="mt-1 flex items-baseline gap-2">
                     <p className="font-[family-name:var(--font-editorial)] text-4xl italic leading-none tracking-tight text-[color:var(--color-brass)]">
                       {formatPrice(unitPrice, unitCurrency)}
                     </p>
-                    <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+                    <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
                       {t("product.tax")}
                     </p>
                   </div>
@@ -377,7 +377,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
                   <button
                     type="button"
                     onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    className="px-3 py-2 font-[family-name:var(--font-mono)] text-xs text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
+                    className="px-3 py-2 font-[family-name:var(--font-mono)] text-[13px] text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
                     aria-label={t("product.decrease")}
                   >
                     –
@@ -388,7 +388,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
                   <button
                     type="button"
                     onClick={() => setQty((q) => q + 1)}
-                    className="px-3 py-2 font-[family-name:var(--font-mono)] text-xs text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
+                    className="px-3 py-2 font-[family-name:var(--font-mono)] text-[13px] text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)]"
                     aria-label={t("product.increase")}
                   >
                     +
@@ -407,13 +407,13 @@ export function ProductDetail({ handle, allHandles }: Props) {
 
           <Link
             href="/contacts#help"
-            className="mt-3 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)]"
+            className="mt-3 inline-flex font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)]"
           >
             {t("product.helpSize")} →
           </Link>
 
           {/* Specs */}
-          <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-[color:var(--color-ink-3)] pt-6 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em]">
+          <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-[color:var(--color-ink-3)] pt-6 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em]">
             <Spec label={t("product.length")} value={`${centres} ${t("common.mm")}`} />
             <Spec label={t("product.mounting")} value={mountingLabel ?? "—"} />
             <Spec label={t("product.width")} value={`${handle.dimensions.width} ${t("common.mm")}`} />
@@ -445,7 +445,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
             />
           </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] sm:grid-cols-3">
+          <div className="mt-8 grid grid-cols-2 gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] sm:grid-cols-3">
             <Perk icon="◎" label={t("product.perk1")} />
             <Perk icon="↺" label={t("product.perk2")} />
             <Perk icon="✦" label={t("product.perk3")} />
@@ -463,7 +463,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
 
           {handle.materials.length > 0 && handle.materials[0] !== "—" ? (
           <div className="mt-10 border-t border-[color:var(--color-ink-3)] pt-6">
-            <h3 className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            <h3 className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               {t("product.materials")}
             </h3>
             <ul className="mt-3 space-y-1">
@@ -492,7 +492,7 @@ export function ProductDetail({ handle, allHandles }: Props) {
             </h2>
             <Link
               href="/catalog"
-              className="hidden font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)] md:inline"
+              className="hidden font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)] md:inline"
             >
               {t("product.relAll")}
             </Link>

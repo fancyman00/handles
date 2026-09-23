@@ -73,7 +73,7 @@ export function SecurityTab() {
       <SignInMethods />
 
       <form onSubmit={submitPassword} className="space-y-4">
-        <h3 className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)]">
+        <h3 className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)]">
           {hasPassword ? t("account.changePassword") : t("account.setPassword")}
         </h3>
         {!hasPassword && (
@@ -106,12 +106,12 @@ export function SecurityTab() {
       </form>
 
       <form onSubmit={submitEmail} className="space-y-4">
-        <h3 className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)]">
+        <h3 className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)]">
           {t("account.changeEmail")}
         </h3>
         {emailMsg && <Notice tone={emailMsg.tone}>{emailMsg.text}</Notice>}
         {emailDevLink && (
-          <p className="break-all text-xs text-[color:var(--color-mute)]">
+          <p className="break-all text-[13px] text-[color:var(--color-mute)]">
             {t("account.verifyDevLink")}{" "}
             <a href={emailDevLink} className="text-[color:var(--color-brass)] underline">
               {emailDevLink}

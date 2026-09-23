@@ -23,13 +23,13 @@ export function Footer() {
           </p>
 
           <div className="mt-6 flex items-center gap-3">
-            <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+            <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
               —
             </span>
             <LocaleSwitcher />
           </div>
 
-          <dl className="mt-10 space-y-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+          <dl className="mt-10 space-y-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
             <div className="flex flex-wrap gap-x-2">
               <dt>{t("footer.legalNameLabel")}</dt>
               <dd className="text-[color:var(--color-bone-2)]">{t("footer.legalName")}</dd>
@@ -82,7 +82,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto flex max-w-[1600px] flex-col gap-3 border-t border-[color:var(--color-ink-3)] px-6 py-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)] md:flex-row md:items-end md:justify-between md:px-12">
+      <div className="relative z-10 mx-auto flex max-w-[1600px] flex-col gap-3 border-t border-[color:var(--color-ink-3)] px-6 py-6 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)] md:flex-row md:items-end md:justify-between md:px-12">
         <span>{t("footer.rights")}</span>
         <span className="text-[color:var(--color-bone-2)]">{t("footer.builtIn")}</span>
         <div className="flex flex-wrap gap-4">
@@ -120,7 +120,7 @@ function FooterCol({
 }) {
   return (
     <div>
-      <h4 className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-mute)]">
+      <h4 className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-mute)]">
         {title}
       </h4>
       <ul className="mt-4 space-y-3">

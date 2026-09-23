@@ -35,7 +35,7 @@ export function Cabinet() {
           <h1 className="font-[family-name:var(--font-editorial)] text-3xl italic text-[color:var(--color-bone)] md:text-4xl">
             {t("account.title")}
           </h1>
-          <p className="mt-1 font-[family-name:var(--font-mono)] text-[12px] tracking-[0.08em] text-[color:var(--color-mute)]">
+          <p className="mt-1 font-[family-name:var(--font-mono)] text-[13px] tracking-[0.08em] text-[color:var(--color-mute)]">
             {displayName}
           </p>
         </div>
@@ -53,7 +53,7 @@ export function Cabinet() {
             type="button"
             onClick={() => setTab(it.id)}
             className={
-              "rounded-[2px] px-4 py-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] transition " +
+              "rounded-[2px] px-4 py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] transition " +
               (tab === it.id
                 ? "bg-[color:var(--color-brass)]/15 text-[color:var(--color-brass)]"
                 : "text-[color:var(--color-mute)] hover:text-[color:var(--color-bone-2)]")

@@ -21,7 +21,7 @@ export function CheckoutAuth() {
 
   if (signedIn && customer) {
     return (
-      <div className="mb-6 rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-4 py-3 font-[family-name:var(--font-mono)] text-[12px] tracking-[0.06em] text-[color:var(--color-bone-2)]">
+      <div className="mb-6 rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-4 py-3 font-[family-name:var(--font-mono)] text-[13px] tracking-[0.06em] text-[color:var(--color-bone-2)]">
         {customer.email}
       </div>
     );
@@ -32,7 +32,7 @@ export function CheckoutAuth() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)]"
+        className="flex w-full items-center justify-between font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)]"
       >
         <span>{t("account.haveAccount")}</span>
         <span className="text-[color:var(--color-brass)]">

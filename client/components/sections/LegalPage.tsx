@@ -35,7 +35,7 @@ export function LegalPage({ kind }: { kind: Kind }) {
         <h1 className="font-[family-name:var(--font-editorial)] text-4xl leading-tight tracking-tight text-[color:var(--color-bone)] md:text-5xl">
           {t(TITLE_KEY[kind])}
         </h1>
-        <p className="mt-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-brass)]">
+        <p className="mt-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-brass)]">
           {t("legal.placeholderNote")}
         </p>
         <p className="mt-8 font-[family-name:var(--font-body)] text-lg leading-relaxed text-[color:var(--color-bone-2)]">

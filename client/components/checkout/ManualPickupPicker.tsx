@@ -46,7 +46,7 @@ export function ManualPickupPicker({
     <div className="space-y-4">
       <p className="text-sm text-[color:var(--color-mute)]">{labels.hint}</p>
       <label className="block">
-        <span className="mb-1 block font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+        <span className="mb-1 block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
           {labels.city}
         </span>
         <input
@@ -57,7 +57,7 @@ export function ManualPickupPicker({
         />
       </label>
       <label className="block">
-        <span className="mb-1 block font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+        <span className="mb-1 block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
           {labels.address}
         </span>
         <input
@@ -74,7 +74,7 @@ export function ManualPickupPicker({
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
-            "inline-flex min-h-[44px] items-center font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em]",
+            "inline-flex min-h-[44px] items-center font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em]",
             "text-[color:var(--color-brass)] underline-offset-4 hover:underline"
           )}
         >

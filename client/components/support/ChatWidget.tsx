@@ -179,7 +179,7 @@ export function ChatWidget() {
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-label={t("support.launcher")}
-        className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-5 py-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)] shadow-lg transition hover:text-white"
+        className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-5 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)] shadow-lg transition hover:text-white"
       >
         {t("support.launcher")}
         {unread ? (
@@ -196,14 +196,14 @@ export function ChatWidget() {
           className="fixed bottom-20 right-5 z-50 flex max-h-[70vh] w-[min(92vw,380px)] flex-col overflow-hidden rounded-lg border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] shadow-2xl"
         >
           <header className="flex items-center justify-between border-b border-[color:var(--color-ink-3)] px-4 py-3">
-            <h2 className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)]">
+            <h2 className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)]">
               {t("support.title")}
             </h2>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label={t("support.close")}
-              className="font-[family-name:var(--font-mono)] text-xs text-[color:var(--color-mute)] hover:text-white"
+              className="font-[family-name:var(--font-mono)] text-[13px] text-[color:var(--color-mute)] hover:text-white"
             >
               ✕
             </button>
@@ -229,7 +229,7 @@ export function ChatWidget() {
                   <p className="whitespace-pre-wrap font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)]">
                     {message.body}
                   </p>
-                  <p className="mt-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+                  <p className="mt-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
                     {message.author === "visitor"
                       ? t("support.you")
                       : t("support.seller")}
@@ -239,7 +239,7 @@ export function ChatWidget() {
             </ul>
 
             {messages.length && messages[messages.length - 1].author === "visitor" ? (
-              <p className="mt-3 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+              <p className="mt-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
                 {t("support.waiting")}
               </p>
             ) : null}
@@ -256,7 +256,7 @@ export function ChatWidget() {
                 <button
                   type="button"
                   onClick={startNew}
-                  className="self-start font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)] underline"
+                  className="self-start font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)] underline"
                 >
                   {t("support.newThread")}
                 </button>
@@ -285,7 +285,7 @@ export function ChatWidget() {
                       placeholder={t("support.namePlaceholder")}
                       className="rounded border border-[color:var(--color-ink-3)] bg-transparent px-3 py-2 font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone-2)] outline-none focus:border-[color:var(--color-bone-2)]"
                     />
-                    <p className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+                    <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
                       {t("support.emailHint")}
                     </p>
                   </>
@@ -315,7 +315,7 @@ export function ChatWidget() {
                 />
 
                 {error ? (
-                  <p className="font-[family-name:var(--font-body)] text-xs text-[color:var(--color-bone-2)]">
+                  <p className="font-[family-name:var(--font-body)] text-[13px] text-[color:var(--color-bone-2)]">
                     {error}
                   </p>
                 ) : null}
@@ -323,7 +323,7 @@ export function ChatWidget() {
                 <button
                   type="submit"
                   disabled={busy || !draft.trim() || (needsCaptcha && !captchaToken)}
-                  className="self-end rounded-full border border-[color:var(--color-ink-3)] px-5 py-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)] transition hover:text-white disabled:opacity-40"
+                  className="self-end rounded-full border border-[color:var(--color-ink-3)] px-5 py-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)] transition hover:text-white disabled:opacity-40"
                 >
                   {busy ? t("support.sending") : t("support.send")}
                 </button>

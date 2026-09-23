@@ -70,7 +70,7 @@ export function AuthPanel({ onDone }: { onDone?: () => void }) {
               setError(null);
             }}
             className={
-              "flex-1 rounded-[2px] border px-4 py-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] transition " +
+              "flex-1 rounded-[2px] border px-4 py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] transition " +
               (mode === m
                 ? "border-[color:var(--color-brass)] text-[color:var(--color-bone)]"
                 : "border-[color:var(--color-ink-3)] text-[color:var(--color-mute)] hover:text-[color:var(--color-bone-2)]")
@@ -156,7 +156,7 @@ export function AuthPanel({ onDone }: { onDone?: () => void }) {
         {mode === "signin" && (
           <Link
             href="/account/reset"
-            className="block text-right font-[family-name:var(--font-mono)] text-[11px] tracking-[0.08em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)]"
+            className="block text-right font-[family-name:var(--font-mono)] text-[12px] tracking-[0.08em] text-[color:var(--color-mute)] hover:text-[color:var(--color-brass)]"
           >
             {t("account.forgotPassword")}
           </Link>
@@ -169,7 +169,7 @@ export function AuthPanel({ onDone }: { onDone?: () => void }) {
 
       {(providerConfigured("yandex") || providerConfigured("vk")) && (
         <div className="space-y-2">
-          <p className="text-center font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+          <p className="text-center font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
             {t("account.orContinue")}
           </p>
           {providerConfigured("yandex") && (
