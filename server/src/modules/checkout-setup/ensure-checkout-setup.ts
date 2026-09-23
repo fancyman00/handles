@@ -12,6 +12,11 @@ import {
 } from "@medusajs/medusa/core-flows"
 
 const WAREHOUSE_NAME = "Handles Warehouse"
+const WAREHOUSE_ADDRESS = {
+  address_1: "ул. Менделеева, 100",
+  city: "Волгоград",
+  country_code: "ru",
+} as const
 const FULFILLMENT_SET_NAME = "Handles Russia Delivery"
 const ZONE_NAME = "Russia"
 
@@ -98,18 +103,18 @@ export async function ensureCheckoutSetup(container: MedusaContainer) {
         locations: [
           {
             name: WAREHOUSE_NAME,
-            address: {
-              address_1: "Склад Handles",
-              city: "Москва",
-              country_code: "ru",
-              postal_code: "101000",
-            },
+            address: WAREHOUSE_ADDRESS,
           },
         ],
       },
     })
     stockLocation = result[0]
     logger.info(`Checkout setup: created stock location ${stockLocation.id}`)
+  } else {
+    stockLocation = await stockLocationModule.updateStockLocations(stockLocation.id, {
+      address: WAREHOUSE_ADDRESS,
+    })
+    logger.info(`Checkout setup: updated warehouse address for ${stockLocation.id}`)
   }
 
   await updateStoresWorkflow(container).run({

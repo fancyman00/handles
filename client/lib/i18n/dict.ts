@@ -380,8 +380,7 @@ export const DICT: Record<Locale, Branch> = {
       innLabel: "INN / OGRNIP",
       inn: "INN 344110936403 · OGRNIP 324344300002115",
       addressLabel: "Address",
-      address:
-        "Republic of Dagestan, Derbent, Grafa Vorontsova st., 99 · Volgograd, Kosmonavtov st., 39, apt. 61",
+      address: "100 Mendeleeva st., Volgograd, Russia",
       rights: "© 2022–2026 Lonso. All rights reserved",
       builtIn: "Russian brand · produced to LONSO specification",
       siteTag: "LONSO",
@@ -556,6 +555,8 @@ export const DICT: Record<Locale, Branch> = {
       paymentPending:
         "Payment is not confirmed yet. Refresh in a minute or try paying again.",
       promoCode: "Promo code",
+      orderContents: "Order contents",
+      sku: "SKU",
       promoPlaceholder: "Enter code",
       promoApply: "Apply",
       promoRemove: "Remove",
@@ -1301,8 +1302,7 @@ export const DICT: Record<Locale, Branch> = {
       innLabel: "ИНН / ОГРНИП",
       inn: "ИНН 344110936403 · ОГРНИП 324344300002115",
       addressLabel: "Адрес",
-      address:
-        "Республика Дагестан, г. Дербент, ул. Графа Воронцова, 99 · г. Волгоград, ул. Космонавтов, 39, кв. 61",
+      address: "г. Волгоград, ул. Менделеева, 100",
       rights: "© 2022–2026 Lonso. Все права защищены",
       builtIn: "Российский бренд · производство по спецификации LONSO",
       siteTag: "LONSO",
@@ -1477,6 +1477,8 @@ export const DICT: Record<Locale, Branch> = {
       paymentPending:
         "Платёж ещё не подтверждён банком. Обновите страницу через минуту или повторите оплату.",
       promoCode: "Промокод",
+      orderContents: "Состав заказа",
+      sku: "Артикул",
       promoPlaceholder: "Введите код",
       promoApply: "Применить",
       promoRemove: "Убрать",

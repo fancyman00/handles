@@ -955,16 +955,36 @@ export function CheckoutFlow() {
 
       <aside className="lg:col-span-5">
         <div className="sticky top-28 rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-6">
-          <ul className="space-y-3 border-b border-[color:var(--color-ink-3)] pb-4">
+          <h2 className="mb-4 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]">
+            {t("checkout.orderContents")}
+          </h2>
+          <ul className="space-y-4 border-b border-[color:var(--color-ink-3)] pb-4">
             {cart?.items?.map((item) => (
               <li
                 key={item.id}
-                className="flex justify-between gap-4 font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone-2)]"
+                className="flex items-start justify-between gap-4 font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone-2)]"
               >
-                <span>
-                  {item.product_title ?? item.title} × {item.quantity}
+                <span className="min-w-0">
+                  <span className="block text-[color:var(--color-bone)]">
+                    {item.product_title ?? item.title}
+                  </span>
+                  {item.variant_title ? (
+                    <span className="mt-1 block text-xs text-[color:var(--color-mute)]">
+                      {item.variant_title}
+                    </span>
+                  ) : null}
+                  {item.variant?.sku ? (
+                    <span className="mt-1 block font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.14em] text-[color:var(--color-mute)]">
+                      {t("checkout.sku")}: {item.variant.sku}
+                    </span>
+                  ) : null}
+                  <span className="mt-1 block text-xs text-[color:var(--color-mute)]">
+                    {t("cart.qty")}: {item.quantity}
+                  </span>
                 </span>
-                <CartMoney amount={item.total} currencyCode={currency} />
+                <span className="shrink-0 text-[color:var(--color-bone)]">
+                  <CartMoney amount={item.total} currencyCode={currency} />
+                </span>
               </li>
             ))}
           </ul>
@@ -1086,7 +1106,9 @@ export function CheckoutFlow() {
 }
 
 function shippingOptionLabel(option: ShippingOptionRow) {
-  if (String(option.data?.id ?? "") === "manual-pickup") return "Самовывоз со склада";
+  if (String(option.data?.id ?? "") === "manual-pickup") {
+    return "Самовывоз — Волгоград, ул. Менделеева, 100";
+  }
   if (isCarrierPickup(option, "yandex")) return "Яндекс Доставка — ПВЗ";
   if (isCarrierPickup(option, "ozon")) return "Ozon — ПВЗ";
   if (isCarrierPickup(option, "wb")) return "Wildberries — ПВЗ";

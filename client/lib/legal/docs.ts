@@ -10,16 +10,14 @@ export const SELLER = {
   nameEn: "Sole proprietor Taras V. Zhayvoronok (IP)",
   inn: "344110936403",
   ogrnip: "324344300002115",
-  addressRu:
-    "Республика Дагестан, г. Дербент, ул. Графа Воронцова, 99; г. Волгоград, ул. Космонавтов, 39, кв. 61",
-  addressEn:
-    "Republic of Dagestan, Derbent, Grafa Vorontsova st., 99; Volgograd, Kosmonavtov st., 39, apt. 61",
+  addressRu: "г. Волгоград, ул. Менделеева, 100",
+  addressEn: "100 Mendeleeva st., Volgograd, Russia",
   phone: "+7 961 665 51 88",
   email: "hello@лонсо.рф",
   site: "лонсо.рф",
 };
 
-const UPDATED = "17.09.2026";
+const UPDATED = "23.09.2026";
 
 const ru: Record<LegalKind, LegalDoc> = {
   offer: {
