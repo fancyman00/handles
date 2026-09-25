@@ -48,7 +48,8 @@ ROBOKASSA_PASSWORD_2=
 # Password #3 is only required for refunds from the Medusa admin.
 ROBOKASSA_PASSWORD_3=
 ROBOKASSA_HASH_ALGORITHM=md5
-ROBOKASSA_TEST_MODE=true
+# Production compose fixes this to false; use working (not test) passwords here.
+ROBOKASSA_TEST_MODE=false
 # osn | usn_income | usn_income_outcome | esn | patent
 ROBOKASSA_SNO=usn_income
 # none | vat0 | vat10 | vat20 | vat110 | vat120

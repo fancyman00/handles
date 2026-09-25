@@ -76,10 +76,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (storedId) {
       try {
         const { cart: existing } = await retrieveCart(storedId);
-        if (existing?.id) {
+        if (existing?.id && !existing.completed_at) {
           setCart(existing);
           return existing;
         }
+        clearStoredCartId();
       } catch {
         clearStoredCartId();
       }

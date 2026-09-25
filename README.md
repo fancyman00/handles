@@ -202,7 +202,7 @@ Robokassa, Yandex Pay and Yandex Delivery modules auto-enable when their credent
 
 Для фискализации подключите онлайн-кассу в Робокассе. Состав `Receipt` собирается на сервере из корзины (`POST /store/carts/:id/robokassa-payment`), поэтому покупатель не может подменить позиции. Система налогообложения и НДС задаются через `ROBOKASSA_SNO` / `ROBOKASSA_VAT`; карта и СБП включаются в личном кабинете.
 
-Переменные: `ROBOKASSA_MERCHANT_LOGIN`, `ROBOKASSA_PASSWORD_1`, `ROBOKASSA_PASSWORD_2`, `ROBOKASSA_HASH_ALGORITHM` (`md5`, `sha256` или `sha512`), `ROBOKASSA_TEST_MODE`, а также параметры чека из `docker-env.example`. Для возвратов из Medusa сгенерируйте Password3 и задайте `ROBOKASSA_PASSWORD_3`; операция находится через `OpStateExt`, а возврат отправляется в Refund API с чеком возврата.
+Переменные: `ROBOKASSA_MERCHANT_LOGIN`, `ROBOKASSA_PASSWORD_1`, `ROBOKASSA_PASSWORD_2`, `ROBOKASSA_HASH_ALGORITHM` (`md5`, `sha256` или `sha512`), `ROBOKASSA_TEST_MODE`, а также параметры чека из `docker-env.example`. Production-compose жёстко задаёт `ROBOKASSA_TEST_MODE=false`, поэтому в production `.env` должны быть **рабочие**, а не тестовые Password #1/#2 из личного кабинета. Локальный override и интеграционные тесты по-прежнему используют `ROBOKASSA_TEST_MODE=true`. Для возвратов из Medusa сгенерируйте Password3 и задайте `ROBOKASSA_PASSWORD_3`; операция находится через `OpStateExt`, а возврат отправляется в Refund API с чеком возврата.
 
 В checkout покупатель выбирает «Картой онлайн» (по умолчанию) или «Оплата после подтверждения» (ручной провайдер). После возврата со страницы банка витрина несколько раз пробует завершить корзину; если покупатель не вернулся, заказ всё равно создаётся из callback-а.
 
