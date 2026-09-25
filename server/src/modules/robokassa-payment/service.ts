@@ -265,7 +265,7 @@ export default class RobokassaPaymentProviderService extends AbstractPaymentProv
     const response = await this.fetchJson(this.config.refundUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: createRefundToken(this.config.password3, payload),
+      body: JSON.stringify(createRefundToken(this.config.password3, payload)),
     })
     if (response.success !== true) {
       throw new Error(`Robokassa refund failed: ${stringValue(response.message) || "unknown error"}`)

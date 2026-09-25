@@ -84,6 +84,10 @@ describe("Robokassa payment reconciliation", () => {
         headers: { "Content-Type": "application/json" },
       })
     )
+    const request = fetchMock.mock.calls[0][1] as RequestInit
+    expect(JSON.parse(String(request.body))).toMatch(
+      /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/
+    )
   })
 
   it("authorizes a paid operation when ResultURL was not delivered", async () => {
