@@ -54,6 +54,7 @@ export type RobokassaSessionData = {
   robokassa_payment_url?: string
   robokassa_form_fields?: Record<string, string>
   robokassa_invoice_id?: string
+  robokassa_amount?: string
   robokassa_state?: "PENDING" | "COMPLETE" | "FAILED"
   robokassa_op_key?: string
   robokassa_receipt_items?: ReceiptItem[]
@@ -160,6 +161,7 @@ export default class RobokassaPaymentProviderService extends AbstractPaymentProv
       data: {
         ...data,
         robokassa_invoice_id: invId,
+        robokassa_amount: outSum,
         robokassa_payment_url: this.config.paymentUrl,
         robokassa_form_fields: fields,
         robokassa_receipt_items: receiptItems,
@@ -169,7 +171,47 @@ export default class RobokassaPaymentProviderService extends AbstractPaymentProv
   }
 
   async authorizePayment(input: AuthorizePaymentInput): Promise<AuthorizePaymentOutput> {
-    return { data: input.data, status: statusFromData(input.data) }
+    const currentStatus = statusFromData(input.data)
+    const data = (input.data ?? {}) as RobokassaSessionData
+    if (
+      currentStatus !== PaymentSessionStatus.PENDING ||
+      this.config.testMode ||
+      !data.robokassa_invoice_id
+    ) {
+      return { data: input.data, status: currentStatus }
+    }
+
+    // ResultURL is a server-to-server notification, but delivery can fail because
+    // of a stale cabinet URL or a transient network error. Reconcile with
+    // Robokassa before refusing an otherwise completed checkout.
+    try {
+      const operation = await this.retrieveOperation(data.robokassa_invoice_id)
+      const expectedAmount =
+        data.robokassa_amount ?? data.robokassa_form_fields?.OutSum
+      const expected = Number(expectedAmount)
+      const received = Number(operation.outSum)
+      if (
+        operation.resultCode === "0" &&
+        operation.stateCode === "100" &&
+        Number.isFinite(expected) &&
+        Number.isFinite(received) &&
+        received.toFixed(2) === expected.toFixed(2)
+      ) {
+        return {
+          status: PaymentSessionStatus.CAPTURED,
+          data: {
+            ...input.data,
+            robokassa_state: "COMPLETE",
+            robokassa_op_key: operation.opKey,
+          },
+        }
+      }
+    } catch {
+      // Keep the payment pending so a later ResultURL delivery or checkout
+      // retry can reconcile it without treating a network error as a decline.
+    }
+
+    return { data: input.data, status: currentStatus }
   }
 
   async getPaymentStatus(input: GetPaymentStatusInput): Promise<GetPaymentStatusOutput> {
@@ -264,8 +306,10 @@ export default class RobokassaPaymentProviderService extends AbstractPaymentProv
     )
     const xml = await this.fetchText(url.toString(), { method: "GET" })
     return {
-      stateCode: xmlElement(xml, "Code"),
-      opKey: xmlElement(xml, "OpKey"),
+      resultCode: xmlSectionElement(xml, "Result", "Code"),
+      stateCode: xmlSectionElement(xml, "State", "Code"),
+      outSum: xmlSectionElement(xml, "Info", "OutSum"),
+      opKey: xmlSectionElement(xml, "Info", "OpKey"),
       raw: xml,
     }
   }
@@ -310,6 +354,13 @@ function statusFromData(data: Record<string, unknown> | undefined): PaymentSessi
 function xmlElement(xml: string, name: string) {
   const match = xml.match(new RegExp(`<${name}(?:\\s[^>]*)?>([^<]*)</${name}>`, "i"))
   return match?.[1]?.trim() ?? ""
+}
+
+function xmlSectionElement(xml: string, section: string, name: string) {
+  const match = xml.match(
+    new RegExp(`<${section}(?:\\s[^>]*)?>([\\s\\S]*?)</${section}>`, "i")
+  )
+  return match ? xmlElement(match[1], name) : ""
 }
 
 function ensureTrailingSlash(value: string) {

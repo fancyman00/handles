@@ -5,7 +5,7 @@ import {
   paymentSignature,
   resultSignature,
 } from "../signature"
-import { isGenuineCallback } from "../service"
+import RobokassaPaymentProviderService, { isGenuineCallback } from "../service"
 
 const defaults = {
   sno: "usn_income",
@@ -40,6 +40,76 @@ describe("Robokassa signatures", () => {
     expect(JSON.parse(Buffer.from(header, "base64url").toString())).toEqual({ alg: "HS256", typ: "JWT" })
     expect(JSON.parse(Buffer.from(payload, "base64url").toString())).toEqual({ OpKey: "key", RefundSum: 10 })
     expect(signature).toMatch(/^[A-Za-z0-9_-]+$/)
+  })
+})
+
+describe("Robokassa payment reconciliation", () => {
+  const options = {
+    paymentUrl: "https://auth.robokassa.ru/Merchant/Index.aspx",
+    opStateUrl: "https://auth.robokassa.ru/Merchant/WebService/Service.asmx/OpStateExt",
+    refundUrl: "https://services.robokassa.ru/RefundService/Refund/Create",
+    merchantLogin: "merchant",
+    password1: "password-1",
+    password2: "password-2",
+    password3: "password-3",
+    hashAlgorithm: "md5" as const,
+    testMode: false,
+    storefrontUrl: "https://shop.example.com",
+    timeoutMs: 1000,
+    receipt: defaults,
+  }
+
+  afterEach(() => jest.restoreAllMocks())
+
+  it("authorizes a paid operation when ResultURL was not delivered", async () => {
+    jest.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
+      text: async () => `
+        <OperationStateResponse>
+          <Result><Code>0</Code></Result>
+          <State><Code>100</Code></State>
+          <Info><OutSum>205.000000</OutSum><OpKey>operation-key</OpKey></Info>
+        </OperationStateResponse>`,
+    } as Response)
+    const provider = new RobokassaPaymentProviderService({}, options)
+
+    const result = await provider.authorizePayment({
+      data: {
+        robokassa_invoice_id: "12345",
+        robokassa_amount: "205.00",
+        robokassa_state: "PENDING",
+      },
+    } as any)
+
+    expect(result.status).toBe("captured")
+    expect(result.data).toMatchObject({
+      robokassa_state: "COMPLETE",
+      robokassa_op_key: "operation-key",
+    })
+  })
+
+  it("does not authorize a paid operation with a different amount", async () => {
+    jest.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
+      text: async () => `
+        <OperationStateResponse>
+          <Result><Code>0</Code></Result>
+          <State><Code>100</Code></State>
+          <Info><OutSum>204.000000</OutSum><OpKey>operation-key</OpKey></Info>
+        </OperationStateResponse>`,
+    } as Response)
+    const provider = new RobokassaPaymentProviderService({}, options)
+
+    const result = await provider.authorizePayment({
+      data: {
+        robokassa_invoice_id: "12345",
+        robokassa_amount: "205.00",
+        robokassa_state: "PENDING",
+      },
+    } as any)
+
+    expect(result.status).toBe("pending")
+    expect(result.data).toMatchObject({ robokassa_state: "PENDING" })
   })
 })
 
