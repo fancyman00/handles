@@ -2,7 +2,7 @@ import type {
   AuthenticatedMedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework/http"
-import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { customerFacingDelivery } from "../../../../../modules/delivery-status/lib"
 
 const ORDER_LIST_FIELDS = [
@@ -15,13 +15,10 @@ const ORDER_LIST_FIELDS = [
   "created_at",
   "customer_id",
   "metadata",
-  "items.id",
-  "items.title",
-  "items.quantity",
+  "items.*",
   "shipping_address.city",
   "shipping_address.address_1",
-  "shipping_methods.name",
-  "shipping_methods.data",
+  "shipping_methods.*",
   "payment_collections.*",
   "fulfillment_status",
   "fulfillments.id",
@@ -33,10 +30,9 @@ const ORDER_LIST_FIELDS = [
 ]
 
 /**
- * Cabinet order list. Always scoped to the signed-in Customer. Until the email
- * is a Verified email, only Orders placed while signed in are shown — Guest
- * Orders that merely share the address stay hidden until verification attaches
- * them (#4).
+ * Cabinet order list. Always scoped to the signed-in Customer. Guest Orders
+ * that merely share the email stay hidden because they have no customer_id
+ * until email verification explicitly attaches them.
  */
 export async function GET(
   req: AuthenticatedMedusaRequest,
@@ -48,10 +44,6 @@ export async function GET(
   }
 
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-  const customerModule = req.scope.resolve(Modules.CUSTOMER)
-
-  const customer = await customerModule.retrieveCustomer(customerId)
-  const verified = Boolean(customer.metadata?.email_verified)
 
   const { data: orders } = await query.graph({
     entity: "order",
@@ -60,12 +52,8 @@ export async function GET(
     pagination: { order: { created_at: "DESC" } },
   })
 
-  const visible = verified
-    ? orders
-    : orders.filter((o: any) => o.metadata?.placed_signed_in)
-
   return res.json({
-    orders: visible.map((order: any) => ({
+    orders: orders.map((order: any) => ({
       ...order,
       delivery: customerFacingDelivery(order),
     })),

@@ -1,4 +1,5 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
+import { Modules } from "@medusajs/framework/utils"
 import { seedStoreContext, authHeaders, StoreContext } from "./helpers/bootstrap"
 import { seedCheckout, completeCart, CheckoutFixtures } from "./helpers/checkout"
 import { registerCustomer } from "./helpers/customer"
@@ -71,7 +72,7 @@ medusaIntegrationTestRunner({
         expect(byVariant[fx.variantId2]).toEqual(1)
       })
 
-      it("lists an Order placed while signed in with the card payload fields", async () => {
+      it("lists a linked Order without a placement marker with the card payload fields", async () => {
         const customer = await registerCustomer(api, ctx)
 
         const placed = await completeCart(api, ctx, fx, {
@@ -81,10 +82,16 @@ medusaIntegrationTestRunner({
         expect(placed.type).toEqual("order")
         const orderId = placed.order.id
 
-        const list = await api.get(
-          "/store/orders?fields=id,display_id,status,total,currency_code,created_at,email,*items,*shipping_address",
-          { headers: authHeaders(ctx, customer.token) }
-        )
+        // A bank callback or recovery can complete the already-owned cart
+        // without carrying this optional storefront marker onto the Order.
+        const orderModule = getContainer().resolve(Modules.ORDER)
+        await orderModule.updateOrders(orderId, {
+          metadata: { placed_signed_in: false },
+        })
+
+        const list = await api.get("/store/customers/me/orders", {
+          headers: authHeaders(ctx, customer.token),
+        })
         expect(list.status).toEqual(200)
         const found = list.data.orders.find((o: any) => o.id === orderId)
         expect(found).toBeTruthy()
