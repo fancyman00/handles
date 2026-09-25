@@ -13,6 +13,25 @@ type OrderLine = {
   total: number
 }
 
+export const ORDER_EMAIL_FIELDS = [
+  "id",
+  "display_id",
+  "email",
+  "currency_code",
+  "total",
+  // Medusa derives line and order totals from the full item/method projection.
+  // Selecting only `items.total` makes the computed values silently resolve to 0.
+  "items.*",
+  "shipping_methods.*",
+  "shipping_address.first_name",
+  "shipping_address.last_name",
+  "shipping_address.phone",
+  "shipping_address.address_1",
+  "shipping_address.city",
+  "shipping_address.postal_code",
+  "payment_collections.status",
+]
+
 /** "ул. Ленина 1, Волгоград, 400001" — blank parts dropped. */
 function formatAddress(address: any): string {
   if (!address) return ""
@@ -36,27 +55,7 @@ export default async function orderPlacedHandler({
 
   const { data } = await query.graph({
     entity: "order",
-    fields: [
-      "id",
-      "display_id",
-      "email",
-      "currency_code",
-      "total",
-      "items.title",
-      "items.subtitle",
-      "items.variant_title",
-      "items.quantity",
-      "items.total",
-      "shipping_methods.name",
-      "shipping_methods.amount",
-      "shipping_address.first_name",
-      "shipping_address.last_name",
-      "shipping_address.phone",
-      "shipping_address.address_1",
-      "shipping_address.city",
-      "shipping_address.postal_code",
-      "payment_collections.status",
-    ],
+    fields: ORDER_EMAIL_FIELDS,
     filters: { id: event.data.id },
   })
 
@@ -67,37 +66,7 @@ export default async function orderPlacedHandler({
   }
   const base =
     process.env.STOREFRONT_URL?.replace(/\/$/, "") || "http://localhost:3000"
-  const shippingMethod = order.shipping_methods?.[0]
-  const address = formatAddress(order.shipping_address)
-  // A card payment is captured before the cart completes, so at this point a
-  // "completed" collection means the money is already in.
-  const paid = (order.payment_collections ?? []).some(
-    (collection: any) => collection?.status === "completed"
-  )
-
-  const payload = {
-    displayId: String(order.display_id ?? order.id.slice(-8)),
-    currency: order.currency_code ?? "RUB",
-    total: Number(order.total ?? 0),
-    lines: (order.items ?? []).map(
-      (item: any): OrderLine => ({
-        title: item.title,
-        subtitle: item.variant_title ?? item.subtitle ?? undefined,
-        quantity: Number(item.quantity ?? 1),
-        total: Number(item.total ?? 0),
-      })
-    ),
-    shipping: shippingMethod
-      ? {
-          label: shippingMethod.name,
-          amount:
-            shippingMethod.amount == null ? null : Number(shippingMethod.amount),
-        }
-      : null,
-    address: address ? `Доставка: ${address}` : "",
-    link: `${base}/order/${order.id}`,
-    paid,
-  }
+  const payload = buildOrderEmailPayload(order, base)
 
   if (!order.email) {
     logger.warn(`order.placed: order ${order.id} has no e-mail, no receipt sent`)
@@ -130,6 +99,40 @@ export default async function orderPlacedHandler({
         .join(" · "),
     },
   })
+}
+
+export function buildOrderEmailPayload(order: any, storefrontUrl: string) {
+  const shippingMethod = order.shipping_methods?.[0]
+  const address = formatAddress(order.shipping_address)
+  // A card payment is captured before the cart completes, so at this point a
+  // "completed" collection means the money is already in.
+  const paid = (order.payment_collections ?? []).some(
+    (collection: any) => collection?.status === "completed"
+  )
+
+  return {
+    displayId: String(order.display_id ?? order.id.slice(-8)),
+    currency: order.currency_code ?? "RUB",
+    total: Number(order.total ?? 0),
+    lines: (order.items ?? []).map(
+      (item: any): OrderLine => ({
+        title: item.title,
+        subtitle: item.variant_title ?? item.subtitle ?? undefined,
+        quantity: Number(item.quantity ?? 1),
+        total: Number(item.total ?? 0),
+      })
+    ),
+    shipping: shippingMethod
+      ? {
+          label: shippingMethod.name,
+          amount:
+            shippingMethod.amount == null ? null : Number(shippingMethod.amount),
+        }
+      : null,
+    address: address ? `Доставка: ${address}` : "",
+    link: `${storefrontUrl}/order/${order.id}`,
+    paid,
+  }
 }
 
 export const config: SubscriberConfig = {

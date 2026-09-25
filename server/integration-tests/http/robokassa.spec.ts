@@ -2,6 +2,11 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { seedStoreContext, StoreContext } from "./helpers/bootstrap"
 import { seedCheckout, CheckoutFixtures } from "./helpers/checkout"
 import { paymentSignature, resultSignature } from "../../src/modules/robokassa-payment/signature"
+import {
+  buildOrderEmailPayload,
+  ORDER_EMAIL_FIELDS,
+} from "../../src/subscribers/order-placed"
+import { renderTemplate } from "../../src/modules/smtp-notification/templates"
 
 jest.setTimeout(120000)
 
@@ -127,6 +132,24 @@ medusaIntegrationTestRunner({
       const completed = await api.post(`/store/carts/${cartId}/complete`, {}, { headers: ctx.headers })
       expect(completed.data.type).toEqual("order")
       expect(completed.data.order.email).toEqual("buyer@example.com")
+
+      const query = getContainer().resolve("query")
+      const { data: emailOrders } = await query.graph({
+        entity: "order",
+        fields: ORDER_EMAIL_FIELDS,
+        filters: { id: completed.data.order.id },
+      })
+      const emailPayload = buildOrderEmailPayload(
+        emailOrders[0],
+        "https://shop.example.com"
+      )
+      const rendered = renderTemplate("order-confirmation", emailPayload)
+      expect(emailPayload.total).toEqual(13000)
+      expect(emailPayload.lines.map((line) => line.total).sort((a, b) => a - b)).toEqual([
+        3000,
+        10000,
+      ])
+      expect(rendered.text).toContain("Итого: 13 000 ₽")
 
       const paymentModule = getContainer().resolve("payment")
       const session = await paymentModule.retrievePaymentSession(data.payment_session_id, {
