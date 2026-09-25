@@ -264,7 +264,7 @@ export default class RobokassaPaymentProviderService extends AbstractPaymentProv
     if (receiptItems.length) payload.InvoiceItems = refundInvoiceItems(receiptItems)
     const response = await this.fetchJson(this.config.refundUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/jwt" },
+      headers: { "Content-Type": "application/json" },
       body: createRefundToken(this.config.password3, payload),
     })
     if (response.success !== true) {

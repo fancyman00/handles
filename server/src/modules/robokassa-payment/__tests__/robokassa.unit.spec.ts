@@ -61,6 +61,31 @@ describe("Robokassa payment reconciliation", () => {
 
   afterEach(() => jest.restoreAllMocks())
 
+  it("sends Refund API JWT with the JSON media type accepted by Robokassa", async () => {
+    const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
+      text: async () => JSON.stringify({ success: true, requestId: "refund-request" }),
+    } as Response)
+    const provider = new RobokassaPaymentProviderService({}, options)
+
+    await provider.refundPayment({
+      amount: 205,
+      data: {
+        robokassa_invoice_id: "12345",
+        robokassa_op_key: "operation-key",
+        items: [{ title: "Ручка", quantity: 1, total: 205 }],
+      },
+    } as any)
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      options.refundUrl,
+      expect.objectContaining({
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      })
+    )
+  })
+
   it("authorizes a paid operation when ResultURL was not delivered", async () => {
     jest.spyOn(global, "fetch").mockResolvedValue({
       ok: true,
