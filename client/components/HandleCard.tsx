@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Handle } from "@/lib/handles";
 import {
   getFinish,
+  isPremiumFinish,
   profileLabelKey,
   profileSpecKey,
   quotePriceForHandle,
@@ -69,8 +70,12 @@ export function HandleCard({ handle, index = 0, large = false, lengthMm = null }
           }}
         >
           <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
-            <span className="text-[color:var(--color-brass)]">{t("common.premium")}</span>
-            <span aria-hidden>·</span>
+            {isPremiumFinish(handle.finish) ? (
+              <>
+                <span className="text-[color:var(--color-brass)]">{t("common.premium")}</span>
+                <span aria-hidden>·</span>
+              </>
+            ) : null}
             {t(profileLabelKey(handle))}
           </div>
 

@@ -56,9 +56,16 @@ export function isCatalogFinishId(id: string): id is CatalogFinishId {
   return (CATALOG_FINISH_IDS as readonly string[]).includes(id);
 }
 
+/** The powder-coated premium series; the brushed finishes are the standard range. */
+export const PREMIUM_FINISH_IDS: readonly CatalogFinishId[] = ["matte-black-premium", "matte-white"];
+
+export function isPremiumFinish(id: string): boolean {
+  return (PREMIUM_FINISH_IDS as readonly string[]).includes(id);
+}
+
 const COATING_MATERIAL = /порошк|покрыти|анодир|powder|coat|anodi/i;
 
-/** Coating depends on the finish (only the premium matte black and white are powder-coated), so product-level coating entries are replaced by the finish's own. */
+/** Coating depends on the finish (only the premium series is powder-coated), so product-level coating entries are replaced by the finish's own. */
 export function materialsForFinish(
   materials: string[],
   finishId: Finish["id"],
