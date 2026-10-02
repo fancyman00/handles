@@ -33,19 +33,7 @@ const SHAPES = [
   ["carved-nub", "Фигурная кнопка"],
 ] as const
 
-const FINISHES = [
-  "matte-black",
-  "matte-black-premium",
-  "matte-white",
-  "matte-gold",
-  "brushed-silver",
-  "brass",
-  "bronze",
-  "copper",
-  "oxide",
-  "rust",
-  "bone",
-] as const
+const FINISHES = DEFAULT_HANDLES_COLORS
 
 type DetailsForm = {
   title: string
@@ -478,7 +466,7 @@ const ProductHandlesCatalogWidget = ({
         </Field>
         <Field label="Основное покрытие">
           <select className="bg-ui-bg-field border-ui-border-base h-8 w-full rounded-md border px-2 text-sm" value={details.finish} onChange={(event) => updateDetail("finish", event.target.value)}>
-            {FINISHES.map((value) => <option key={value} value={value}>{value}</option>)}
+            {FINISHES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
           </select>
         </Field>
         <Field label="Коллекция"><Input value={details.collection} onChange={(event) => updateDetail("collection", event.target.value)} /></Field>

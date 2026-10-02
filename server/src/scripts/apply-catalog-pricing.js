@@ -20,9 +20,9 @@ const { ContainerRegistrationKeys } = require("@medusajs/framework/utils")
 const COLOR_LABELS = {
   "matte-gold": "Золото брашированное",
   "matte-black": "Чёрный брашированный",
-  "brushed-silver": "Хром",
-  "matte-white": "Белый",
-  "matte-black-premium": "Чёрный шагрень",
+  "brushed-silver": "Хром брашированный",
+  "matte-white": "Белый матовый",
+  "matte-black-premium": "Чёрный матовый",
 }
 
 const COLOR_ORDER = [

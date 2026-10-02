@@ -3,6 +3,8 @@ import type { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import {
   DEFAULT_COLOR_SIZE_PRICES_RUB,
+  DEFAULT_HANDLES_COLORS,
+  HANDLES_COLOR_LABELS,
   DEFAULT_HANDLES_SIZES_MM,
   type HandlesColorDef,
 } from "../modules/handles-catalog/constants"
@@ -13,21 +15,9 @@ import {
 } from "../modules/handles-catalog/parse-config"
 import { syncProductVariants } from "../modules/handles-catalog/sync-product-variants"
 
-const COLOR_LABELS: Record<string, string> = {
-  "matte-gold": "Золото брашированное",
-  "matte-black": "Чёрный брашированный",
-  "brushed-silver": "Хром",
-  "matte-white": "Белый",
-  "matte-black-premium": "Чёрный шагрень",
-}
+const COLOR_LABELS = HANDLES_COLOR_LABELS
 
-const COLOR_ORDER = [
-  "matte-gold",
-  "matte-black",
-  "brushed-silver",
-  "matte-white",
-  "matte-black-premium",
-] as const
+const COLOR_ORDER = DEFAULT_HANDLES_COLORS.map((color) => color.id)
 
 function rewriteAssetUrl(url: string | undefined): string | undefined {
   if (!url) return undefined

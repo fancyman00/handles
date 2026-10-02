@@ -427,9 +427,7 @@ export function mapStoreProductToHandle(
     edition: metaString(md, "handles_edition") ?? null,
     madeIn: madeIn && madeIn !== "—" ? madeIn : null,
     leadDays: Number(metaString(md, "handles_lead_days")) || 1,
-    materials: materials.length
-      ? materials
-      : ["Алюминиевый профиль", "Порошковое покрытие"],
+    materials: materials.length ? materials : ["Алюминиевый профиль"],
     tags,
     feature: parseBool(metaString(md, "handles_feature")),
     medusaProductId: product.id,

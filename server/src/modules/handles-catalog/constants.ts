@@ -11,11 +11,18 @@ export type HandlesColorDef = {
   modelUrl?: string
 }
 
+/** Storefront catalogue finishes; ids match the storefront's CATALOG_FINISH_IDS. Matte black and white are the powder-coated premium series. */
 export const DEFAULT_HANDLES_COLORS: HandlesColorDef[] = [
-  { id: "brass", label: "Brass" },
-  { id: "bronze", label: "Bronze" },
-  { id: "copper", label: "Copper" },
+  { id: "matte-gold", label: "Золото брашированное" },
+  { id: "matte-black", label: "Чёрный брашированный" },
+  { id: "brushed-silver", label: "Хром брашированный" },
+  { id: "matte-white", label: "Белый матовый" },
+  { id: "matte-black-premium", label: "Чёрный матовый" },
 ]
+
+export const HANDLES_COLOR_LABELS: Record<string, string> = Object.fromEntries(
+  DEFAULT_HANDLES_COLORS.map((color) => [color.id, color.label])
+)
 
 /** Overall handle lengths (mm) offered as Size option values. */
 export const DEFAULT_HANDLES_SIZES_MM = [

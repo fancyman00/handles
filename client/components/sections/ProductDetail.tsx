@@ -10,6 +10,7 @@ import {
   centresForHandle,
   colorsForHandle,
   getFinish,
+  materialsForFinish,
   pickVariantForHandle,
   profileLabelKey,
   profileSpecKey,
@@ -63,6 +64,10 @@ export function ProductDetail({ handle, allHandles }: Props) {
   const [qty, setQty] = useState(1);
 
   const finish = useMemo(() => getFinish(finishId), [finishId]);
+  const materials = useMemo(
+    () => materialsForFinish(handle.materials, finishId, t),
+    [handle.materials, finishId, t]
+  );
 
   const current = useMemo(
     () => ({
@@ -461,13 +466,13 @@ export function ProductDetail({ handle, allHandles }: Props) {
             </Link>
           </div>
 
-          {handle.materials.length > 0 && handle.materials[0] !== "—" ? (
+          {materials.length > 0 ? (
           <div className="mt-10 border-t border-[color:var(--color-ink-3)] pt-6">
             <h3 className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               {t("product.materials")}
             </h3>
             <ul className="mt-3 space-y-1">
-              {handle.materials.map((m, i) => (
+              {materials.map((m, i) => (
                 <li
                   key={i}
                   className="flex items-center gap-3 font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone-2)]"

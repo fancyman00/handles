@@ -2,24 +2,16 @@
 import type { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { updateProductsWorkflow } from "@medusajs/medusa/core-flows"
-import type { HandlesColorDef } from "../modules/handles-catalog/constants"
+import {
+  DEFAULT_HANDLES_COLORS,
+  HANDLES_COLOR_LABELS,
+  type HandlesColorDef,
+} from "../modules/handles-catalog/constants"
 import { serializeColors } from "../modules/handles-catalog/parse-config"
 
-const COLOR_LABELS = {
-  "matte-gold": "Золото брашированное",
-  "matte-black": "Чёрный брашированный",
-  "brushed-silver": "Хром",
-  "matte-white": "Белый",
-  "matte-black-premium": "Чёрный шагрень",
-}
+const COLOR_LABELS = HANDLES_COLOR_LABELS
 
-const COLOR_ORDER = [
-  "matte-gold",
-  "matte-black",
-  "brushed-silver",
-  "matte-white",
-  "matte-black-premium",
-]
+const COLOR_ORDER = DEFAULT_HANDLES_COLORS.map((color) => color.id)
 
 const PROFILE_BY_HANDLE = {
   handles: { prefix: "ruchka", shape: "arc-bow" },

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 import {
   colorsForHandle,
   getFinish,
+  materialsForFinish,
   translateCollection,
   type Finish,
   type Handle,
@@ -29,7 +30,6 @@ export function FinishLibrary({ handles }: Props) {
   const entries = useMemo<FinishEntry[]>(() => {
     const mapped = new Map<string, FinishEntry>();
     for (const handle of handles) {
-      const materials = handle.materials.filter((item) => item && item !== "—");
       for (const color of colorsForHandle(handle)) {
         if (mapped.has(color.id)) continue;
         const finish = getFinish(color.id);
@@ -38,7 +38,7 @@ export function FinishLibrary({ handles }: Props) {
           label: color.label || t(`finishes.${color.id}`),
           hex: finish.hex,
           textureUrl: color.textureUrl,
-          materials,
+          materials: materialsForFinish(handle.materials, color.id, t),
           collection: handle.collection,
           handleName: handle.name,
         });

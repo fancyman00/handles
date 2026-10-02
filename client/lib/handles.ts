@@ -22,7 +22,7 @@ export type CatalogFinishId = (typeof CATALOG_FINISH_IDS)[number];
 export const FINISHES: Finish[] = [
   {
     id: "matte-black-premium",
-    label: "Black shagreen",
+    label: "Black matte",
     hex: "#101113",
     metalness: 0.04,
     roughness: 0.62,
@@ -31,7 +31,7 @@ export const FINISHES: Finish[] = [
   { id: "matte-gold", label: "Brushed gold", hex: "#c89b48", metalness: 0.9, roughness: 0.4 },
   {
     id: "brushed-silver",
-    label: "Brushed silver / chrome",
+    label: "Brushed chrome",
     hex: "#b8bec2",
     metalness: 0.96,
     roughness: 0.4,
@@ -54,6 +54,18 @@ export const FINISHES: Finish[] = [
 
 export function isCatalogFinishId(id: string): id is CatalogFinishId {
   return (CATALOG_FINISH_IDS as readonly string[]).includes(id);
+}
+
+const COATING_MATERIAL = /порошк|покрыти|анодир|powder|coat|anodi/i;
+
+/** Coating depends on the finish (only the premium matte black and white are powder-coated), so product-level coating entries are replaced by the finish's own. */
+export function materialsForFinish(
+  materials: string[],
+  finishId: Finish["id"],
+  t: (key: string) => string
+): string[] {
+  const base = materials.filter((m) => m && m !== "—" && !COATING_MATERIAL.test(m));
+  return isCatalogFinishId(finishId) ? [...base, t(`finishes.${finishId}Coating`)] : base;
 }
 
 export type HandleShape =
