@@ -3,7 +3,11 @@ import type {
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
-import { addToCartWorkflow } from "@medusajs/medusa/core-flows"
+import {
+  addToCartWorkflow,
+  refreshCartItemsWorkflow,
+} from "@medusajs/medusa/core-flows"
+import { syncCustomerLoyalty } from "../../../../../modules/loyalty/lib"
 
 /**
  * Transfer this (guest) cart to the signed-in Customer and fold in any other
@@ -79,6 +83,22 @@ export async function POST(
   if (sourceIds.length) {
     await cartModule.deleteCarts(sourceIds)
   }
+
+  // The cart now belongs to a Customer, so their loyalty discount applies.
+  // Claiming went straight through the cart module, which recomputes nothing;
+  // re-run promotions with the Customer's groups, keeping the typed codes.
+  await syncCustomerLoyalty(req.scope, customerId)
+  const { data: promoRows } = await query.graph({
+    entity: "cart",
+    fields: ["promotions.code", "promotions.is_automatic"],
+    filters: { id: cartId },
+  })
+  const typedCodes = ((promoRows?.[0] as any)?.promotions ?? [])
+    .filter((promotion: any) => promotion?.code && !promotion.is_automatic)
+    .map((promotion: any) => promotion.code as string)
+  await refreshCartItemsWorkflow(req.scope).run({
+    input: { cart_id: cartId, promo_codes: typedCodes, force_refresh: true },
+  })
 
   const { data: merged } = await query.graph({
     entity: "cart",

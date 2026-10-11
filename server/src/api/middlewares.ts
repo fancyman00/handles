@@ -36,6 +36,11 @@ export default defineMiddlewares({
       middlewares: [authenticate("customer", ["bearer", "session"])],
     },
     {
+      matcher: "/store/customers/me/loyalty",
+      methods: ["GET"],
+      middlewares: [authenticate("customer", ["bearer", "session"])],
+    },
+    {
       matcher: "/store/customers/me/saved-pickup-points",
       methods: ["GET", "POST"],
       middlewares: [authenticate("customer", ["bearer", "session"])],

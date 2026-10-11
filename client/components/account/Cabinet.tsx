@@ -8,6 +8,7 @@ import { OrdersTab } from "./OrdersTab";
 import { PickupPointsTab } from "./PickupPointsTab";
 import { SecurityTab } from "./SecurityTab";
 import { VerifyEmailBanner } from "./VerifyEmailBanner";
+import { LoyaltyCard } from "./LoyaltyCard";
 import { ghostButtonClass } from "./ui";
 
 type TabId = "profile" | "orders" | "pickup" | "security";
@@ -45,6 +46,8 @@ export function Cabinet() {
       </div>
 
       <VerifyEmailBanner />
+
+      <LoyaltyCard />
 
       <div className="flex flex-wrap gap-2 border-b border-[color:var(--color-ink-3)] pb-3">
         {tabs.map((it) => (

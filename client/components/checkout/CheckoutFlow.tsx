@@ -23,6 +23,7 @@ import {
 import { ManualPickupPicker } from "@/components/checkout/ManualPickupPicker";
 import { cn } from "@/lib/utils";
 import { formatRuPhoneInput, parseRuPhone } from "@/lib/ru-phone";
+import { loyaltyPercentOf } from "@/lib/account/loyalty";
 
 const LAST_ORDER_KEY = "handles_last_order";
 
@@ -1034,7 +1035,11 @@ export function CheckoutFlow() {
                     className="flex items-center justify-between gap-3 text-[13px] text-[color:var(--color-bone-2)]"
                   >
                     <span>
-                      {promotion.code || t("checkout.automaticDiscount")}
+                      {loyaltyPercentOf(promotion.code) != null
+                        ? t("checkout.loyaltyDiscount", {
+                            percent: String(loyaltyPercentOf(promotion.code)),
+                          })
+                        : promotion.code || t("checkout.automaticDiscount")}
                     </span>
                     {promotion.code && !promotion.is_automatic ? (
                       <button

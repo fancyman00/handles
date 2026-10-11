@@ -5,6 +5,7 @@ import {
 } from "@medusajs/framework/utils"
 import crypto from "crypto"
 import { CUSTOMER_VERIFICATION_MODULE } from "."
+import { syncCustomerLoyalty } from "../loyalty/lib"
 
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 // 24h
 
@@ -137,6 +138,8 @@ export async function attachGuestOrders(
     })
     attached += 1
   }
+  // Paid Guest Orders count toward the loyalty ladder from now on.
+  if (attached) await syncCustomerLoyalty(container, input.customerId)
   return attached
 }
 

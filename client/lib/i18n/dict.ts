@@ -76,6 +76,17 @@ export const DICT: Record<Locale, Branch> = {
       loading: "Loading…",
       emailReadonly: "Email is managed under Security.",
       // Orders (#3)
+      // Loyalty ladder
+      loyaltyTitle: "Loyalty discount",
+      loyaltyCurrent: "−{percent}% on every order",
+      loyaltyNone: "No discount yet",
+      loyaltySpent: "Paid for orders:",
+      loyaltyNextBefore: "another",
+      loyaltyNextAfter: "to reach −{percent}%",
+      loyaltyMax: "top tier reached",
+      loyaltyFrom: "from",
+      loyaltyHint:
+        "Paid orders count; canceled orders and refunds do not. The discount applies automatically at checkout when you are signed in.",
       ordersEmpty: "No orders yet.",
       ordersEmptyGuestHint:
         "Orders you placed while signed in appear here.",
@@ -567,6 +578,7 @@ export const DICT: Record<Locale, Branch> = {
         "Yandex Pay could not open the payment form. You can still place the order with the button below.",
       yandexPayNotReady: "Complete the checkout details before paying with Yandex Pay.",
       automaticDiscount: "Automatic discount",
+      loyaltyDiscount: "Loyalty discount −{percent}%",
       discount: "Discount",
       backToCart: "← Back to bag",
       error: "Checkout error",
@@ -1002,6 +1014,17 @@ export const DICT: Record<Locale, Branch> = {
       loading: "Загрузка…",
       emailReadonly: "Email меняется в разделе «Вход и безопасность».",
       // Заказы (#3)
+      // Накопительная скидка
+      loyaltyTitle: "Накопительная скидка",
+      loyaltyCurrent: "−{percent}% на каждый заказ",
+      loyaltyNone: "Скидки пока нет",
+      loyaltySpent: "Оплачено заказов на",
+      loyaltyNextBefore: "ещё",
+      loyaltyNextAfter: "до скидки −{percent}%",
+      loyaltyMax: "достигнут максимальный уровень",
+      loyaltyFrom: "от",
+      loyaltyHint:
+        "Учитываются оплаченные заказы; отменённые и возвраты не считаются. Скидка применяется автоматически при оформлении заказа, если вы вошли в кабинет.",
       ordersEmpty: "Заказов пока нет.",
       ordersEmptyGuestHint:
         "Здесь появятся заказы, оформленные после входа.",
@@ -1494,6 +1517,7 @@ export const DICT: Record<Locale, Branch> = {
         "Не удалось открыть форму Яндекс Пэй. Оформите заказ кнопкой ниже или выберите другой способ оплаты.",
       yandexPayNotReady: "Сначала заполните данные заказа, затем выберите оплату через Яндекс Пэй.",
       automaticDiscount: "Автоматическая скидка",
+      loyaltyDiscount: "Накопительная скидка −{percent}%",
       discount: "Скидка",
       backToCart: "← В корзину",
       error: "Ошибка оформления",
