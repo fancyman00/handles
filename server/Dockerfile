@@ -30,7 +30,7 @@ ENV MEDUSA_BACKEND_URL=$MEDUSA_BACKEND_URL \
 RUN cp -r src/scripts /tmp/handles-scripts \
   && cp -r src/admin /tmp/handles-admin \
   && cp -r src/modules/handles-catalog /tmp/handles-catalog \
-  && cp -r src/modules/checkout-setup /tmp/handles-checkout-setup
+  && cp -r src/modules/checkout-setup /tmp/handles-checkout-setup   && cp -r src/modules/loyalty /tmp/handles-loyalty
 
 RUN npm run build \
   && cp .medusa/server/medusa-config.js medusa-config.js \
@@ -43,7 +43,7 @@ RUN npm run build \
   && mkdir -p src/admin \
   && cp -r /tmp/handles-admin/. src/admin/ \
   && mkdir -p src/modules/checkout-setup \
-  && cp -r /tmp/handles-checkout-setup/. src/modules/checkout-setup/ \
+  && cp -r /tmp/handles-checkout-setup/. src/modules/checkout-setup/   && mkdir -p src/modules/loyalty   && cp -r /tmp/handles-loyalty/. src/modules/loyalty/ \
   && mkdir -p .medusa/client/src/admin \
   && cp -r /tmp/handles-admin/. .medusa/client/src/admin/ \
   && mkdir -p .medusa/client/src/modules/handles-catalog \
