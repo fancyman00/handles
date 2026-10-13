@@ -77,7 +77,7 @@ export const DICT: Record<Locale, Branch> = {
       emailReadonly: "Email is managed under Security.",
       // Orders (#3)
       // Loyalty ladder
-      loyaltyTitle: "Loyalty discount",
+      loyaltyTitle: "Privilege system",
       loyaltyCurrent: "−{percent}% on every order",
       loyaltyNone: "No discount yet",
       loyaltySpent: "Paid for orders:",
@@ -86,7 +86,7 @@ export const DICT: Record<Locale, Branch> = {
       loyaltyMax: "top tier reached",
       loyaltyFrom: "from",
       loyaltyHint:
-        "Paid orders count; canceled orders and refunds do not. The discount applies automatically at checkout when you are signed in.",
+        "Paid orders count; canceled orders are excluded and refunded amounts are deducted. The discount applies automatically at checkout when you are signed in.",
       ordersEmpty: "No orders yet.",
       ordersEmptyGuestHint:
         "Orders you placed while signed in appear here.",
@@ -190,6 +190,14 @@ export const DICT: Record<Locale, Branch> = {
       scroll: "Scroll · two profiles, nine lengths",
     },
     home: {
+      privilegesKicker: "For returning customers",
+      privilegesTitle: "The LONSO privilege system.",
+      privilegesBody:
+        "Your paid orders add up. As your total grows, you unlock a larger discount on future orders.",
+      privilegesFrom: "Orders paid from",
+      privilegesHint:
+        "Sign in at checkout to apply your discount automatically. Canceled orders and refunded amounts do not count toward your total.",
+      privilegesCta: "See your privileges",
       profilesKicker: "Two series",
       profilesTitle: "One job. Two geometries.",
       profilesBody:
@@ -578,7 +586,7 @@ export const DICT: Record<Locale, Branch> = {
         "Yandex Pay could not open the payment form. You can still place the order with the button below.",
       yandexPayNotReady: "Complete the checkout details before paying with Yandex Pay.",
       automaticDiscount: "Automatic discount",
-      loyaltyDiscount: "Loyalty discount −{percent}%",
+      loyaltyDiscount: "Privilege discount −{percent}%",
       discount: "Discount",
       backToCart: "← Back to bag",
       error: "Checkout error",
@@ -1014,8 +1022,8 @@ export const DICT: Record<Locale, Branch> = {
       loading: "Загрузка…",
       emailReadonly: "Email меняется в разделе «Вход и безопасность».",
       // Заказы (#3)
-      // Накопительная скидка
-      loyaltyTitle: "Накопительная скидка",
+      // Система привилегий
+      loyaltyTitle: "Система привилегий",
       loyaltyCurrent: "−{percent}% на каждый заказ",
       loyaltyNone: "Скидки пока нет",
       loyaltySpent: "Оплачено заказов на",
@@ -1024,7 +1032,7 @@ export const DICT: Record<Locale, Branch> = {
       loyaltyMax: "достигнут максимальный уровень",
       loyaltyFrom: "от",
       loyaltyHint:
-        "Учитываются оплаченные заказы; отменённые и возвраты не считаются. Скидка применяется автоматически при оформлении заказа, если вы вошли в кабинет.",
+        "Учитываются оплаченные заказы; отменённые исключаются, суммы возвратов вычитаются. Скидка применяется автоматически при оформлении заказа, если вы вошли в аккаунт.",
       ordersEmpty: "Заказов пока нет.",
       ordersEmptyGuestHint:
         "Здесь появятся заказы, оформленные после входа.",
@@ -1129,6 +1137,14 @@ export const DICT: Record<Locale, Branch> = {
       scroll: "Листайте · два профиля, девять длин",
     },
     home: {
+      privilegesKicker: "Для постоянных клиентов",
+      privilegesTitle: "Система привилегий LONSO.",
+      privilegesBody:
+        "Суммы оплаченных заказов складываются. Чем больше общая сумма покупок, тем выше скидка на следующие заказы.",
+      privilegesFrom: "Оплачено заказов от",
+      privilegesHint:
+        "Войдите в аккаунт при оформлении заказа — скидка применится автоматически. Отменённые заказы и суммы возвратов не учитываются.",
+      privilegesCta: "Посмотреть свои привилегии",
       profilesKicker: "Две серии",
       profilesTitle: "Одна задача. Две премиальные геометрии.",
       profilesBody:
@@ -1517,7 +1533,7 @@ export const DICT: Record<Locale, Branch> = {
         "Не удалось открыть форму Яндекс Пэй. Оформите заказ кнопкой ниже или выберите другой способ оплаты.",
       yandexPayNotReady: "Сначала заполните данные заказа, затем выберите оплату через Яндекс Пэй.",
       automaticDiscount: "Автоматическая скидка",
-      loyaltyDiscount: "Накопительная скидка −{percent}%",
+      loyaltyDiscount: "Скидка по системе привилегий −{percent}%",
       discount: "Скидка",
       backToCart: "← В корзину",
       error: "Ошибка оформления",

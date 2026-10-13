@@ -1,4 +1,4 @@
-import { describeLoyalty } from "../lib"
+import { describeLoyalty, paidTotalOf } from "../lib"
 import { loyaltyCode, nextTierFor, tierFor } from "../tiers"
 
 describe("loyalty ladder", () => {
@@ -29,5 +29,31 @@ describe("loyalty ladder", () => {
 
   it("codes promotions by percent", () => {
     expect(loyaltyCode({ threshold: 100_000, percent: 5 })).toBe("LOYALTY-5")
+  })
+
+  it("counts every page of paid orders, net of refunds, and skips cancellations", async () => {
+    const firstPage = Array.from({ length: 100 }, (_, index) => ({
+      id: `order_${index}`,
+      status: "completed",
+      payment_collections: [{ captured_amount: 100, refunded_amount: 0 }],
+    }))
+    const graph = jest.fn()
+      .mockResolvedValueOnce({ data: firstPage })
+      .mockResolvedValueOnce({ data: [
+        { id: "order_100", status: "completed", payment_collections: [
+          { captured_amount: 50_000, refunded_amount: 5_000 },
+        ] },
+        { id: "order_101", status: "canceled", payment_collections: [
+          { captured_amount: 100_000, refunded_amount: 0 },
+        ] },
+      ] })
+    const container = { resolve: () => ({ graph }) } as any
+
+    const spent = await paidTotalOf(container, "customer_1")
+
+    expect(spent).toBe(55_000)
+    expect(tierFor(spent)?.percent).toBe(3)
+    expect(graph).toHaveBeenCalledTimes(2)
+    expect(graph.mock.calls[1][0].pagination).toMatchObject({ skip: 100, take: 100 })
   })
 })

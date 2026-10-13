@@ -72,6 +72,26 @@ medusaIntegrationTestRunner({
         expect(byVariant[fx.variantId2]).toEqual(1)
       })
 
+      it("does not transfer another Customer's cart on sign-in", async () => {
+        const owner = await registerCustomer(api, ctx)
+        const other = await registerCustomer(api, ctx)
+        const ownedCart = (
+          await api.post(
+            "/store/carts",
+            { region_id: ctx.regionId, sales_channel_id: ctx.salesChannelId },
+            { headers: authHeaders(ctx, owner.token) }
+          )
+        ).data.cart.id
+
+        await expect(
+          api.post(
+            `/store/carts/${ownedCart}/merge`,
+            {},
+            { headers: authHeaders(ctx, other.token) }
+          )
+        ).rejects.toMatchObject({ response: { status: 403 } })
+      })
+
       it("lists a linked Order without a placement marker with the card payload fields", async () => {
         const customer = await registerCustomer(api, ctx)
 

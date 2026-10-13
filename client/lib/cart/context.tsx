@@ -337,6 +337,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const mergeGuestCart = useCallback(async () => {
     const current = cart ?? (await ensureCart());
     const sdk = createMedusaSdk();
+    setLoading(true);
+    setError(null);
     try {
       await sdk.client.fetch(`/store/carts/${current.id}/merge`, {
         method: "POST",
@@ -346,6 +348,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       // Not signed in, or nothing to merge — keep the current cart as-is.
       setError(e instanceof Error ? e.message : null);
+    } finally {
+      setLoading(false);
     }
   }, [cart, ensureCart]);
 

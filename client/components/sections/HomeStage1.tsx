@@ -16,6 +16,7 @@ import { MountingExplorer } from "@/components/MountingDiagram";
 import { useI18n } from "@/lib/i18n/provider";
 import { LocalizedDocumentTitle } from "@/components/LocalizedDocumentTitle";
 import { EcoBadge } from "@/components/EcoBadge";
+import { CartMoney } from "@/components/cart/CartMoney";
 
 const Handle3D = dynamic(
   () => import("@/components/three/Handle3D").then((m) => m.Handle3D),
@@ -145,6 +146,58 @@ export function HomeStage1({ handles }: Props) {
               )}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Privileges */}
+      <section
+        id="privileges"
+        className="scroll-mt-28 border-t border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] py-24"
+      >
+        <div className="mx-auto max-w-[1600px] px-6 md:px-12">
+          <p className="mb-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            {t("home.privilegesKicker")}
+          </p>
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h2 className="max-w-3xl font-[family-name:var(--font-editorial)] text-4xl leading-tight tracking-tight text-[color:var(--color-bone)] md:text-6xl">
+                {t("home.privilegesTitle")}
+              </h2>
+              <p className="mt-5 max-w-2xl font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]">
+                {t("home.privilegesBody")}
+              </p>
+            </div>
+            <Link
+              href="/account"
+              className="shrink-0 self-start font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)]"
+            >
+              {t("home.privilegesCta")} →
+            </Link>
+          </div>
+          <ol className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {[
+              { threshold: 50_000, percent: 3 },
+              { threshold: 100_000, percent: 5 },
+              { threshold: 250_000, percent: 10 },
+              { threshold: 500_000, percent: 15 },
+            ].map(({ threshold, percent }) => (
+              <li
+                key={threshold}
+                className="border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink)]/40 p-5 md:p-6"
+              >
+                <span className="font-[family-name:var(--font-editorial)] text-4xl italic text-[color:var(--color-brass)] md:text-5xl">
+                  −{percent}%
+                </span>
+                <p className="mt-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)]">
+                  {t("home.privilegesFrom")}{" "}
+                  <CartMoney amount={threshold} currencyCode="RUB" />
+                </p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 max-w-3xl font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-mute)]">
+            {t("home.privilegesHint")}
+          </p>
         </div>
       </section>
 

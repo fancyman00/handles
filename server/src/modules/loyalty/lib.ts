@@ -129,23 +129,27 @@ export async function ensureLoyaltySetup(container: MedusaContainer) {
  */
 export async function paidTotalOf(container: MedusaContainer, customerId: string) {
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
-  const { data: orders } = await query.graph({
-    entity: "order",
-    fields: [
-      "id",
-      "status",
-      "payment_collections.captured_amount",
-      "payment_collections.refunded_amount",
-    ],
-    filters: { customer_id: customerId },
-  })
-
   let spent = 0
-  for (const order of orders as any[]) {
-    if (order.status === "canceled") continue
-    for (const collection of order.payment_collections ?? []) {
-      spent += Number(collection?.captured_amount ?? 0) - Number(collection?.refunded_amount ?? 0)
+  const pageSize = 100
+  for (let skip = 0; ; skip += pageSize) {
+    const { data: orders } = await query.graph({
+      entity: "order",
+      fields: [
+        "id",
+        "status",
+        "payment_collections.captured_amount",
+        "payment_collections.refunded_amount",
+      ],
+      filters: { customer_id: customerId },
+      pagination: { skip, take: pageSize, order: { id: "ASC" } },
+    })
+    for (const order of orders as any[]) {
+      if (order.status === "canceled") continue
+      for (const collection of order.payment_collections ?? []) {
+        spent += Number(collection?.captured_amount ?? 0) - Number(collection?.refunded_amount ?? 0)
+      }
     }
+    if (orders.length < pageSize) break
   }
   return Math.max(0, Math.round(spent * 100) / 100)
 }
@@ -204,14 +208,20 @@ export async function syncAllLoyalty(container: MedusaContainer) {
   const groups = await loyaltyGroups(container)
   if (!groups.length) return
 
-  const { data: orders } = await query.graph({
-    entity: "order",
-    fields: ["customer_id"],
-    filters: { customer_id: { $ne: null } } as any,
-  })
-  const customerIds = Array.from(
-    new Set((orders as any[]).map((order) => order.customer_id).filter(Boolean))
-  ) as string[]
+  const customerIds = new Set<string>()
+  const pageSize = 100
+  for (let skip = 0; ; skip += pageSize) {
+    const { data: orders } = await query.graph({
+      entity: "order",
+      fields: ["id", "customer_id"],
+      filters: { customer_id: { $ne: null } } as any,
+      pagination: { skip, take: pageSize, order: { id: "ASC" } },
+    })
+    for (const order of orders as any[]) {
+      if (order.customer_id) customerIds.add(order.customer_id)
+    }
+    if (orders.length < pageSize) break
+  }
 
   for (const customerId of customerIds) {
     try {
@@ -224,5 +234,5 @@ export async function syncAllLoyalty(container: MedusaContainer) {
       )
     }
   }
-  return customerIds.length
+  return customerIds.size
 }

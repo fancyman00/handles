@@ -39,6 +39,9 @@ export async function POST(
   if (target.completed_at) {
     return res.status(400).json({ message: "Cart already completed" })
   }
+  if (target.customer_id && target.customer_id !== customerId) {
+    return res.status(403).json({ message: "Cart belongs to another customer" })
+  }
 
   const customer = await customerModule.retrieveCustomer(customerId)
 
