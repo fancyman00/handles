@@ -22,11 +22,11 @@ jobs:
           script_stop: true
           script: |
             set -euo pipefail
-            cd /home/deploy_main/lonso/handles
+            cd /opt/handles
             git fetch origin main
-            git reset --hard origin/main
-            docker compose down
-            docker compose up -d --build
+            git merge --ff-only origin/main
+            docker compose build medusa storefront
+            docker compose up -d --no-build medusa storefront
             # Seed catalog finish GLBs into Medusa uploads volume (gitignored path).
             FINISH_DIR="client/public/models/finishes"
             if [ -d "$FINISH_DIR" ]; then
