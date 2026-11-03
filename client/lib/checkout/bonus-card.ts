@@ -7,6 +7,8 @@ export type CardCode = {
   code: string;
   status: "new" | "chosen" | "used";
   bonus: CardBonus | null;
+  /** One-order discount, % (null on old codes = 5). */
+  percent: number | null;
 };
 
 /** Cart metadata key the server sets for the free-delivery bonus. */

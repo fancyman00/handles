@@ -13,6 +13,8 @@ export const BonusCode = model
     batch: model.text(),
     status: model.enum(["new", "chosen", "used"]).default("new"),
     bonus: model.enum(["discount5", "privilege3", "free_delivery"]).nullable(),
+    /** One-order discount, %; null on codes made before it existed = 5. */
+    percent: model.number().nullable(),
     cart_id: model.text().nullable(),
     customer_id: model.text().nullable(),
     order_id: model.text().nullable(),

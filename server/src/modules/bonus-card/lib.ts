@@ -37,6 +37,7 @@ export type BonusCodeRow = {
   batch: string
   status: "new" | "chosen" | "used"
   bonus: Bonus | null
+  percent: number | null
   cart_id: string | null
   customer_id: string | null
   order_id: string | null
@@ -66,10 +67,17 @@ export async function findCode(container: MedusaContainer, typed: string) {
  */
 export async function generateBatch(
   container: MedusaContainer,
-  input: { count: number; batch: string; bonus: Bonus; customCode?: string | null }
+  input: {
+    count: number
+    batch: string
+    bonus: Bonus
+    percent?: number | null
+    customCode?: string | null
+  }
 ): Promise<string[]> {
   const svc = service(container)
   const { batch, bonus } = input
+  const percent = bonus === "discount5" ? (input.percent ?? DISCOUNT_PERCENT) : null
 
   if (input.customCode) {
     const code = input.customCode
@@ -78,7 +86,7 @@ export async function generateBatch(
       .resolve(Modules.PROMOTION)
       .listPromotions({ code }, { take: 1 })
     if (taken || promo) throw new BonusError(409, `Код ${code} уже занят`)
-    await svc.createBonusCodes([{ code, batch, bonus }])
+    await svc.createBonusCodes([{ code, batch, bonus, percent }])
     return [code]
   }
 
@@ -92,18 +100,19 @@ export async function generateBatch(
     while (codes.has(fresh)) fresh = newCode()
     codes.add(fresh)
   }
-  await svc.createBonusCodes([...codes].map((code) => ({ code, batch, bonus })))
+  await svc.createBonusCodes([...codes].map((code) => ({ code, batch, bonus, percent })))
   return [...codes]
 }
 
 /**
- * The 5% promotion behind a code: created the first time a buyer enters it,
+ * The %-off promotion behind a code: created the first time a buyer enters it,
  * its own campaign capped at one use so a placed Order burns it.
  */
 async function setDiscountPromotion(
   container: MedusaContainer,
   code: string,
-  active: boolean
+  active: boolean,
+  percent = DISCOUNT_PERCENT
 ) {
   const promotionModule = container.resolve(Modules.PROMOTION)
   const [existing] = await promotionModule.listPromotions({ code }, { take: 1 })
@@ -124,7 +133,7 @@ async function setDiscountPromotion(
       type: "percentage",
       target_type: "order",
       allocation: "across",
-      value: DISCOUNT_PERCENT,
+      value: percent,
     },
     campaign: {
       name: `Вкладыш ${code}`,
@@ -205,7 +214,7 @@ export async function applyCode(
 
   if (row.bonus === "privilege3") {
     if (!input.customerId) {
-      throw new BonusError(401, "Чтобы подключить привилегию 3%, войдите в личный кабинет и введите код ещё раз.")
+      throw new BonusError(401, "Чтобы войти в систему привилегий, войдите в личный кабинет и введите код ещё раз.")
     }
     const customerModule = container.resolve(Modules.CUSTOMER)
     const customer = await customerModule.retrieveCustomer(input.customerId)
@@ -235,7 +244,7 @@ export async function applyCode(
 
   if (row.cart_id !== cart.id) await release(container, row)
   if (row.bonus === "discount5") {
-    await setDiscountPromotion(container, row.code, true)
+    await setDiscountPromotion(container, row.code, true, row.percent ?? DISCOUNT_PERCENT)
     await updateCartPromotionsWorkflow(container).run({
       input: { cart_id: cart.id, promo_codes: [row.code], action: PromotionActions.ADD },
     })

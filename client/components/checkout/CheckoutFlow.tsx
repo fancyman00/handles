@@ -627,7 +627,9 @@ export function CheckoutFlow() {
           return;
         }
         await refreshCart();
-        setPromoNotice(t(`checkout.card.done.${found.bonus}`));
+        setPromoNotice(
+          t(`checkout.card.done.${found.bonus}`, { percent: String(found.percent ?? 5) })
+        );
         setPromoCode("");
         return;
       }

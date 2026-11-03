@@ -15,7 +15,7 @@ medusaIntegrationTestRunner({
       const make = async (body: Record<string, unknown>) =>
         (await api.post("/admin/bonus-codes", { batch: "test", ...body }, { headers: ctx.adminHeaders }))
           .data.codes as string[]
-      const [discount] = await make({ bonus: "discount5", count: 1 })
+      const [discount] = await make({ bonus: "discount5", percent: 12, count: 1 })
       const [delivery] = await make({ bonus: "free_delivery", code: "Доставка-Иванов" })
       const [privilege] = await make({ bonus: "privilege3", code: "mebel3" })
       return { ctx, fx, codes: [discount, delivery, privilege] }
@@ -55,14 +55,14 @@ medusaIntegrationTestRunner({
       // Typed sloppily, as from a printed card.
       const typed = code.toLowerCase().replace(/-/g, " ")
       const lookup = await api.get(`/store/bonus-codes/${encodeURIComponent(typed)}`, { headers: ctx.headers })
-      expect(lookup.data).toMatchObject({ code, status: "new", bonus: "discount5" })
+      expect(lookup.data).toMatchObject({ code, status: "new", bonus: "discount5", percent: 12 })
 
       await api.post(`/store/bonus-codes/${encodeURIComponent(typed)}`, { cart_id: cartId }, { headers: ctx.headers })
       const cart = await api.get(`/store/carts/${cartId}?fields=+discount_total,+original_item_total,*promotions`, {
         headers: ctx.headers,
       })
       expect(cart.data.cart.promotions.map((p: any) => p.code)).toContain(code)
-      expect(cart.data.cart.discount_total).toBeCloseTo(cart.data.cart.original_item_total * 0.05, 0)
+      expect(cart.data.cart.discount_total).toBeCloseTo(cart.data.cart.original_item_total * 0.12, 0)
 
       const done = await completeCart(api, ctx, fx, { email: "card@example.com", cartId })
       expect(done.type).toBe("order")
@@ -104,8 +104,12 @@ medusaIntegrationTestRunner({
       expect(await usedRow(code)).toMatchObject({ status: "used", bonus: "free_delivery" })
     })
 
-    it("refuses a Seller's code that is already taken", async () => {
+    it("refuses a taken code and an out-of-range percent", async () => {
       const { ctx } = await setup()
+      const bad = await api
+        .post("/admin/bonus-codes", { batch: "x", bonus: "discount5", percent: 95, code: "BIG95" }, { headers: ctx.adminHeaders })
+        .catch((e: any) => e.response)
+      expect(bad.status).toBe(400)
       const dup = await api
         .post("/admin/bonus-codes", { batch: "x", bonus: "discount5", code: "MEBEL3" }, { headers: ctx.adminHeaders })
         .catch((e: any) => e.response)

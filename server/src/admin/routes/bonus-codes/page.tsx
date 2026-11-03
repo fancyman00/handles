@@ -10,6 +10,7 @@ type Bonus = "discount5" | "privilege3" | "free_delivery"
 type Batch = {
   batch: string
   bonus: Bonus | null
+  percent: number | null
   created_at: string
   total: number
   used: number
@@ -21,22 +22,30 @@ type Recent = {
   batch: string
   status: "chosen" | "used"
   bonus: Bonus | null
+  percent: number | null
   order_id: string | null
   used_at: string | null
   updated_at: string
 }
 
 const BONUS_LABEL: Record<Bonus, string> = {
-  discount5: "−5% на один заказ",
-  privilege3: "Привилегия 3% навсегда",
+  discount5: "Скидка на один заказ",
+  privilege3: "Система привилегий с уровня 3%",
   free_delivery: "Доставка за счёт LONSO",
 }
 
+/** "Скидка 12% на один заказ" — the percent lives on the code, 5 on old ones. */
+const bonusLabel = (bonus: Bonus | null, percent?: number | null) =>
+  !bonus ? "—" : bonus === "discount5" ? `Скидка ${percent ?? 5}% на один заказ` : BONUS_LABEL[bonus]
+
 const STATUS_LABEL = { chosen: "В корзине, ждёт заказа", used: "Использован" }
 
-function downloadCsv(batch: string, rows: { code: string; status?: string; bonus?: Bonus | null }[]) {
+function downloadCsv(
+  batch: string,
+  rows: { code: string; status?: string; bonus?: Bonus | null; percent?: number | null }[]
+) {
   const lines = ["code;bonus;status"].concat(
-    rows.map((r) => [r.code, r.bonus ? BONUS_LABEL[r.bonus] : "", r.status ?? "new"].join(";"))
+    rows.map((r) => [r.code, bonusLabel(r.bonus ?? null, r.percent), r.status ?? "new"].join(";"))
   )
   // BOM so Excel opens the Cyrillic text correctly.
   const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" })
@@ -54,6 +63,7 @@ const formatDate = (value: string | null) =>
 const BonusCodesPage = () => {
   const queryClient = useQueryClient()
   const [bonus, setBonus] = useState<Bonus>("discount5")
+  const [percent, setPercent] = useState("5")
   const [mode, setMode] = useState<"own" | "batch">("own")
   const [ownCode, setOwnCode] = useState("")
   const [count, setCount] = useState("100")
@@ -66,19 +76,30 @@ const BonusCodesPage = () => {
 
   const create = useMutation({
     mutationFn: () =>
-      sdk.client.fetch<{ batch: string; bonus: Bonus; codes: string[] }>("/admin/bonus-codes", {
-        method: "POST",
-        body:
-          mode === "own"
-            ? { bonus, code: ownCode.trim(), batch: batch.trim() || ownCode.trim() }
-            : { bonus, count: Number(count), batch: batch.trim() },
-      }),
+      sdk.client.fetch<{ batch: string; bonus: Bonus; percent: number | null; codes: string[] }>(
+        "/admin/bonus-codes",
+        {
+          method: "POST",
+          body: {
+            bonus,
+            ...(bonus === "discount5" ? { percent: Number(percent) } : {}),
+            ...(mode === "own"
+              ? { code: ownCode.trim(), batch: batch.trim() || ownCode.trim() }
+              : { count: Number(count), batch: batch.trim() }),
+          },
+        }
+      ),
     onSuccess: (result) => {
       if (mode === "batch") {
-        downloadCsv(result.batch, result.codes.map((code) => ({ code, bonus: result.bonus })))
+        downloadCsv(
+          result.batch,
+          result.codes.map((code) => ({ code, bonus: result.bonus, percent: result.percent }))
+        )
         toast.success(`Создано кодов: ${result.codes.length}`, { description: "CSV скачан" })
       } else {
-        toast.success(`Код ${result.codes[0]} создан`, { description: BONUS_LABEL[result.bonus] })
+        toast.success(`Код ${result.codes[0]} создан`, {
+          description: bonusLabel(result.bonus, result.percent),
+        })
         setOwnCode("")
       }
       setBatch("")
@@ -89,7 +110,9 @@ const BonusCodesPage = () => {
 
   const exportBatch = async (name: string) => {
     try {
-      const result = await sdk.client.fetch<{ codes: { code: string; status: string; bonus: Bonus | null }[] }>(
+      const result = await sdk.client.fetch<{
+        codes: { code: string; status: string; bonus: Bonus | null; percent: number | null }[]
+      }>(
         `/admin/bonus-codes?batch=${encodeURIComponent(name)}`
       )
       downloadCsv(name, result.codes)
@@ -98,7 +121,10 @@ const BonusCodesPage = () => {
     }
   }
 
-  const ready = mode === "own" ? Boolean(ownCode.trim()) : Boolean(batch.trim()) && Number(count) > 0
+  const percentOk =
+    bonus !== "discount5" || (Number.isInteger(Number(percent)) && Number(percent) >= 1 && Number(percent) <= 90)
+  const ready =
+    percentOk && (mode === "own" ? Boolean(ownCode.trim()) : Boolean(batch.trim()) && Number(count) > 0)
 
   return (
     <div className="flex flex-col gap-y-3">
@@ -106,9 +132,10 @@ const BonusCodesPage = () => {
         <div className="px-6 py-4">
           <Heading level="h1">Промокоды и вкладыши</Heading>
           <Text size="small" className="text-ui-fg-subtle mt-1">
-            Вы выбираете бонус и создаёте код — свой для конкретного клиента или партию для
+            Вы выбираете бонус (для скидки на один заказ — и её процент) и создаёте код — свой для конкретного клиента или партию для
             вкладышей. Покупатель вводит код в поле промокода при оформлении, бонус применяется
-            сам. Каждый код одноразовый. Привилегия 3% требует входа в кабинет. Доставка за счёт
+            сам. Каждый код одноразовый. Код системы привилегий ставит клиента сразу на уровень
+            3%, дальше уровень растёт по сумме покупок; нужен вход в кабинет. Доставка за счёт
             LONSO не меняет сумму заказа — это пометка менеджеру в заказе и в письме.
           </Text>
         </div>
@@ -135,6 +162,20 @@ const BonusCodesPage = () => {
                 </Select.Content>
               </Select>
             </div>
+            {bonus === "discount5" ? (
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="bonus-percent">Скидка, %</Label>
+                <Input
+                  id="bonus-percent"
+                  type="number"
+                  min={1}
+                  max={90}
+                  value={percent}
+                  onChange={(event) => setPercent(event.target.value)}
+                  className="w-24"
+                />
+              </div>
+            ) : null}
             <div className="flex flex-col gap-1">
               <Label>Что создать</Label>
               <Select value={mode} onValueChange={(value) => setMode(value as "own" | "batch")}>
@@ -215,9 +256,9 @@ const BonusCodesPage = () => {
             </Table.Header>
             <Table.Body>
               {data.batches.map((row) => (
-                <Table.Row key={`${row.batch}:${row.bonus}`}>
+                <Table.Row key={`${row.batch}:${row.bonus}:${row.percent}`}>
                   <Table.Cell>{row.batch}</Table.Cell>
-                  <Table.Cell>{row.bonus ? BONUS_LABEL[row.bonus] : "—"}</Table.Cell>
+                  <Table.Cell>{bonusLabel(row.bonus, row.percent)}</Table.Cell>
                   <Table.Cell>{formatDate(row.created_at)}</Table.Cell>
                   <Table.Cell>{row.total}</Table.Cell>
                   <Table.Cell>
@@ -255,7 +296,7 @@ const BonusCodesPage = () => {
               {data.recent.map((row) => (
                 <Table.Row key={row.code}>
                   <Table.Cell className="font-mono">{row.code}</Table.Cell>
-                  <Table.Cell>{row.bonus ? BONUS_LABEL[row.bonus] : "—"}</Table.Cell>
+                  <Table.Cell>{bonusLabel(row.bonus, row.percent)}</Table.Cell>
                   <Table.Cell>
                     <Badge size="2xsmall" color={row.status === "used" ? "green" : "orange"}>
                       {STATUS_LABEL[row.status]}

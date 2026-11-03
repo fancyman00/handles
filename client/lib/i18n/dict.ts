@@ -592,8 +592,8 @@ export const DICT: Record<Locale, Branch> = {
       loyaltyDiscount: "Privilege discount −{percent}%",
       card: {
         done: {
-          discount5: "−5% applied to this order.",
-          privilege3: "3% privilege attached to your account.",
+          discount5: "{percent}% off applied to this order.",
+          privilege3: "You are in the privilege system from the 3% level; it grows with your purchases.",
           free_delivery: "Delivery of this order is on LONSO.",
         },
         freeDeliveryLine: "Delivery at LONSO's expense ({code})",
@@ -1551,8 +1551,8 @@ export const DICT: Record<Locale, Branch> = {
       loyaltyDiscount: "Скидка по системе привилегий −{percent}%",
       card: {
         done: {
-          discount5: "Скидка 5% применена к заказу.",
-          privilege3: "Привилегия 3% подключена к вашему кабинету.",
+          discount5: "Скидка {percent}% применена к заказу.",
+          privilege3: "Вы в системе привилегий с уровня 3% — дальше он растёт по сумме покупок.",
           free_delivery: "Доставку этого заказа оплачивает LONSO.",
         },
         freeDeliveryLine: "Доставка за счёт LONSO ({code})",
