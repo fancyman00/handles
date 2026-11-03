@@ -21,6 +21,7 @@ import {
 } from "./mounting-guide"
 import { parseCatalogConfig, serializeColors, serializeSizes } from "./parse-config"
 import { syncCurrency } from "./variant-prices"
+import { syncVariantThumbnails } from "./variant-thumbnails"
 
 type AdminProduct = {
   id: string
@@ -149,6 +150,13 @@ export async function syncProductVariants(
         delete: toDelete,
       },
     })
+  }
+
+  // Photo tags may have changed with this save: re-point variant thumbnails.
+  try {
+    await syncVariantThumbnails(container)
+  } catch (error) {
+    logger.warn(`Variant photos: sync failed — ${error instanceof Error ? error.message : error}`)
   }
 
   logger.info(
