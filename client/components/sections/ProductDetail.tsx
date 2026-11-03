@@ -20,6 +20,7 @@ import {
 } from "@/lib/handles";
 import { formatPrice } from "@/lib/utils";
 import { AddToBagButton } from "@/components/cart/AddToBagButton";
+import { ProductBagSummary } from "@/components/cart/ProductBagSummary";
 import { HandleCard } from "@/components/HandleCard";
 import { MountingDiagram } from "@/components/MountingDiagram";
 import { SelectionSteps } from "@/components/SelectionSteps";
@@ -365,11 +366,12 @@ export function ProductDetail({ handle, allHandles }: Props) {
             <div className="mt-6 border-t border-[color:var(--color-ink-3)] pt-6">
               <div className="flex flex-wrap items-end gap-4">
                 <div className="flex-1">
-                  <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+                  <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)]">
                     {t("product.perPiece")}
                   </p>
-                  <div className="mt-1 flex items-baseline gap-2">
-                    <p className="font-[family-name:var(--font-editorial)] text-4xl italic leading-none tracking-tight text-[color:var(--color-brass)]">
+                  {/* Price in the darkest ink, bold sans: the grey italic serif got lost on the light theme. */}
+                  <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <p className="font-[family-name:var(--font-body)] text-4xl font-bold leading-none tabular-nums tracking-tight text-[color:var(--color-bone)] md:text-5xl">
                       {formatPrice(unitPrice, unitCurrency)}
                     </p>
                     <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
@@ -408,6 +410,8 @@ export function ProductDetail({ handle, allHandles }: Props) {
                 quantity={qty}
               />
             </div>
+
+            <ProductBagSummary handle={handle} />
           </div>
 
           <Link

@@ -1,5 +1,6 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { FREE_DELIVERY_META } from "../modules/bonus-card/lib"
 import { sendEmail } from "../modules/customer-verification/lib"
 import {
   adminOrderLink,
@@ -30,6 +31,7 @@ export const ORDER_EMAIL_FIELDS = [
   "shipping_address.city",
   "shipping_address.postal_code",
   "payment_collections.status",
+  "metadata",
 ]
 
 /** "ул. Ленина 1, Волгоград, 400001" — blank parts dropped. */
@@ -93,6 +95,7 @@ export default async function orderPlacedHandler({
     data: {
       ...payload,
       link: adminOrderLink(order.id),
+      freeDeliveryCode: order.metadata?.[FREE_DELIVERY_META] ?? null,
       customer: name,
       contact: [order.email, order.shipping_address?.phone]
         .filter(Boolean)

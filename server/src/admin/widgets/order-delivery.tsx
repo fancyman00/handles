@@ -132,6 +132,9 @@ const OrderDeliveryWidget = ({
   }
 
   const { summary } = panel
+  // Set by an insert card at checkout (bonus-card module, FREE_DELIVERY_META).
+  const freeDeliveryRaw = (order.metadata as Record<string, unknown> | null)?.bonus_free_delivery_code
+  const freeDeliveryCode = typeof freeDeliveryRaw === "string" ? freeDeliveryRaw : null
 
   return (
     <Container className="divide-y p-0">
@@ -147,6 +150,17 @@ const OrderDeliveryWidget = ({
           {summary.stageLabel}
         </Badge>
       </div>
+
+      {freeDeliveryCode ? (
+        <div className="bg-ui-tag-green-bg px-6 py-3">
+          <Text size="small" weight="plus">
+            Доставка за счёт LONSO — бонус вкладыша {freeDeliveryCode}
+          </Text>
+          <Text size="small" className="text-ui-fg-subtle">
+            При оформлении в Яндексе выберите оплату отправителем.
+          </Text>
+        </div>
+      ) : null}
 
       <div className="px-6 py-4">
         <Timeline steps={panel.timeline} canceled={summary.canceled} />

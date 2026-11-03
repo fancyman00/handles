@@ -1,42 +1,42 @@
-/** Same L-mark as the original favicon; only the palette follows the new theme. */
-export const BRAND_MARK_BG = "#14171a";
-export const BRAND_MARK_FG = "#7a8088";
+/**
+ * LONSO logo mark for favicons: the folded «L» with its grey drop shadow in a
+ * white ring, traced from the brand logo (1920 px artboard coordinates). The
+ * LONSO wordmark is left out — it is unreadable at 32 px.
+ */
+const SHAPES = [
+  "M723 463 862 313V957H723Z", // upright
+  "M723 975H862V1102Z", // fold
+  "M880 975H1138L1276 1102H880Z", // foot
+];
 
-export const BRAND_MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="${BRAND_MARK_BG}"/><path d="M19 16v32h26v-7H27V16z" fill="${BRAND_MARK_FG}"/></svg>`;
+const paths = (fill: string) => SHAPES.map((d) => `<path d="${d}" fill="${fill}"/>`).join("");
 
-export function BrandMark({ size }: { size: number }) {
-  const u = size / 64;
+export const BRAND_MARK_SVG =
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="426 138 1160 1160">` +
+  `<circle cx="1006" cy="718" r="570" fill="#fff" stroke="#000" stroke-width="30"/>` +
+  `<g transform="translate(24 20)">${paths("#b0b0b0")}</g>` +
+  paths("#000") +
+  `</svg>`;
+
+const DATA_URI = `data:image/svg+xml;base64,${btoa(BRAND_MARK_SVG)}`;
+
+/** Raster wrapper for next/og ImageResponse (icon.tsx, apple-icon.tsx). */
+export function BrandMark({ size, padded = false }: { size: number; padded?: boolean }) {
+  // Apple touch icons are shown as squares with their own rounding: give the
+  // circle a white plate instead of transparent corners.
   return (
     <div
       style={{
         width: size,
         height: size,
-        background: BRAND_MARK_BG,
-        borderRadius: 8 * u,
-        position: "relative",
         display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: padded ? "#fff" : "transparent",
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          left: 19 * u,
-          top: 16 * u,
-          width: 8 * u,
-          height: 32 * u,
-          background: BRAND_MARK_FG,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: 19 * u,
-          top: 41 * u,
-          width: 26 * u,
-          height: 7 * u,
-          background: BRAND_MARK_FG,
-        }}
-      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={DATA_URI} width={size} height={size} alt="" />
     </div>
   );
 }

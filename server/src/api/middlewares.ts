@@ -19,6 +19,17 @@ export default defineMiddlewares({
         }),
       ],
     },
+    // Insert-card codes work for Guests too; only the 3% privilege needs the
+    // signed-in Customer, which the route reads when it is there.
+    {
+      matcher: "/store/bonus-codes/*",
+      methods: ["GET", "POST"],
+      middlewares: [
+        authenticate("customer", ["bearer", "session"], {
+          allowUnauthenticated: true,
+        }),
+      ],
+    },
     // Custom Customer-scoped store routes need a signed-in Customer.
     {
       matcher: "/store/carts/*/merge",

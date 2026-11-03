@@ -57,3 +57,16 @@ describe("loyalty ladder", () => {
     expect(graph.mock.calls[1][0].pagination).toMatchObject({ skip: 100, take: 100 })
   })
 })
+
+describe("loyalty floor from an insert card", () => {
+  it("grants the floor below the first step and points at the first raise", () => {
+    expect(describeLoyalty(0, 3)).toMatchObject({
+      percent: 3,
+      next: { threshold: 100_000, percent: 5 },
+    })
+  })
+
+  it("never lowers an earned tier", () => {
+    expect(describeLoyalty(260_000, 3).percent).toBe(10)
+  })
+})

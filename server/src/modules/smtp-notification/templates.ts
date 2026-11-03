@@ -239,8 +239,12 @@ export function renderTemplate(
       const displayId = String(data.displayId ?? "")
       const stageLabel = String(data.stageLabel ?? "Статус обновлён")
       const heading = `Заказ №${displayId}: ${stageLabel.toLowerCase()}`
+      const freeDelivery =
+        internal && data.freeDeliveryCode
+          ? ` · Доставка за счёт LONSO (вкладыш ${String(data.freeDeliveryCode)})`
+          : ""
       const intro = internal
-        ? `${String(data.customer ?? "")} — ${String(data.contact ?? "")}`.trim()
+        ? `${String(data.customer ?? "")} — ${String(data.contact ?? "")}${freeDelivery}`.trim()
         : String(data.intro ?? "")
       const facts: [string, string][] = []
       const carrier = String(data.carrier ?? "")
@@ -310,8 +314,12 @@ export function renderTemplate(
       const heading = internal
         ? `Новый заказ №${displayId}${paid ? " — оплачен картой" : ""}`
         : `Заказ №${displayId} ${paid ? "оплачен" : "принят"}`
+      const freeDelivery =
+        internal && data.freeDeliveryCode
+          ? ` · Доставка за счёт LONSO (вкладыш ${String(data.freeDeliveryCode)})`
+          : ""
       const intro = internal
-        ? `${String(data.customer ?? "")} — ${String(data.contact ?? "")}`.trim()
+        ? `${String(data.customer ?? "")} — ${String(data.contact ?? "")}${freeDelivery}`.trim()
         : paid
           ? "Оплата получена, кассовый чек банк отправил отдельным письмом. Менеджер свяжется с вами, чтобы подтвердить пункт выдачи."
           : "Заказ принят, оплата пока не произведена. Менеджер свяжется с вами, чтобы подтвердить пункт выдачи и прислать реквизиты для оплаты."

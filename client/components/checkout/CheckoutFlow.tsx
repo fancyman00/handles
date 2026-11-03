@@ -24,6 +24,13 @@ import { ManualPickupPicker } from "@/components/checkout/ManualPickupPicker";
 import { cn } from "@/lib/utils";
 import { formatRuPhoneInput, parseRuPhone } from "@/lib/ru-phone";
 import { loyaltyPercentOf } from "@/lib/account/loyalty";
+import { BonusCardChoice } from "@/components/checkout/BonusCardChoice";
+import {
+  FREE_DELIVERY_META,
+  lookupCardCode,
+  looksLikeCardCode,
+  type CardCode,
+} from "@/lib/checkout/bonus-card";
 
 const LAST_ORDER_KEY = "handles_last_order";
 
@@ -100,6 +107,8 @@ export function CheckoutFlow() {
   const [promoCode, setPromoCode] = useState("");
   const [promoError, setPromoError] = useState<string | null>(null);
   const [updatingPromo, setUpdatingPromo] = useState(false);
+  const [card, setCard] = useState<CardCode | null>(null);
+  const [promoNotice, setPromoNotice] = useState<string | null>(null);
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [returnBankName, setReturnBankName] = useState("банке");
   const handlingBankReturn = useRef(false);
@@ -598,8 +607,21 @@ export function CheckoutFlow() {
     if (!code) return;
 
     setPromoError(null);
+    setPromoNotice(null);
     setUpdatingPromo(true);
     try {
+      // An insert-card code opens the bonus choice instead of applying as is.
+      if (looksLikeCardCode(code)) {
+        const found = await lookupCardCode(code);
+        if (found) {
+          if (found.status === "used") setPromoError(t("checkout.card.used"));
+          else {
+            setCard(found);
+            setPromoCode("");
+          }
+          return;
+        }
+      }
       await applyPromoCode(code);
       setPromoCode("");
     } catch (err) {
@@ -632,6 +654,11 @@ export function CheckoutFlow() {
       setUpdatingPromo(false);
     }
   };
+
+  const freeDeliveryRaw = (cart?.metadata as Record<string, unknown> | null | undefined)?.[
+    FREE_DELIVERY_META
+  ];
+  const freeDeliveryCode = typeof freeDeliveryRaw === "string" ? freeDeliveryRaw : null;
 
   const inputClass =
     "w-full rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-3 py-2 font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone)] focus:border-[color:var(--color-brass)] focus:outline-none";
@@ -1027,6 +1054,26 @@ export function CheckoutFlow() {
                 {promoError}
               </p>
             ) : null}
+            {card ? (
+              <BonusCardChoice
+                card={card}
+                onDone={(message) => {
+                  setCard(null);
+                  setPromoNotice(message);
+                }}
+                onCancel={() => setCard(null)}
+              />
+            ) : null}
+            {promoNotice ? (
+              <p className="mt-3 font-[family-name:var(--font-body)] text-sm font-medium text-[color:var(--color-bone)]">
+                {promoNotice}
+              </p>
+            ) : null}
+            {freeDeliveryCode ? (
+              <p className="mt-3 text-[13px] text-[color:var(--color-bone-2)]">
+                {t("checkout.card.freeDeliveryLine", { code: freeDeliveryCode })}
+              </p>
+            ) : null}
             {cart?.promotions?.length ? (
               <ul className="mt-3 space-y-2">
                 {cart.promotions.map((promotion) => (
@@ -1039,7 +1086,9 @@ export function CheckoutFlow() {
                         ? t("checkout.loyaltyDiscount", {
                             percent: String(loyaltyPercentOf(promotion.code)),
                           })
-                        : promotion.code || t("checkout.automaticDiscount")}
+                        : promotion.code?.startsWith("LN-")
+                          ? t("checkout.card.discountLine", { code: promotion.code })
+                          : promotion.code || t("checkout.automaticDiscount")}
                     </span>
                     {promotion.code && !promotion.is_automatic ? (
                       <button

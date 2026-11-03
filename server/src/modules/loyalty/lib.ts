@@ -3,7 +3,6 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import {
   LOYALTY_TIERS,
   loyaltyCode,
-  nextTierFor,
   tierFor,
   type LoyaltyTier,
 } from "./tiers"
@@ -15,6 +14,9 @@ import {
  * over the receipt lines and refunds it like any other promotion. This file
  * only keeps every Customer in the group their paid total earns.
  */
+
+/** Customer metadata: lowest percent granted outside the ladder (insert card). */
+export const LOYALTY_FLOOR_META = "loyalty_floor_percent"
 
 /** Marks our groups so the Seller's own groups are never touched. */
 const GROUP_META_KEY = "loyalty_percent"
@@ -154,12 +156,18 @@ export async function paidTotalOf(container: MedusaContainer, customerId: string
   return Math.max(0, Math.round(spent * 100) / 100)
 }
 
-export function describeLoyalty(spent: number): LoyaltyStatus {
-  const tier = tierFor(spent)
-  const next = nextTierFor(spent)
+/**
+ * `floor` is a percent granted outside the ladder (an insert card's 3%
+ * privilege): the Customer gets the larger of it and their tier, and "next"
+ * is the first step that would actually raise the discount.
+ */
+export function describeLoyalty(spent: number, floor = 0): LoyaltyStatus {
+  const percent = Math.max(tierFor(spent)?.percent ?? 0, floor)
+  const next =
+    LOYALTY_TIERS.find((tier) => spent < tier.threshold && tier.percent > percent) ?? null
   return {
     spent,
-    percent: tier?.percent ?? 0,
+    percent,
     next: next
       ? {
           threshold: next.threshold,
@@ -178,7 +186,10 @@ export async function syncCustomerLoyalty(
   groups?: LoyaltyGroup[]
 ): Promise<LoyaltyStatus> {
   const customerModule = container.resolve(Modules.CUSTOMER)
-  const status = describeLoyalty(await paidTotalOf(container, customerId))
+  const customer = await customerModule.retrieveCustomer(customerId)
+  const floor =
+    Number((customer.metadata as Record<string, unknown> | null)?.[LOYALTY_FLOOR_META]) || 0
+  const status = describeLoyalty(await paidTotalOf(container, customerId), floor)
   const all = groups ?? (await loyaltyGroups(container))
   const target = all.find((group) => group.percent === status.percent)
 

@@ -155,6 +155,9 @@ export default defineConfig({
       resolve: "./src/modules/saved-pickup-point",
     },
     {
+      resolve: "./src/modules/bonus-card",
+    },
+    {
       resolve: "./src/modules/customer-oauth",
     },
     {

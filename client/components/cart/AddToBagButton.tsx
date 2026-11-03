@@ -94,7 +94,10 @@ export function AddToBagButton({
       )}
     >
       <span>
-        {label} — {formatPrice(linePrice, currency)}
+        {label} —{" "}
+        <span className="whitespace-nowrap text-[15px] font-bold tracking-[0.12em]">
+          {formatPrice(linePrice, currency)}
+        </span>
       </span>
       <span>↗</span>
     </button>
