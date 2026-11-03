@@ -1,13 +1,15 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { METADATA_VARIANT_FINISH } from "./constants"
+import { finishSwatchUrl } from "./finish-swatch"
 
 /**
  * A variant's thumbnail is the first product photo the Seller tagged with its
  * finish (product metadata `handles_photo_finishes`: upload file name →
  * colour id). Medusa copies `variant.thumbnail` onto cart and order lines, so
  * the order shows a brushed-chrome handle for brushed chrome instead of the
- * product cover, whatever colour that happens to be.
+ * product cover, whatever colour that happens to be. A finish without a
+ * tagged photo gets a swatch in its colour (see finish-swatch.ts).
  */
 
 /** `…/static/uploads/<name>?x` → `<name>`, the key the Admin widget saves. */
@@ -68,7 +70,10 @@ export async function syncVariantThumbnails(container: MedusaContainer) {
     const byFinish = thumbnailsByFinish(product.images, product.metadata?.handles_photo_finishes)
     for (const variant of product.variants ?? []) {
       const finish = variant.metadata?.[METADATA_VARIANT_FINISH]
-      const thumbnail = (typeof finish === "string" && byFinish.get(finish)) || null
+      // No photo of this finish: a drawn swatch in its colour, never the
+      // cover (which may show another colour).
+      const thumbnail =
+        typeof finish === "string" ? byFinish.get(finish) ?? finishSwatchUrl(finish) : null
       wanted.set(variant.id, thumbnail ?? product.thumbnail ?? null)
       if ((variant.thumbnail ?? null) !== thumbnail) {
         variantUpdates.push({ id: variant.id, thumbnail })
