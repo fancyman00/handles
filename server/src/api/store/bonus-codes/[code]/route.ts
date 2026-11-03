@@ -2,36 +2,24 @@ import type {
   AuthenticatedMedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework/http"
-import { isBonus, normalizeCode } from "../../../../modules/bonus-card/codes"
-import { BonusError, chooseBonus, findCode } from "../../../../modules/bonus-card/lib"
+import { BonusError, applyCode, findCode } from "../../../../modules/bonus-card/lib"
 
 /**
- * Is this an insert-card code, and what state is it in? The checkout calls
- * this before treating the text as an ordinary promo code: a card code opens
- * the bonus choice instead.
+ * Is this a Seller-issued code, and what does it give? The checkout asks
+ * before treating the text as an ordinary promo code.
  */
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
-  const code = normalizeCode(req.params.code)
-  const row = code ? await findCode(req.scope, code) : null
-  if (!row) return res.status(404).json({ message: "Not a card code" })
-  return res.json({
-    code: row.code,
-    status: row.status,
-    bonus: row.bonus,
-    cart_id: row.status === "chosen" ? row.cart_id : null,
-  })
+  const row = await findCode(req.scope, req.params.code)
+  if (!row) return res.status(404).json({ message: "Not a bonus code" })
+  return res.json({ code: row.code, status: row.status, bonus: row.bonus })
 }
 
-/** Body `{ bonus, cart_id }` — pick the card's one bonus. */
+/** Body `{ cart_id }` — apply the code's bonus to this cart / signed-in Customer. */
 export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
-  const code = normalizeCode(req.params.code)
-  const body = (req.body ?? {}) as { bonus?: unknown; cart_id?: unknown }
-  if (!code) return res.status(404).json({ message: "Такого кода нет." })
-  if (!isBonus(body.bonus)) return res.status(400).json({ message: "Выберите бонус." })
+  const body = (req.body ?? {}) as { cart_id?: unknown }
   try {
-    const row = await chooseBonus(req.scope, {
-      code,
-      bonus: body.bonus,
+    const row = await applyCode(req.scope, {
+      code: req.params.code,
       cartId: typeof body.cart_id === "string" ? body.cart_id : null,
       customerId: req.auth_context?.actor_id ?? null,
     })

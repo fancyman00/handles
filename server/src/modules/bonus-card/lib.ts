@@ -14,6 +14,7 @@ import type BonusCardService from "./service"
 import {
   DISCOUNT_PERCENT,
   PRIVILEGE_PERCENT,
+  lookupForms,
   newCode,
   type Bonus,
 } from "./codes"
@@ -47,20 +48,42 @@ function service(container: MedusaContainer) {
   return container.resolve<BonusCardService>(BONUS_CARD_MODULE)
 }
 
-export async function findCode(container: MedusaContainer, code: string) {
-  const [row] = await service(container).listBonusCodes({ code }, { take: 1 })
-  return (row as BonusCodeRow | undefined) ?? null
+/** The stored code the buyer meant, however they typed it. */
+export async function findCode(container: MedusaContainer, typed: string) {
+  const forms = lookupForms(typed)
+  if (!forms.length) return null
+  const rows = (await service(container).listBonusCodes(
+    { code: forms },
+    { take: null }
+  )) as BonusCodeRow[]
+  return forms.map((form) => rows.find((row) => row.code === form)).find(Boolean) ?? null
 }
 
-/** A fresh batch of unique codes for printing. */
+/**
+ * New codes with the bonus the Seller picked: either `count` generated
+ * `LN-XXXX-XXXX` codes for printing, or one code the Seller typed themselves
+ * (for a particular client).
+ */
 export async function generateBatch(
   container: MedusaContainer,
-  count: number,
-  batch: string
+  input: { count: number; batch: string; bonus: Bonus; customCode?: string | null }
 ): Promise<string[]> {
   const svc = service(container)
+  const { batch, bonus } = input
+
+  if (input.customCode) {
+    const code = input.customCode
+    const [taken] = await svc.listBonusCodes({ code }, { take: 1 })
+    const [promo] = await container
+      .resolve(Modules.PROMOTION)
+      .listPromotions({ code }, { take: 1 })
+    if (taken || promo) throw new BonusError(409, `Код ${code} уже занят`)
+    await svc.createBonusCodes([{ code, batch, bonus }])
+    return [code]
+  }
+
   const codes = new Set<string>()
-  while (codes.size < count) codes.add(newCode())
+  while (codes.size < input.count) codes.add(newCode())
   // A collision with an older batch is ~count/10^12 — retry the few that hit.
   const taken = await svc.listBonusCodes({ code: [...codes] }, { take: null })
   for (const row of taken as BonusCodeRow[]) {
@@ -69,13 +92,13 @@ export async function generateBatch(
     while (codes.has(fresh)) fresh = newCode()
     codes.add(fresh)
   }
-  await svc.createBonusCodes([...codes].map((code) => ({ code, batch })))
+  await svc.createBonusCodes([...codes].map((code) => ({ code, batch, bonus })))
   return [...codes]
 }
 
 /**
- * The 5% promotion behind a card code: created when the holder first picks
- * 5%, its own campaign capped at one use so a placed Order burns it.
+ * The 5% promotion behind a code: created the first time a buyer enters it,
+ * its own campaign capped at one use so a placed Order burns it.
  */
 async function setDiscountPromotion(
   container: MedusaContainer,
@@ -125,29 +148,28 @@ async function setFreeDeliveryMeta(
 ) {
   const cart = await openCart(container, cartId)
   if (!cart) return
-  const metadata = { ...((cart.metadata as Record<string, unknown> | null) ?? {}) }
-  if (code) metadata[FREE_DELIVERY_META] = code
-  else delete metadata[FREE_DELIVERY_META]
+  // Medusa merges metadata on update; an empty string is how a key is deleted.
+  const metadata = {
+    ...((cart.metadata as Record<string, unknown> | null) ?? {}),
+    [FREE_DELIVERY_META]: code ?? "",
+  }
   await container.resolve(Modules.CART).updateCarts(cartId, { metadata })
 }
 
-/** Undo a `chosen` bonus on the cart that held it, so it can move or change. */
+/** Take a code off the cart that held it, so it can move to the buyer's new cart. */
 async function release(container: MedusaContainer, row: BonusCodeRow) {
-  if (row.status !== "chosen") return
+  if (row.status !== "chosen" || !(await openCart(container, row.cart_id))) return
   if (row.bonus === "discount5") {
-    await setDiscountPromotion(container, row.code, false)
-    if (await openCart(container, row.cart_id)) {
-      await updateCartPromotionsWorkflow(container).run({
-        input: {
-          cart_id: row.cart_id!,
-          promo_codes: [row.code],
-          action: PromotionActions.REMOVE,
-        },
-      })
-    }
+    await updateCartPromotionsWorkflow(container).run({
+      input: {
+        cart_id: row.cart_id!,
+        promo_codes: [row.code],
+        action: PromotionActions.REMOVE,
+      },
+    })
   }
-  if (row.bonus === "free_delivery" && row.cart_id) {
-    await setFreeDeliveryMeta(container, row.cart_id, null)
+  if (row.bonus === "free_delivery") {
+    await setFreeDeliveryMeta(container, row.cart_id!, null)
   }
 }
 
@@ -168,24 +190,23 @@ async function refreshPromotions(container: MedusaContainer, cartId: string) {
 }
 
 /**
- * The holder picks their one bonus. 5% and free delivery stay switchable until
- * an Order is placed with them; the 3% privilege is bound to the signed-in
- * Customer at once and is final.
+ * The buyer entered a code: apply the bonus the Seller gave it. 5% and free
+ * delivery sit on the cart until an Order is placed with them; the 3%
+ * privilege is bound to the signed-in Customer at once and is final.
  */
-export async function chooseBonus(
+export async function applyCode(
   container: MedusaContainer,
-  input: { code: string; bonus: Bonus; cartId: string | null; customerId: string | null }
+  input: { code: string; cartId: string | null; customerId: string | null }
 ): Promise<BonusCodeRow> {
   const svc = service(container)
   const row = await findCode(container, input.code)
-  if (!row) throw new BonusError(404, "Такого кода нет. Проверьте, как он напечатан на карточке.")
+  if (!row || !row.bonus) throw new BonusError(404, "Такого кода нет.")
   if (row.status === "used") throw new BonusError(409, "Этот код уже использован.")
 
-  if (input.bonus === "privilege3") {
+  if (row.bonus === "privilege3") {
     if (!input.customerId) {
-      throw new BonusError(401, "Чтобы подключить привилегию, войдите в личный кабинет.")
+      throw new BonusError(401, "Чтобы подключить привилегию 3%, войдите в личный кабинет и введите код ещё раз.")
     }
-    await release(container, row)
     const customerModule = container.resolve(Modules.CUSTOMER)
     const customer = await customerModule.retrieveCustomer(input.customerId)
     const metadata = (customer.metadata as Record<string, unknown> | null) ?? {}
@@ -201,7 +222,6 @@ export async function chooseBonus(
       {
         id: row.id,
         status: "used",
-        bonus: "privilege3",
         cart_id: input.cartId,
         customer_id: input.customerId,
         used_at: new Date(),
@@ -213,8 +233,8 @@ export async function chooseBonus(
   const cart = await openCart(container, input.cartId)
   if (!cart) throw new BonusError(400, "Корзина не найдена — добавьте товар и попробуйте снова.")
 
-  await release(container, row)
-  if (input.bonus === "discount5") {
+  if (row.cart_id !== cart.id) await release(container, row)
+  if (row.bonus === "discount5") {
     await setDiscountPromotion(container, row.code, true)
     await updateCartPromotionsWorkflow(container).run({
       input: { cart_id: cart.id, promo_codes: [row.code], action: PromotionActions.ADD },
@@ -226,7 +246,6 @@ export async function chooseBonus(
     {
       id: row.id,
       status: "chosen",
-      bonus: input.bonus,
       cart_id: cart.id,
       customer_id: input.customerId ?? row.customer_id,
     },
@@ -253,7 +272,7 @@ export async function burnCodesForOrder(container: MedusaContainer, orderId: str
   if (typeof meta === "string") codes.add(meta)
   for (const item of order.items ?? []) {
     for (const adj of item?.adjustments ?? []) {
-      if (typeof adj?.code === "string" && adj.code.startsWith("LN-")) codes.add(adj.code)
+      if (typeof adj?.code === "string") codes.add(adj.code)
     }
   }
   if (!codes.size) return []

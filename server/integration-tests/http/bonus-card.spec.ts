@@ -12,12 +12,13 @@ medusaIntegrationTestRunner({
     async function setup() {
       const ctx = await seedStoreContext(api, getContainer())
       const fx = await seedCheckout(api, ctx)
-      const batch = await api.post(
-        "/admin/bonus-codes",
-        { count: 3, batch: "test" },
-        { headers: ctx.adminHeaders }
-      )
-      return { ctx, fx, codes: batch.data.codes as string[] }
+      const make = async (body: Record<string, unknown>) =>
+        (await api.post("/admin/bonus-codes", { batch: "test", ...body }, { headers: ctx.adminHeaders }))
+          .data.codes as string[]
+      const [discount] = await make({ bonus: "discount5", count: 1 })
+      const [delivery] = await make({ bonus: "free_delivery", code: "Доставка-Иванов" })
+      const [privilege] = await make({ bonus: "privilege3", code: "mebel3" })
+      return { ctx, fx, codes: [discount, delivery, privilege] }
     }
 
     async function guestCart(ctx: any, fx: any, headers = ctx.headers) {
@@ -36,6 +37,16 @@ medusaIntegrationTestRunner({
       return pg("bonus_code").where({ code }).first()
     }
 
+    /** The code burns in the order.placed subscriber, after the API answered. */
+    async function usedRow(code: string) {
+      for (let i = 0; i < 50; i++) {
+        const row = await codeRow(code)
+        if (row?.status === "used") return row
+        await new Promise((r) => setTimeout(r, 100))
+      }
+      return codeRow(code)
+    }
+
     it("5%: applies once, burns on the order, refuses a second cart", async () => {
       const { ctx, fx, codes } = await setup()
       const code = codes[0]
@@ -44,9 +55,9 @@ medusaIntegrationTestRunner({
       // Typed sloppily, as from a printed card.
       const typed = code.toLowerCase().replace(/-/g, " ")
       const lookup = await api.get(`/store/bonus-codes/${encodeURIComponent(typed)}`, { headers: ctx.headers })
-      expect(lookup.data).toMatchObject({ code, status: "new" })
+      expect(lookup.data).toMatchObject({ code, status: "new", bonus: "discount5" })
 
-      await api.post(`/store/bonus-codes/${code}`, { bonus: "discount5", cart_id: cartId }, { headers: ctx.headers })
+      await api.post(`/store/bonus-codes/${encodeURIComponent(typed)}`, { cart_id: cartId }, { headers: ctx.headers })
       const cart = await api.get(`/store/carts/${cartId}?fields=+discount_total,+original_item_total,*promotions`, {
         headers: ctx.headers,
       })
@@ -55,22 +66,26 @@ medusaIntegrationTestRunner({
 
       const done = await completeCart(api, ctx, fx, { email: "card@example.com", cartId })
       expect(done.type).toBe("order")
-      expect(await codeRow(code)).toMatchObject({ status: "used", bonus: "discount5", order_id: done.order.id })
+      expect(await usedRow(code)).toMatchObject({ status: "used", bonus: "discount5", order_id: done.order.id })
 
       const second = await guestCart(ctx, fx)
       const again = await api
-        .post(`/store/bonus-codes/${code}`, { bonus: "discount5", cart_id: second }, { headers: ctx.headers })
+        .post(`/store/bonus-codes/${code}`, { cart_id: second }, { headers: ctx.headers })
         .catch((e: any) => e.response)
       expect(again.status).toBe(409)
     })
 
-    it("free delivery: travels to the order metadata and switching back clears it", async () => {
+    it("free delivery (Seller's own code): moves with the buyer to a new cart, lands on the order", async () => {
       const { ctx, fx, codes } = await setup()
       const code = codes[1]
+      expect(code).toBe("ДОСТАВКА-ИВАНОВ")
+      const firstCart = await guestCart(ctx, fx)
       const cartId = await guestCart(ctx, fx)
 
-      await api.post(`/store/bonus-codes/${code}`, { bonus: "discount5", cart_id: cartId }, { headers: ctx.headers })
-      await api.post(`/store/bonus-codes/${code}`, { bonus: "free_delivery", cart_id: cartId }, { headers: ctx.headers })
+      await api.post(`/store/bonus-codes/${encodeURIComponent("доставка-иванов")}`, { cart_id: firstCart }, { headers: ctx.headers })
+      await api.post(`/store/bonus-codes/${encodeURIComponent(code)}`, { cart_id: cartId }, { headers: ctx.headers })
+      const old = await api.get(`/store/carts/${firstCart}?fields=metadata`, { headers: ctx.headers })
+      expect(old.data.cart.metadata?.bonus_free_delivery_code).toBeUndefined()
       const cart = await api.get(`/store/carts/${cartId}?fields=metadata,+discount_total,*promotions`, {
         headers: ctx.headers,
       })
@@ -86,23 +101,32 @@ medusaIntegrationTestRunner({
         filters: { id: done.order.id },
       })
       expect((orders[0] as any).metadata?.bonus_free_delivery_code).toBe(code)
-      expect(await codeRow(code)).toMatchObject({ status: "used", bonus: "free_delivery" })
+      expect(await usedRow(code)).toMatchObject({ status: "used", bonus: "free_delivery" })
+    })
+
+    it("refuses a Seller's code that is already taken", async () => {
+      const { ctx } = await setup()
+      const dup = await api
+        .post("/admin/bonus-codes", { batch: "x", bonus: "discount5", code: "MEBEL3" }, { headers: ctx.adminHeaders })
+        .catch((e: any) => e.response)
+      expect(dup.status).toBe(409)
     })
 
     it("3% privilege: needs a sign-in, then holds without any paid orders", async () => {
       const { ctx, fx, codes } = await setup()
       await ensureLoyaltySetup(getContainer())
       const code = codes[2]
+      expect(code).toBe("MEBEL3")
 
       const anon = await api
-        .post(`/store/bonus-codes/${code}`, { bonus: "privilege3" }, { headers: ctx.headers })
+        .post(`/store/bonus-codes/${code}`, {}, { headers: ctx.headers })
         .catch((e: any) => e.response)
       expect(anon.status).toBe(401)
 
       const customer = await registerCustomer(api, ctx)
       const headers = authHeaders(ctx, customer.token)
       const cartId = await guestCart(ctx, fx, headers)
-      await api.post(`/store/bonus-codes/${code}`, { bonus: "privilege3", cart_id: cartId }, { headers })
+      await api.post(`/store/bonus-codes/MEBEL3`, { cart_id: cartId }, { headers })
 
       const loyalty = await api.get("/store/customers/me/loyalty", { headers })
       expect(loyalty.data.loyalty).toMatchObject({ spent: 0, percent: 3, next: { percent: 5 } })

@@ -12,12 +12,8 @@ export type CardCode = {
 /** Cart metadata key the server sets for the free-delivery bonus. */
 export const FREE_DELIVERY_META = "bonus_free_delivery_code";
 
-/** Insert-card codes look like `LN-7K3Q-9XWD`; anything else is a plain promo code. */
-export function looksLikeCardCode(raw: string): boolean {
-  return /^LN[^0-9A-Z]*[0-9A-Z]{4}[^0-9A-Z]*[0-9A-Z]{4}$/i.test(raw.trim());
-}
-
-export async function lookupCardCode(raw: string): Promise<CardCode | null> {
+/** A Seller-issued code, or null when the text is an ordinary promo code. */
+export async function lookupBonusCode(raw: string): Promise<CardCode | null> {
   const sdk = createMedusaSdk();
   try {
     return await sdk.client.fetch<CardCode>(
@@ -28,10 +24,11 @@ export async function lookupCardCode(raw: string): Promise<CardCode | null> {
   }
 }
 
-export async function chooseCardBonus(code: string, bonus: CardBonus, cartId: string) {
+/** Apply the code's bonus to this cart (and the signed-in Customer). */
+export async function applyBonusCode(code: string, cartId: string) {
   const sdk = createMedusaSdk();
   return sdk.client.fetch<CardCode>(`/store/bonus-codes/${encodeURIComponent(code)}`, {
     method: "POST",
-    body: { bonus, cart_id: cartId },
+    body: { cart_id: cartId },
   });
 }

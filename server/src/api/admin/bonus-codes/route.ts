@@ -1,6 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
-import { generateBatch } from "../../../modules/bonus-card/lib"
+import { isBonus, normalizeCustomCode } from "../../../modules/bonus-card/codes"
+import { BonusError, generateBatch } from "../../../modules/bonus-card/lib"
 
 const MAX_BATCH = 5000
 
@@ -18,16 +19,14 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   }
   const batches = await pg("bonus_code")
     .whereNull("deleted_at")
-    .groupBy("batch")
+    .groupBy("batch", "bonus")
     .select(
       "batch",
+      "bonus",
       pg.raw("min(created_at) as created_at"),
       pg.raw("count(*)::int as total"),
       pg.raw("count(*) filter (where status = 'used')::int as used"),
-      pg.raw("count(*) filter (where status = 'chosen')::int as chosen"),
-      pg.raw("count(*) filter (where status = 'used' and bonus = 'discount5')::int as discount5"),
-      pg.raw("count(*) filter (where status = 'used' and bonus = 'privilege3')::int as privilege3"),
-      pg.raw("count(*) filter (where status = 'used' and bonus = 'free_delivery')::int as free_delivery")
+      pg.raw("count(*) filter (where status = 'chosen')::int as chosen")
     )
     .orderBy("created_at", "desc")
   const recent = await pg("bonus_code")
@@ -39,15 +38,39 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   return res.json({ batches, recent })
 }
 
-/** Body `{ count, batch }` → the new codes, for the print shop. */
+/**
+ * Body `{ bonus, batch, count }` → generated codes for printing, or
+ * `{ bonus, batch, code }` → one code the Seller typed for a particular client.
+ */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  const body = (req.body ?? {}) as { count?: unknown; batch?: unknown }
-  const count = Math.floor(Number(body.count))
+  const body = (req.body ?? {}) as {
+    count?: unknown
+    batch?: unknown
+    bonus?: unknown
+    code?: unknown
+  }
+  if (!isBonus(body.bonus)) return res.status(400).json({ message: "Выберите бонус" })
   const batch = typeof body.batch === "string" ? body.batch.trim().slice(0, 80) : ""
+  if (!batch) return res.status(400).json({ message: "Назовите партию" })
+
+  const typed = typeof body.code === "string" ? body.code.trim() : ""
+  const customCode = typed ? normalizeCustomCode(typed) : null
+  if (typed && !customCode) {
+    return res.status(400).json({
+      message: "Код — от 3 до 32 букв, цифр или дефисов, без пробелов",
+    })
+  }
+  const count = customCode ? 1 : Math.floor(Number(body.count))
   if (!Number.isFinite(count) || count < 1 || count > MAX_BATCH) {
     return res.status(400).json({ message: `Количество — от 1 до ${MAX_BATCH}` })
   }
-  if (!batch) return res.status(400).json({ message: "Назовите партию" })
-  const codes = await generateBatch(req.scope, count, batch)
-  return res.json({ batch, codes })
+  try {
+    const codes = await generateBatch(req.scope, { count, batch, bonus: body.bonus, customCode })
+    return res.json({ batch, bonus: body.bonus, codes })
+  } catch (error) {
+    if (error instanceof BonusError) {
+      return res.status(error.status).json({ message: error.message })
+    }
+    throw error
+  }
 }

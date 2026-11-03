@@ -24,12 +24,10 @@ import { ManualPickupPicker } from "@/components/checkout/ManualPickupPicker";
 import { cn } from "@/lib/utils";
 import { formatRuPhoneInput, parseRuPhone } from "@/lib/ru-phone";
 import { loyaltyPercentOf } from "@/lib/account/loyalty";
-import { BonusCardChoice } from "@/components/checkout/BonusCardChoice";
 import {
   FREE_DELIVERY_META,
-  lookupCardCode,
-  looksLikeCardCode,
-  type CardCode,
+  applyBonusCode,
+  lookupBonusCode,
 } from "@/lib/checkout/bonus-card";
 
 const LAST_ORDER_KEY = "handles_last_order";
@@ -75,6 +73,7 @@ export function CheckoutFlow() {
     updateCart,
     applyPromoCode,
     removePromoCode,
+    refreshCart,
     addShippingMethod,
     initiatePayment,
     completeCheckout,
@@ -107,7 +106,6 @@ export function CheckoutFlow() {
   const [promoCode, setPromoCode] = useState("");
   const [promoError, setPromoError] = useState<string | null>(null);
   const [updatingPromo, setUpdatingPromo] = useState(false);
-  const [card, setCard] = useState<CardCode | null>(null);
   const [promoNotice, setPromoNotice] = useState<string | null>(null);
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [returnBankName, setReturnBankName] = useState("банке");
@@ -610,17 +608,28 @@ export function CheckoutFlow() {
     setPromoNotice(null);
     setUpdatingPromo(true);
     try {
-      // An insert-card code opens the bonus choice instead of applying as is.
-      if (looksLikeCardCode(code)) {
-        const found = await lookupCardCode(code);
-        if (found) {
-          if (found.status === "used") setPromoError(t("checkout.card.used"));
-          else {
-            setCard(found);
-            setPromoCode("");
-          }
+      // A Seller-issued code carries its own bonus (5%, 3% privilege or free
+      // delivery) and goes through our route; anything else is a plain promo.
+      const found = await lookupBonusCode(code);
+      if (found?.bonus) {
+        if (found.status === "used") {
+          setPromoError(t("checkout.card.used"));
           return;
         }
+        if (!cart) return;
+        try {
+          await applyBonusCode(found.code, cart.id);
+        } catch (err) {
+          // Our route explains itself ("войдите в кабинет…"); show it as is.
+          setPromoError(
+            err instanceof Error && err.message ? err.message : t("checkout.promoInvalid")
+          );
+          return;
+        }
+        await refreshCart();
+        setPromoNotice(t(`checkout.card.done.${found.bonus}`));
+        setPromoCode("");
+        return;
       }
       await applyPromoCode(code);
       setPromoCode("");
@@ -1054,16 +1063,6 @@ export function CheckoutFlow() {
                 {promoError}
               </p>
             ) : null}
-            {card ? (
-              <BonusCardChoice
-                card={card}
-                onDone={(message) => {
-                  setCard(null);
-                  setPromoNotice(message);
-                }}
-                onCancel={() => setCard(null)}
-              />
-            ) : null}
             {promoNotice ? (
               <p className="mt-3 font-[family-name:var(--font-body)] text-sm font-medium text-[color:var(--color-bone)]">
                 {promoNotice}
@@ -1086,9 +1085,7 @@ export function CheckoutFlow() {
                         ? t("checkout.loyaltyDiscount", {
                             percent: String(loyaltyPercentOf(promotion.code)),
                           })
-                        : promotion.code?.startsWith("LN-")
-                          ? t("checkout.card.discountLine", { code: promotion.code })
-                          : promotion.code || t("checkout.automaticDiscount")}
+                        : promotion.code || t("checkout.automaticDiscount")}
                     </span>
                     {promotion.code && !promotion.is_automatic ? (
                       <button
