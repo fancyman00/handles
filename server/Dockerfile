@@ -44,6 +44,7 @@ RUN npm run build \
   && cp -r /tmp/handles-admin/. src/admin/ \
   && mkdir -p src/modules/checkout-setup \
   && cp -r /tmp/handles-checkout-setup/. src/modules/checkout-setup/   && mkdir -p src/modules/loyalty   && cp -r /tmp/handles-loyalty/. src/modules/loyalty/ \
+  && cp -r /tmp/handles-catalog/. src/modules/handles-catalog/ \
   && mkdir -p .medusa/client/src/admin \
   && cp -r /tmp/handles-admin/. .medusa/client/src/admin/ \
   && mkdir -p .medusa/client/src/modules/handles-catalog \
