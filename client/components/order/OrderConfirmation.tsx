@@ -6,6 +6,12 @@ import { useI18n } from "@/lib/i18n/provider";
 import { CartMoney } from "@/components/cart/CartMoney";
 import { ORDER_FIELDS, commerceConfigured } from "@/lib/medusa/config";
 import { createMedusaSdk } from "@/lib/sdk";
+import { submitRobokassaForm } from "@/lib/checkout/robokassa";
+import {
+  getOrderPaymentState,
+  startOrderPayment,
+  type OrderPaymentState,
+} from "@/lib/checkout/order-payment";
 
 const LAST_ORDER_KEY = "handles_last_order";
 
@@ -23,6 +29,50 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
   const { t } = useI18n();
   const [order, setOrder] = useState<OrderSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
+  const [payment, setPayment] = useState<OrderPaymentState | null>(null);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  // Paid or not, and can it be paid online — asked of the server every time,
+  // since a manager-payment order can be paid later from this very page.
+  useEffect(() => {
+    if (!commerceConfigured()) return;
+    let cancelled = false;
+    const returned =
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("robokassa_return") === "success";
+    (async () => {
+      if (returned) setChecking(true);
+      // ResultURL can trail the buyer's return by a few seconds.
+      for (let attempt = 0; attempt < (returned ? 10 : 1); attempt++) {
+        try {
+          const state = await getOrderPaymentState(orderId);
+          if (cancelled) return;
+          setPayment(state);
+          if (state.paid) break;
+        } catch {
+          break;
+        }
+        if (returned) await new Promise((r) => setTimeout(r, 3000));
+      }
+      if (!cancelled) setChecking(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [orderId]);
+
+  const pay = async () => {
+    setPaying(true);
+    setPayError(null);
+    try {
+      submitRobokassaForm(await startOrderPayment(orderId));
+    } catch (err) {
+      setPayError(err instanceof Error && err.message ? err.message : t("order.payError"));
+      setPaying(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -69,7 +119,22 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
           });
         }
       } catch {
-        /* guest orders may not be retrievable without auth */
+        // Guest orders may not be retrievable without auth; the payment route
+        // answers by order id alone, enough to show the number, sum and "pay".
+        try {
+          const state = await getOrderPaymentState(orderId);
+          if (!cancelled) {
+            setOrder({
+              id: state.id,
+              display_id: state.display_id ?? undefined,
+              total: state.total,
+              currency_code: state.currency_code,
+              paid: state.paid,
+            });
+          }
+        } catch {
+          /* really not found */
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -128,10 +193,42 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
           {t("order.emailSent", { email: order.email })}
         </p>
       )}
-      {/* Card orders are already paid; the rest wait for the manager's invoice. */}
+      {/* Paid orders say so; unpaid ones can be paid here or wait for the manager. */}
       <p className="mt-6 max-w-lg rounded-[2px] border border-[color:var(--color-brass)]/30 bg-[color:var(--color-brass)]/5 px-4 py-3 text-left font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-bone-2)]">
-        {t(order.paid ? "order.paidNext" : "order.managerNext")}
+        {checking
+          ? t("order.payChecking")
+          : t(
+              (payment?.paid ?? order.paid)
+                ? "order.paidNext"
+                : payment?.payable
+                  ? "order.payHint"
+                  : "order.managerNext"
+            )}
       </p>
+      {!checking && payment && !payment.paid && payment.payable ? (
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={() => void pay()}
+            disabled={paying}
+            className="inline-flex rounded-[2px] border border-[color:var(--color-bone)] bg-[color:var(--color-bone)] px-6 py-4 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] transition hover:opacity-90 disabled:opacity-60"
+          >
+            {paying ? t("order.paying") : `${t("order.payNow")} — `}
+            {paying ? null : <CartMoney amount={payment.total} currencyCode={payment.currency_code} />}
+          </button>
+          {payError ? (
+            <p role="alert" className="mt-3 font-[family-name:var(--font-body)] text-sm text-red-500">
+              {payError}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {!checking && payment && !payment.paid && typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("robokassa_return") === "success" ? (
+        <p className="mt-3 font-[family-name:var(--font-body)] text-sm text-[color:var(--color-mute)]">
+          {t("order.payPending")}
+        </p>
+      ) : null}
       <Link
         href="/catalog"
         className="mt-10 inline-flex rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-brass-deep)]"

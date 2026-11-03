@@ -85,6 +85,8 @@ function panel(order: any) {
       current: stage === summary.stage,
     })),
     next_step: nextStep(summary),
+    // The order page lets the buyer pay a manager-payment Order by card or QR.
+    pay_url: `${(process.env.STOREFRONT_URL || "http://localhost:3000").replace(/\/$/, "")}/order/${order.id}`,
     can: {
       sync: summary.carrier === "yandex" && Boolean(summary.requestId),
       tracking: Boolean(summary.fulfillmentId) && summary.carrier !== "yandex",

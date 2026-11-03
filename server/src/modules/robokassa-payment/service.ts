@@ -48,6 +48,9 @@ import {
 
 export type RobokassaSessionData = {
   cart_id?: string
+  /** Set when an already placed Order is paid later (order-payment.ts). */
+  order_id?: string
+  order_display_id?: string
   email?: string
   phone?: string
   items?: SaleLine[]
@@ -101,6 +104,7 @@ export default class RobokassaPaymentProviderService extends AbstractPaymentProv
     if (!sessionId) throw new Error("Medusa payment session ID is missing.")
 
     const cartId = stringValue(data.cart_id)
+    const orderId = stringValue(data.order_id)
     const email = stringValue(data.email).trim()
     const amount = new BigNumber(input.amount).numeric
     const outSum = amount.toFixed(2)
@@ -119,8 +123,11 @@ export default class RobokassaPaymentProviderService extends AbstractPaymentProv
     // 48-bit value remains exactly representable in JavaScript and collision
     // probability is negligible; Shp_session carries Medusa's actual id.
     const invId = String(crypto.randomBytes(6).readUIntBE(0, 6) || 1)
-    const returnUrl = new URL("checkout", ensureTrailingSlash(this.config.storefrontUrl))
-    if (cartId) returnUrl.searchParams.set("cart_id", cartId)
+    // An Order paid later returns to its own page; a checkout to the checkout.
+    const returnUrl = orderId
+      ? new URL(`order/${encodeURIComponent(orderId)}`, ensureTrailingSlash(this.config.storefrontUrl))
+      : new URL("checkout", ensureTrailingSlash(this.config.storefrontUrl))
+    if (cartId && !orderId) returnUrl.searchParams.set("cart_id", cartId)
     const successUrl = new URL(returnUrl)
     successUrl.searchParams.set("robokassa_return", "success")
     const failUrl = new URL(returnUrl)
@@ -133,7 +140,10 @@ export default class RobokassaPaymentProviderService extends AbstractPaymentProv
       MerchantLogin: this.config.merchantLogin,
       OutSum: outSum,
       InvId: invId,
-      Description: `Оплата заказа ${cartId || invId}`.slice(0, 100),
+      Description: (data.order_display_id
+        ? `Оплата заказа №${data.order_display_id}`
+        : `Оплата заказа ${cartId || invId}`
+      ).slice(0, 100),
       Email: email,
       Culture: "ru",
       Encoding: "utf-8",
@@ -171,8 +181,17 @@ export default class RobokassaPaymentProviderService extends AbstractPaymentProv
   }
 
   async authorizePayment(input: AuthorizePaymentInput): Promise<AuthorizePaymentOutput> {
-    const currentStatus = statusFromData(input.data)
     const data = (input.data ?? {}) as RobokassaSessionData
+    // An Order paid later is captured by capturePaymentWorkflow (order-payment.ts),
+    // which also records the Order transaction; report it authorized here.
+    if (data.order_id) {
+      const status = statusFromData(input.data)
+      return {
+        data: input.data,
+        status: status === PaymentSessionStatus.CAPTURED ? PaymentSessionStatus.AUTHORIZED : status,
+      }
+    }
+    const currentStatus = statusFromData(input.data)
     if (
       currentStatus !== PaymentSessionStatus.PENDING ||
       this.config.testMode ||

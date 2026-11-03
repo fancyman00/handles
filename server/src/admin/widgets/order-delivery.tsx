@@ -44,6 +44,7 @@ type Panel = {
   summary: Summary
   timeline: { stage: string; label: string; done: boolean; current: boolean }[]
   next_step: string
+  pay_url?: string
   can: Record<"sync" | "tracking" | "ship" | "deliver" | "notify", boolean>
 }
 
@@ -150,6 +151,31 @@ const OrderDeliveryWidget = ({
           {summary.stageLabel}
         </Badge>
       </div>
+
+      {!summary.paid && !summary.canceled && panel.pay_url ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3">
+          <div>
+            <Text size="small" weight="plus">
+              Ссылка на оплату картой или по QR
+            </Text>
+            <Text size="small" className="text-ui-fg-subtle break-all">
+              {panel.pay_url}
+            </Text>
+          </div>
+          <Button
+            size="small"
+            variant="secondary"
+            onClick={() => {
+              void navigator.clipboard
+                .writeText(panel.pay_url!)
+                .then(() => toast.success("Ссылка скопирована — отправьте её клиенту"))
+                .catch(() => toast.error("Не удалось скопировать"))
+            }}
+          >
+            Скопировать
+          </Button>
+        </div>
+      ) : null}
 
       {freeDeliveryCode ? (
         <div className="bg-ui-tag-green-bg px-6 py-3">

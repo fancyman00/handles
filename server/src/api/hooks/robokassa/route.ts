@@ -9,6 +9,7 @@ import {
   ROBOKASSA_PROVIDER_ID,
   robokassaOptionsFromEnv,
 } from "../../../modules/robokassa-payment/config"
+import { settleOrderSession } from "../../../modules/robokassa-payment/order-payment"
 import { isGenuineCallback } from "../../../modules/robokassa-payment/service"
 import { stringRecord, stringValue, valueOf } from "../../../modules/robokassa-payment/signature"
 
@@ -58,6 +59,17 @@ async function handle(req: MedusaRequest, res: MedusaResponse) {
     },
   })
   logger.info(`Robokassa callback: session ${sessionId} paid`)
+
+  // An Order paid after placing has no cart to complete: settle it now.
+  const settled = await settleOrderSession(req.scope, session.id)
+  if (settled) {
+    logger.info(
+      `Robokassa callback: order ${settled.orderId} paid (payment ${settled.paymentId}${
+        settled.already ? ", already captured" : ""
+      })`
+    )
+    return res.type("text/plain").send(`OK${invId}`)
+  }
 
   const eventBus = req.scope.resolve(Modules.EVENT_BUS)
   const paymentOptions = (paymentModule as { options?: Record<string, number> }).options ?? {}
