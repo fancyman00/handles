@@ -26,7 +26,12 @@ jobs:
             git fetch origin main
             git merge --ff-only origin/main
             docker compose build medusa storefront
-            docker compose up -d --no-build medusa storefront
+            # On failure print why the backend did not come up, then fail.
+            if ! docker compose up -d --no-build medusa storefront; then
+              docker compose ps -a
+              docker compose logs --no-color --tail=150 medusa
+              exit 1
+            fi
             # Seed catalog finish GLBs into Medusa uploads volume (gitignored path).
             FINISH_DIR="client/public/models/finishes"
             if [ -d "$FINISH_DIR" ]; then
