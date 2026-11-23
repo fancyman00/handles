@@ -208,10 +208,10 @@ export function MountingDiagram({
         ))}
       </svg>
 
-      <p className="mt-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+      <p className="mt-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
         {t("mounting.diagramNote", { unit: mm })}
       </p>
-      <p className="mt-1.5 max-w-xl font-[family-name:var(--font-body)] text-[11px] leading-snug text-[color:var(--color-mute)] opacity-45">
+      <p className="mt-1.5 max-w-xl font-[family-name:var(--font-body)] text-[13px] leading-snug text-[color:var(--color-mute)] opacity-45">
         {t("mounting.diagramDisclaimer")}
       </p>
     </div>
@@ -357,7 +357,7 @@ export function MountingExplorer({
               type="button"
               onClick={() => setSelected(row.lengthMm)}
               aria-pressed={on}
-              className={`rounded-[2px] border px-3 py-1.5 font-[family-name:var(--font-mono)] text-[12px] tabular-nums tracking-[0.14em] transition ${
+              className={`rounded-[2px] border px-3 py-1.5 font-[family-name:var(--font-mono)] text-[14px] tabular-nums tracking-[0.14em] transition ${
                 on
                   ? "border-[color:var(--color-brass)] text-[color:var(--color-brass)]"
                   : "border-[color:var(--color-ink-3)] text-[color:var(--color-mute)] hover:border-[color:var(--color-bone-2)] hover:text-[color:var(--color-bone-2)]"

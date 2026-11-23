@@ -32,7 +32,7 @@ export function LoyaltyCard() {
   return (
     <section className="border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-4 py-5 md:px-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+        <h2 className="font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
           {t("account.loyaltyTitle")}
         </h2>
         <p className="font-[family-name:var(--font-editorial)] text-2xl italic text-[color:var(--color-brass)]">
@@ -80,7 +80,7 @@ export function LoyaltyCard() {
             <li
               key={tier.threshold}
               className={
-                "rounded-[2px] border px-3 py-2 font-[family-name:var(--font-mono)] text-[12px] " +
+                "rounded-[2px] border px-3 py-2 font-[family-name:var(--font-mono)] text-[14px] " +
                 (tier.percent === status.percent
                   ? "border-[color:var(--color-brass)] text-[color:var(--color-brass)]"
                   : reached
@@ -95,7 +95,7 @@ export function LoyaltyCard() {
           );
         })}
       </ol>
-      <p className="mt-3 text-[13px] text-[color:var(--color-mute)]">
+      <p className="mt-3 text-[15px] text-[color:var(--color-mute)]">
         {t("account.loyaltyHint")}
       </p>
     </section>

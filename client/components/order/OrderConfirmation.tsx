@@ -147,7 +147,7 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
 
   if (loading) {
     return (
-      <p className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+      <p className="font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
         {t("order.loading")}
       </p>
     );
@@ -161,7 +161,7 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
         </p>
         <Link
           href="/catalog"
-          className="mt-6 inline-block font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
+          className="mt-6 inline-block font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
         >
           {t("order.continue")}
         </Link>
@@ -171,13 +171,13 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
 
   return (
     <div className="max-w-xl py-16">
-      <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+      <p className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
         {t("order.confirmed")}
       </p>
       <h1 className="mt-4 font-[family-name:var(--font-editorial)] text-5xl italic tracking-tight text-[color:var(--color-bone)]">
         {t("order.thanks")}
       </h1>
-      <p className="mt-6 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)]">
+      <p className="mt-6 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)]">
         {t("order.number")}{" "}
         <span className="text-[color:var(--color-brass)]">
           #{order.display_id ?? order.id.slice(-8)}
@@ -211,7 +211,7 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
             type="button"
             onClick={() => void pay()}
             disabled={paying}
-            className="inline-flex rounded-[2px] border border-[color:var(--color-bone)] bg-[color:var(--color-bone)] px-6 py-4 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] transition hover:opacity-90 disabled:opacity-60"
+            className="inline-flex rounded-[2px] border border-[color:var(--color-bone)] bg-[color:var(--color-bone)] px-6 py-4 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] transition hover:opacity-90 disabled:opacity-60"
           >
             {paying ? t("order.paying") : `${t("order.payNow")} — `}
             {paying ? null : <CartMoney amount={payment.total} currencyCode={payment.currency_code} />}
@@ -231,7 +231,7 @@ export function OrderConfirmation({ orderId }: { orderId: string }) {
       ) : null}
       <Link
         href="/catalog"
-        className="mt-10 inline-flex rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-brass-deep)]"
+        className="mt-10 inline-flex rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-4 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-brass-deep)]"
       >
         {t("order.continue")}
       </Link>

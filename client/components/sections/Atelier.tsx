@@ -31,7 +31,7 @@ export function Atelier() {
         </motion.div>
 
         <div className="relative z-10 mx-auto max-w-[1600px] px-6 md:px-12">
-          <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+          <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
             <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
             {t("atelier.kicker")}
           </p>
@@ -62,7 +62,7 @@ export function Atelier() {
                 transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                 className="flex min-h-[320px] flex-col justify-between rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-6"
               >
-                <div className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
+                <div className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
                   {item.id}
                 </div>
                 <div>
@@ -82,7 +82,7 @@ export function Atelier() {
       <section className="border-t border-[color:var(--color-ink-3)] py-24">
         <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-12 px-6 md:grid-cols-12 md:px-12">
           <div className="md:col-span-4">
-            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
               {t("atelier.noteKicker")}
             </p>
@@ -106,7 +106,7 @@ export function Atelier() {
         className="border-t border-[color:var(--color-ink-3)] py-24"
       >
         <div className="mx-auto max-w-[1600px] px-6 md:px-12">
-          <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+          <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
             <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
             {t("atelier.chooseKicker")}
           </p>
@@ -132,7 +132,7 @@ export function Atelier() {
                 transition={{ duration: 0.7, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
                 className="border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] p-5"
               >
-                <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
+                <p className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
                   {String(i + 1).padStart(2, "0")}
                 </p>
                 <h3 className="mt-4 font-[family-name:var(--font-editorial)] text-2xl italic leading-tight text-[color:var(--color-bone)]">
@@ -181,7 +181,7 @@ export function Atelier() {
       >
         <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-12 px-6 md:grid-cols-12 md:px-12">
           <div className="md:col-span-5">
-            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
               {t("atelier.sizeKicker")}
             </p>
@@ -207,7 +207,7 @@ export function Atelier() {
       >
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-12 px-6 md:grid-cols-2 md:px-12">
           <div>
-            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
               {t("atelier.careKicker")}
             </p>
@@ -220,7 +220,7 @@ export function Atelier() {
           <div className="space-y-6 font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]">
             <p>{t("atelier.careP1")}</p>
             <p>{t("atelier.careP2")}</p>
-            <ul className="divide-y divide-[color:var(--color-ink-3)] border-y border-[color:var(--color-ink-3)] pt-0 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em]">
+            <ul className="divide-y divide-[color:var(--color-ink-3)] border-y border-[color:var(--color-ink-3)] pt-0 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em]">
               <li className="flex items-center justify-between py-3">
                 <span className="text-[color:var(--color-bone-3)]">{t("atelier.daily")}</span>
                 <span className="text-[color:var(--color-bone)]">{t("atelier.dailyV")}</span>

@@ -69,7 +69,7 @@ export function HandleCard({ handle, index = 0, large = false, lengthMm = null }
             background: `radial-gradient(130% 80% at 50% 10%, color-mix(in oklab, ${finish.hex} 18%, transparent) 0%, transparent 55%), linear-gradient(180deg, var(--color-ink-2) 0%, var(--color-ink) 100%)`,
           }}
         >
-          <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
+          <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-[2px] bg-[color:var(--color-ink)]/72 px-2 py-1 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)] backdrop-blur-sm">
             {isPremiumFinish(handle.finish) ? (
               <>
                 <span className="text-[color:var(--color-brass)]">{t("common.premium")}</span>
@@ -81,7 +81,7 @@ export function HandleCard({ handle, index = 0, large = false, lengthMm = null }
 
           {/* edition badge */}
           {handle.edition && (
-            <div className="absolute right-4 top-4 z-10 rounded-full border border-[color:var(--color-brass)]/50 px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]">
+            <div className="absolute right-4 top-4 z-10 rounded-full border border-[color:var(--color-brass)]/50 px-3 py-1 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]">
               {t("common.ltd")}
             </div>
           )}
@@ -110,7 +110,7 @@ export function HandleCard({ handle, index = 0, large = false, lengthMm = null }
 
           {/* rising detail strip on hover */}
           <div className="absolute inset-x-0 bottom-0 z-20 translate-y-full bg-[color:var(--color-ink-2)]/95 px-4 py-3 backdrop-blur transition-transform duration-500 group-hover:translate-y-0">
-            <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)]">
+            <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)]">
               <span>{t("common.viewPiece")}</span>
               <span className="text-[color:var(--color-brass)]">
                 {handle.dimensions.length}×{handle.dimensions.width}
@@ -132,7 +132,7 @@ export function HandleCard({ handle, index = 0, large = false, lengthMm = null }
             <h3 className="font-[family-name:var(--font-editorial)] text-xl italic leading-tight tracking-tight text-[color:var(--color-bone)] sm:text-2xl">
               {finishLabel}
             </h3>
-            <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-[color:var(--color-mute)]">
+            <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.16em] text-[color:var(--color-mute)]">
               {t(profileLabelKey(handle))} · {t(profileSpecKey(handle))}
             </p>
           </div>
@@ -140,7 +140,7 @@ export function HandleCard({ handle, index = 0, large = false, lengthMm = null }
             <p className="font-[family-name:var(--font-body)] text-sm text-[color:var(--color-brass)]">
               {priceLabel}
             </p>
-            <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-[color:var(--color-mute)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition group-hover:text-[color:var(--color-brass)] group-hover:decoration-[color:var(--color-brass)]">
+            <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.16em] text-[color:var(--color-mute)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition group-hover:text-[color:var(--color-brass)] group-hover:decoration-[color:var(--color-brass)]">
               {t("common.viewPiece")} →
             </p>
           </div>

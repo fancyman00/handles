@@ -7,10 +7,10 @@ export const inputClass =
   "w-full rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-3 py-2 font-[family-name:var(--font-body)] text-sm text-[color:var(--color-bone)] focus:border-[color:var(--color-brass)] focus:outline-none";
 
 export const primaryButtonClass =
-  "w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-3 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:opacity-90 disabled:opacity-60";
+  "w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-3 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:opacity-90 disabled:opacity-60";
 
 export const ghostButtonClass =
-  "rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-4 py-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)] transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-bone)] disabled:opacity-60";
+  "rounded-[2px] border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-4 py-2 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)] transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-bone)] disabled:opacity-60";
 
 export function Field({
   label,
@@ -23,7 +23,7 @@ export function Field({
 }) {
   return (
     <label htmlFor={htmlFor} className="block space-y-1.5">
-      <span className="block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+      <span className="block font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
         {label}
       </span>
       {children}

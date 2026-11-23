@@ -222,7 +222,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
       <section className="mx-auto max-w-[1360px] px-6 pb-8 md:px-12 3xl:max-w-[1800px]">
         <div className="grid items-end gap-6 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-7">
-            <p className="mb-3 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            <p className="mb-3 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
               {t("studio.kicker")}
             </p>
@@ -270,13 +270,13 @@ export function Studio({ handles }: { handles: Handle[] }) {
                     >
                       {c.label}
                     </div>
-                    <div className="mt-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+                    <div className="mt-1 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
                       {c.layout}
                     </div>
                   </div>
                   <span
                     className={cn(
-                      "text-[13px]",
+                      "text-[15px]",
                       cabinet === c.id
                         ? "text-[color:var(--color-brass)]"
                         : "text-[color:var(--color-mute)]"
@@ -293,18 +293,18 @@ export function Studio({ handles }: { handles: Handle[] }) {
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                className="mt-3 font-[family-name:var(--font-body)] text-[13px] leading-relaxed text-[color:var(--color-mute)]"
+                className="mt-3 font-[family-name:var(--font-body)] text-[15px] leading-relaxed text-[color:var(--color-mute)]"
               >
                 {cabinetOption.desc}
               </motion.p>
             </AnimatePresence>
-            <p className="mt-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-bone-3)]">
+            <p className="mt-2 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] text-[color:var(--color-bone-3)]">
               {t("studio.sFurnAxes")} · {cabinetSizeLabel}
             </p>
 
             {cabinet === "double-door" && (
               <div className="mt-4">
-                <p className="mb-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+                <p className="mb-2 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
                   {t("studio.handleLayout")}
                 </p>
                 <div className="grid grid-cols-1 gap-1.5">
@@ -320,7 +320,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
                       onClick={() => setDoorHandleLayout(id)}
                       aria-pressed={doorHandleLayout === id}
                       className={cn(
-                        "rounded-[2px] border px-3 py-2 text-left font-[family-name:var(--font-body)] text-[13px] transition",
+                        "rounded-[2px] border px-3 py-2 text-left font-[family-name:var(--font-body)] text-[15px] transition",
                         doorHandleLayout === id
                           ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/10 text-[color:var(--color-brass)]"
                           : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-2)] hover:border-[color:var(--color-brass)]/40"
@@ -368,7 +368,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
                 </button>
               ))}
             </div>
-            <p className="mt-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+            <p className="mt-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
               {WOOD_LABELS[wood.id]}
             </p>
           </div>
@@ -403,12 +403,12 @@ export function Studio({ handles }: { handles: Handle[] }) {
 
             {/* HUD — top */}
             <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4">
-              <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]">
+              <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.25em] text-[color:var(--color-brass)]">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[color:var(--color-brass)] shadow-[0_0_12px_rgba(122,128,136,0.85)]" />
                 {t("studio.hudLive")}
               </div>
               <div className="flex items-start gap-3">
-                <div className="text-right font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-bone-3)]">
+                <div className="text-right font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.25em] text-[color:var(--color-bone-3)]">
                   <div>{representativeHandle.name}</div>
                   <div className="text-[color:var(--color-mute)]">
                     {representativeHandle.dimensions.length} ×{" "}
@@ -419,7 +419,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
                   <button
                     type="button"
                     onClick={() => setShowMountDebug((open) => !open)}
-                    className="pointer-events-auto grid h-8 place-items-center rounded-full border border-white/15 bg-[color:var(--color-ink)]/60 px-2.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
+                    className="pointer-events-auto grid h-8 place-items-center rounded-full border border-white/15 bg-[color:var(--color-ink)]/60 px-2.5 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
                     aria-pressed={showMountDebug}
                   >
                     Debug
@@ -465,7 +465,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
 
             {/* HUD — bottom */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-4">
-              <div className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+              <div className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
                 <div className="text-[color:var(--color-bone-3)]">
                   {t("studio.sFurnAxes")} · {cabinetSizeLabel}
                 </div>
@@ -475,14 +475,14 @@ export function Studio({ handles }: { handles: Handle[] }) {
                 <button
                   type="button"
                   onClick={() => setShowSpec((s) => !s)}
-                  className="pointer-events-auto rounded-full border border-[color:var(--color-brass)]/40 bg-[color:var(--color-ink)]/60 px-3 py-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
+                  className="pointer-events-auto rounded-full border border-[color:var(--color-brass)]/40 bg-[color:var(--color-ink)]/60 px-3 py-1 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)] backdrop-blur transition hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
                 >
                   {showSpec ? t("studio.hide") : t("studio.show")} {t("studio.spec")}
                 </button>
                 <button
                   type="button"
                   onClick={exportSpecification}
-                  className="pointer-events-auto rounded-full border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-3 py-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-brass-deep)]"
+                  className="pointer-events-auto rounded-full border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-3 py-1 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-brass-deep)]"
                 >
                   {t("studio.exportPdf")}
                 </button>
@@ -597,7 +597,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
                   />
                   <span
                     className={cn(
-                      "flex-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em]",
+                      "flex-1 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em]",
                       finishId === f.id
                         ? "text-[color:var(--color-bone)]"
                         : "text-[color:var(--color-bone-3)]"
@@ -619,7 +619,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
                   onClick={() => setSelectedSizeMm(size)}
                   aria-pressed={selectedSizeMm === size}
                   className={cn(
-                    "rounded-[2px] border px-2 py-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] transition",
+                    "rounded-[2px] border px-2 py-2 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] transition",
                     selectedSizeMm === size
                       ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)]/10 text-[color:var(--color-brass)]"
                       : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-3)] hover:border-[color:var(--color-brass)]/50"
@@ -631,7 +631,7 @@ export function Studio({ handles }: { handles: Handle[] }) {
             </div>
 
             <div className="mt-8 border-t border-[color:var(--color-ink-3)] pt-4">
-              <div className="flex items-baseline justify-between font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em]">
+              <div className="flex items-baseline justify-between font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.25em]">
                 <span className="text-[color:var(--color-mute)]">
                   {t("studio.piecePrice")}
                 </span>
@@ -639,12 +639,12 @@ export function Studio({ handles }: { handles: Handle[] }) {
                   {formatPrice(representativeHandle.price, representativeHandle.currency)}
                 </span>
               </div>
-              <p className="mt-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+              <p className="mt-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
                 {t("studio.doubleHint")}
               </p>
               <Link
                 href={`/handle/${representativeHandle.slug}`}
-                className="mt-4 block w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-3 text-center font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-brass-deep)]"
+                className="mt-4 block w-full rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] py-3 text-center font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-brass-deep)]"
               >
                 {t("studio.orderFit")}
               </Link>
@@ -710,7 +710,7 @@ function SideHeader({
   return (
     <div
       className={cn(
-        "flex items-baseline justify-between font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em]",
+        "flex items-baseline justify-between font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em]",
         className
       )}
     >
@@ -722,7 +722,7 @@ function SideHeader({
 
 function Spec({ label, value }: { label: string; value: string }) {
   return (
-    <div className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em]">
+    <div className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em]">
       <div className="text-[color:var(--color-mute)]">— {label}</div>
       <div className="mt-1 text-[color:var(--color-bone)]">{value}</div>
     </div>

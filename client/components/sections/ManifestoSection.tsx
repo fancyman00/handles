@@ -36,7 +36,7 @@ export function ManifestoSection() {
       </motion.div>
 
       <div className="relative mx-auto max-w-[1400px] px-6 md:px-12">
-        <p className="mb-10 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+        <p className="mb-10 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
           <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
           {t("manifesto.kicker")}
         </p>
