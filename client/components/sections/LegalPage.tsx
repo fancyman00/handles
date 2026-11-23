@@ -21,7 +21,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         <h1 className="font-[family-name:var(--font-editorial)] text-4xl leading-tight tracking-tight text-[color:var(--color-bone)] md:text-5xl">
           {doc.title}
         </h1>
-        <p className="mt-4 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-brass)]">
+        <p className="mt-4 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em] text-[color:var(--color-brass)]">
           {t("legal.updated")} {doc.updated}
         </p>
         {doc.intro ? (
@@ -37,7 +37,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
             {s.paragraphs.map((p, i) => (
               <p
                 key={i}
-                className="mt-4 font-[family-name:var(--font-body)] text-base leading-relaxed text-[color:var(--color-bone-2)]"
+                className="mt-4 font-[family-name:var(--font-body)] text-lg leading-relaxed text-[color:var(--color-bone-2)]"
               >
                 {p}
               </p>

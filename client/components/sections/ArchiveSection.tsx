@@ -17,7 +17,7 @@ export function ArchiveSection({ handles }: Props) {
       <div className="mx-auto max-w-[1600px] px-6 md:px-12">
         <div className="flex items-end justify-between gap-8">
           <div>
-            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
               {t("archive.kicker")}
             </p>
@@ -33,7 +33,7 @@ export function ArchiveSection({ handles }: Props) {
           </div>
           <Link
             href="/catalog"
-            className="hidden font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-brass)] md:inline"
+            className="hidden font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.3em] text-[color:var(--color-brass)] md:inline"
           >
             {t("archive.open")}
           </Link>
@@ -57,7 +57,7 @@ export function ArchiveSection({ handles }: Props) {
                 href={`/handle/${h.slug}`}
                 className="grid grid-cols-12 items-center gap-4 border-b border-[color:var(--color-ink-3)] py-5 transition hover:bg-[color:var(--color-ink-2)]/50"
               >
-                <div className="col-span-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
+                <div className="col-span-1 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
                   {t("catalog.nf")}
                   {String(i + 1).padStart(2, "0")}
                 </div>
@@ -66,19 +66,19 @@ export function ArchiveSection({ handles }: Props) {
                     {h.name}
                   </div>
                 </div>
-                <div className="col-span-4 hidden font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:col-span-3 md:block">
+                <div className="col-span-4 hidden font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:col-span-3 md:block">
                   {translateCollection(h.collection, t)}
                 </div>
-                <div className="col-span-4 hidden font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:col-span-2 md:block">
+                <div className="col-span-4 hidden font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:col-span-2 md:block">
                   {h.designer}
                 </div>
-                <div className="col-span-2 hidden font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-mute)] md:block">
+                <div className="col-span-2 hidden font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em] text-[color:var(--color-mute)] md:block">
                   {h.madeIn}
                 </div>
-                <div className="col-span-4 text-right font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] md:col-span-1">
+                <div className="col-span-4 text-right font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] md:col-span-1">
                   {formatPrice(h.price, h.currency)}
                 </div>
-                <div className="col-span-3 hidden overflow-hidden text-right font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-mute)] md:col-span-0 md:block" />
+                <div className="col-span-3 hidden overflow-hidden text-right font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em] text-[color:var(--color-mute)] md:col-span-0 md:block" />
               </Link>
             </motion.div>
           ))}

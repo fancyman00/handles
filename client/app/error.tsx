@@ -32,7 +32,7 @@ export default function Error({
       <button
         type="button"
         onClick={() => reset()}
-        className="rounded-[2px] bg-[color:var(--color-brass)] px-5 py-3 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-ink)]"
+        className="rounded-[2px] bg-[color:var(--color-brass)] px-5 py-3 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em] text-[color:var(--color-ink)]"
       >
         Попробовать снова
       </button>

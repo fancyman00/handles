@@ -59,7 +59,7 @@ export function FinishLibrary({ handles }: Props) {
       className="relative border-t border-[color:var(--color-ink-3)] py-28 md:py-40"
     >
       <div className="mx-auto max-w-[1600px] px-6 md:px-12">
-        <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+        <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
           <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
           {t("finishLibrary.kicker")}
         </p>
@@ -109,7 +109,7 @@ export function FinishLibrary({ handles }: Props) {
                 className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
               />
 
-              <div className="absolute left-6 top-6 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] mix-blend-hard-light">
+              <div className="absolute left-6 top-6 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] mix-blend-hard-light">
                 <div>{finish.label}</div>
                 <div className="mt-1 text-[color:var(--color-ink-2)]">
                   {finish.materials.length ? finish.materials.join(" · ") : finish.label}
@@ -123,7 +123,7 @@ export function FinishLibrary({ handles }: Props) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.5 }}
-                  className="absolute bottom-6 left-6 right-6 flex items-end justify-between font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-ink)] mix-blend-hard-light"
+                  className="absolute bottom-6 left-6 right-6 flex items-end justify-between font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em] text-[color:var(--color-ink)] mix-blend-hard-light"
                 >
                   <div>
                     <div className="font-[family-name:var(--font-editorial)] text-4xl italic normal-case tracking-tight">
@@ -181,7 +181,7 @@ export function FinishLibrary({ handles }: Props) {
                         {entry.label}
                       </span>
                       <span
-                        className={`font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] transition ${
+                        className={`font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.25em] transition ${
                           activeMatch
                             ? "text-[color:var(--color-brass)]"
                             : "text-[color:var(--color-mute)]"

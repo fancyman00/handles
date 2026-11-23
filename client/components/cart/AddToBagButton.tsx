@@ -89,7 +89,7 @@ export function AddToBagButton({
       disabled={loading}
       onClick={onClick}
       className={cn(
-        "group relative mt-4 flex w-full items-center justify-between rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-5 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-brass-deep)] disabled:opacity-60",
+        "group relative mt-4 flex w-full items-center justify-between rounded-[2px] border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-6 py-5 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.3em] text-[color:var(--color-bone)] transition hover:bg-[color:var(--color-brass-deep)] disabled:opacity-60",
         className
       )}
     >

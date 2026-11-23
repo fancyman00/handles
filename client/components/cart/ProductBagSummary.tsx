@@ -47,13 +47,13 @@ export function ProductBagSummary({ handle }: { handle: Handle }) {
 
   return (
     <div className="mt-6 border-t border-[color:var(--color-ink-3)] pt-6">
-      <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+      <p className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
         {t("product.inBagTitle")}
       </p>
       <ul className="mt-3 divide-y divide-[color:var(--color-ink-3)]">
         {lines.map((line) => (
           <li key={line.id} className="flex items-center gap-3 py-2">
-            <span className="flex-1 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.12em] text-[color:var(--color-bone-2)]">
+            <span className="flex-1 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.12em] text-[color:var(--color-bone-2)]">
               {line.label}
             </span>
             <div className="flex items-center rounded-[2px] border border-[color:var(--color-ink-3)]">
@@ -65,32 +65,32 @@ export function ProductBagSummary({ handle }: { handle: Handle }) {
                     ? removeLine(line.id)
                     : updateLineQuantity(line.id, line.quantity - 1)
                 }
-                className="h-7 w-7 text-[13px] text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)] disabled:opacity-40"
+                className="h-7 w-7 text-[15px] text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)] disabled:opacity-40"
                 aria-label={t("product.decrease")}
               >
                 –
               </button>
-              <span className="min-w-[3ch] text-center font-[family-name:var(--font-mono)] text-[12px] text-[color:var(--color-bone)]">
+              <span className="min-w-[3ch] text-center font-[family-name:var(--font-mono)] text-[14px] text-[color:var(--color-bone)]">
                 {line.quantity}
               </span>
               <button
                 type="button"
                 disabled={loading}
                 onClick={() => updateLineQuantity(line.id, line.quantity + 1)}
-                className="h-7 w-7 text-[13px] text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)] disabled:opacity-40"
+                className="h-7 w-7 text-[15px] text-[color:var(--color-bone-2)] transition hover:text-[color:var(--color-brass)] disabled:opacity-40"
                 aria-label={t("product.increase")}
               >
                 +
               </button>
             </div>
-            <span className="min-w-[6rem] text-right font-[family-name:var(--font-mono)] text-[13px] text-[color:var(--color-bone)]">
+            <span className="min-w-[6rem] text-right font-[family-name:var(--font-mono)] text-[15px] text-[color:var(--color-bone)]">
               {formatPrice(line.total, currency)}
             </span>
           </li>
         ))}
       </ul>
       <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-[color:var(--color-bone-3)] pt-3">
-        <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)]">
+        <span className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.25em] text-[color:var(--color-bone-2)]">
           {t("product.inBagTotal", { qty: String(pieces) })}
         </span>
         <span className="font-[family-name:var(--font-body)] text-2xl font-semibold tabular-nums text-[color:var(--color-bone)]">
@@ -99,7 +99,7 @@ export function ProductBagSummary({ handle }: { handle: Handle }) {
       </div>
       <Link
         href="/cart"
-        className="mt-3 inline-flex font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)]"
+        className="mt-3 inline-flex font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition hover:decoration-[color:var(--color-brass)]"
       >
         {t("product.inBagOpen")} →
       </Link>

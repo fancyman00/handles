@@ -35,7 +35,7 @@ export function MarqueeStrip({
             key={i}
             className={cn(
               "flex items-center gap-10 font-[family-name:var(--font-display)] italic tracking-tight",
-              size === "lg" ? "text-6xl md:text-8xl" : "text-[13px] uppercase tracking-[0.3em]",
+              size === "lg" ? "text-6xl md:text-8xl" : "text-[15px] uppercase tracking-[0.3em]",
               accent === "brass"
                 ? "text-[color:var(--color-brass)]"
                 : "text-[color:var(--color-bone)]"

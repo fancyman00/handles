@@ -50,7 +50,7 @@ export function SignInMethods() {
 
   return (
     <div className="space-y-3">
-      <h3 className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)]">
+      <h3 className="font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em] text-[color:var(--color-bone-2)]">
         {t("account.methods")}
       </h3>
       {error && <Notice tone="error">{error}</Notice>}
@@ -60,7 +60,7 @@ export function SignInMethods() {
           <span className="text-sm text-[color:var(--color-bone)]">
             {t("account.methodPassword")}
           </span>
-          <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+          <span className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
             {methods.password ? t("account.bound") : "—"}
           </span>
         </li>
@@ -83,7 +83,7 @@ export function SignInMethods() {
                   type="button"
                   onClick={() => disconnect(provider)}
                   disabled={connectedCount <= 1}
-                  className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] transition hover:text-red-400 disabled:opacity-40"
+                  className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em] text-[color:var(--color-mute)] transition hover:text-red-400 disabled:opacity-40"
                 >
                   {t("account.unbind")}
                 </button>
@@ -91,12 +91,12 @@ export function SignInMethods() {
                 <button
                   type="button"
                   onClick={() => startProviderAuth(provider, true)}
-                  className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-brass)] hover:opacity-80"
+                  className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em] text-[color:var(--color-brass)] hover:opacity-80"
                 >
                   {t("account.bind")}
                 </button>
               ) : (
-                <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+                <span className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
                   —
                 </span>
               )}

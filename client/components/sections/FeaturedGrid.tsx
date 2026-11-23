@@ -24,7 +24,7 @@ export function FeaturedGrid({ handles }: Props) {
       <div className="mx-auto max-w-[1600px] px-6 md:px-12">
         <div className="grid grid-cols-1 items-end gap-10 md:grid-cols-12">
           <div className="md:col-span-7">
-            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               <span className="block h-px w-8 bg-[color:var(--color-brass)]" />
               {t("featured.kicker")}
             </p>
@@ -44,7 +44,7 @@ export function FeaturedGrid({ handles }: Props) {
               </p>
               <Link
                 href="/catalog"
-                className="mt-6 inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
+                className="mt-6 inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]"
               >
                 {t("featured.seeAll")}
               </Link>

@@ -37,7 +37,7 @@ export function OrdersTab() {
   if (error) return <Notice tone="error">{error}</Notice>;
   if (!orders) {
     return (
-      <p className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+      <p className="font-[family-name:var(--font-mono)] text-[15px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
         {t("account.loading")}
       </p>
     );
@@ -78,10 +78,10 @@ export function OrdersTab() {
             className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-4 text-left transition hover:bg-[color:var(--color-ink-2)]"
           >
             <div className="min-w-0">
-              <p className="font-[family-name:var(--font-mono)] text-[14px] text-[color:var(--color-bone)]">
+              <p className="font-[family-name:var(--font-mono)] text-[16px] text-[color:var(--color-bone)]">
                 {t("account.orderNumber")} #{order.display_id}
               </p>
-              <p className="mt-0.5 truncate text-[13px] text-[color:var(--color-mute)]">
+              <p className="mt-0.5 truncate text-[15px] text-[color:var(--color-mute)]">
                 {order.created_at
                   ? dateFmt.format(new Date(order.created_at))
                   : ""}{" "}
@@ -89,10 +89,10 @@ export function OrdersTab() {
               </p>
             </div>
             <div className="flex items-center gap-4">
-              <span className="rounded-[2px] border border-[color:var(--color-ink-3)] px-2 py-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)]">
+              <span className="rounded-[2px] border border-[color:var(--color-ink-3)] px-2 py-1 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)]">
                 {order.delivery?.stage_label ?? order.status}
               </span>
-              <span className="font-[family-name:var(--font-mono)] text-[14px] text-[color:var(--color-brass)]">
+              <span className="font-[family-name:var(--font-mono)] text-[16px] text-[color:var(--color-brass)]">
                 <CartMoney amount={order.total} currencyCode={order.currency_code} />
               </span>
             </div>

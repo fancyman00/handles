@@ -138,7 +138,7 @@ export function Catalog({ handles }: { handles: Handle[] }) {
         <div className="mx-auto max-w-[1600px] px-6 md:px-12">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end">
             <div className="md:col-span-8">
-              <p className="mb-4 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+              <p className="mb-4 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
                 <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
                 {t("catalog.kicker")}
               </p>
@@ -214,7 +214,7 @@ export function Catalog({ handles }: { handles: Handle[] }) {
             />
 
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[color:var(--color-ink-3)] pt-4">
-              <div className="flex flex-wrap items-center gap-3 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+              <div className="flex flex-wrap items-center gap-3 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
                 <span className="text-[color:var(--color-bone-2)]">
                   {t("catalog.showing")} {displayed.length} {t("catalog.of")}{" "}
                   {totalDisplayed}
@@ -236,13 +236,13 @@ export function Catalog({ handles }: { handles: Handle[] }) {
 
               <div className="flex items-center gap-6">
                 <div className="flex items-center gap-3">
-                  <span className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+                  <span className="font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
                     {t("catalog.sort")}
                   </span>
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value as Sort)}
-                    className="rounded-none border-b border-[color:var(--color-ink-3)] bg-transparent py-1 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-bone)] focus:border-[color:var(--color-brass)] focus:outline-none"
+                    className="rounded-none border-b border-[color:var(--color-ink-3)] bg-transparent py-1 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.2em] text-[color:var(--color-bone)] focus:border-[color:var(--color-brass)] focus:outline-none"
                   >
                     <option value="curated">{t("catalog.sortCurated")}</option>
                     <option value="new">{t("catalog.sortNew")}</option>
@@ -298,7 +298,7 @@ export function Catalog({ handles }: { handles: Handle[] }) {
               <p className="font-[family-name:var(--font-editorial)] text-5xl italic text-[color:var(--color-bone-3)]">
                 {t("catalog.empty")}
               </p>
-              <p className="mt-4 max-w-sm font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
+              <p className="mt-4 max-w-sm font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.25em] text-[color:var(--color-mute)]">
                 {t("catalog.emptyHint")}
               </p>
             </div>
@@ -322,7 +322,7 @@ function FilterRow<T extends string | null>({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="w-32 shrink-0 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+      <span className="w-32 shrink-0 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
         {label}
       </span>
       <div className="flex flex-wrap items-center gap-2">
@@ -334,7 +334,7 @@ function FilterRow<T extends string | null>({
               type="button"
               onClick={() => onChange(o.id as T)}
               className={cn(
-                "group relative flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.16em] transition",
+                "group relative flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.16em] transition",
                 isActive
                   ? "border-[color:var(--color-brass)] bg-[color:var(--color-brass)] text-[color:var(--color-ink)]"
                   : "border-[color:var(--color-ink-3)] text-[color:var(--color-bone-2)] hover:border-[color:var(--color-brass)] hover:text-[color:var(--color-brass)]"
@@ -350,7 +350,7 @@ function FilterRow<T extends string | null>({
               {o.sublabel && (
                 <span
                   className={cn(
-                    "text-[11px] tracking-[0.1em] opacity-60",
+                    "text-[13px] tracking-[0.1em] opacity-60",
                     isActive ? "text-[color:var(--color-ink)]" : "text-[color:var(--color-mute)]"
                   )}
                 >
@@ -379,7 +379,7 @@ function ViewBtn({
       type="button"
       onClick={onClick}
       className={cn(
-        "rounded-[2px] px-3 py-1.5 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] transition",
+        "rounded-[2px] px-3 py-1.5 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.2em] transition",
         active
           ? "bg-[color:var(--color-brass)] text-[color:var(--color-ink)]"
           : "text-[color:var(--color-bone-2)] hover:text-[color:var(--color-brass)]"
@@ -408,7 +408,7 @@ function IndexView({ items, lengthMm }: { items: Handle[]; lengthMm: number | nu
             href={`/handle/${h.slug}?finish=${encodeURIComponent(h.finish)}`}
             className="group grid grid-cols-12 items-center gap-4 py-6 transition hover:bg-[color:var(--color-ink-2)]/60"
           >
-            <div className="col-span-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
+            <div className="col-span-1 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">
               {t("catalog.nf")}
               {String(i + 1).padStart(2, "0")}
             </div>
@@ -416,18 +416,18 @@ function IndexView({ items, lengthMm }: { items: Handle[]; lengthMm: number | nu
               <div className="font-[family-name:var(--font-editorial)] text-3xl italic leading-none tracking-tight text-[color:var(--color-bone)] transition group-hover:text-[color:var(--color-brass)]">
                 {translateCollection(h.collection, t)}
               </div>
-              <div className="mt-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+              <div className="mt-1 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
                 {h.availableColors?.find((c) => c.id === h.finish)?.label || t(`finishes.${h.finish}`)}
               </div>
             </div>
-            <div className="col-span-3 hidden font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:block">
+            <div className="col-span-3 hidden font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:block">
               {translateCollection(h.collection, t)}
             </div>
-            <div className="col-span-3 hidden font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:block">
+            <div className="col-span-3 hidden font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em] text-[color:var(--color-bone-3)] md:block">
               {lengthMm ?? h.dimensions.length} × {h.dimensions.width} ×{" "}
               {h.dimensions.projection} {t("common.mm")}
             </div>
-            <div className="col-span-7 text-right font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] md:col-span-2">
+            <div className="col-span-7 text-right font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em] text-[color:var(--color-brass)] md:col-span-2">
               {quote.exact
                 ? formatPrice(quote.price, quote.currency)
                 : t("common.priceFrom", {

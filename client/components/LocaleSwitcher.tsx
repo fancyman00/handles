@@ -25,7 +25,7 @@ export function LocaleSwitcher({ compact = false }: { compact?: boolean }) {
             onClick={() => setLocale(l)}
             aria-pressed={active}
             className={cn(
-              "relative rounded-[2px] px-2 py-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] transition",
+              "relative rounded-[2px] px-2 py-1 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em] transition",
               active
                 ? "bg-[color:var(--color-brass)] text-[color:var(--color-ink)]"
                 : "text-[color:var(--color-bone-2)] hover:text-[color:var(--color-brass)]"

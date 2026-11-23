@@ -35,7 +35,7 @@ export function ContactsPage() {
       <LocalizedDocumentTitle translationKey="pageTitle.contacts" />
       <section className="mx-auto grid max-w-[1200px] grid-cols-1 gap-16 px-6 pb-32 md:grid-cols-12 md:px-12">
         <div className="md:col-span-5">
-          <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+          <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
             <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
             {t("contacts.kicker")}
           </p>
@@ -45,7 +45,7 @@ export function ContactsPage() {
           <p className="mt-6 font-[family-name:var(--font-body)] text-lg leading-relaxed text-[color:var(--color-bone-2)]">
             {t("contacts.body")}
           </p>
-          <dl className="mt-10 space-y-4 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
+          <dl className="mt-10 space-y-4 font-[family-name:var(--font-mono)] text-[15px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
             <div>
               <dt>{t("contacts.phone")}</dt>
               <dd className="mt-1 text-[color:var(--color-bone)]">
@@ -83,7 +83,7 @@ export function ContactsPage() {
             <Field name="facadeWidth" label={t("contacts.facadeWidth")} />
             <Field name="facadeCount" label={t("contacts.facadeCount")} type="number" />
             <label className="block">
-              <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+              <span className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
                 {t("contacts.existingHoles")}
               </span>
               <select
@@ -97,7 +97,7 @@ export function ContactsPage() {
             </label>
             <Field name="photo" label={t("contacts.photo")} />
             <label className="block">
-              <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+              <span className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
                 {t("contacts.comment")}
               </span>
               <textarea
@@ -117,7 +117,7 @@ export function ContactsPage() {
             </label>
             <button
               type="submit"
-              className="rounded-[2px] bg-[color:var(--color-brass)] px-5 py-3 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.22em] text-[color:var(--color-ink)]"
+              className="rounded-[2px] bg-[color:var(--color-brass)] px-5 py-3 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.22em] text-[color:var(--color-ink)]"
             >
               {t("contacts.submit")}
             </button>
@@ -146,7 +146,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
+      <span className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] text-[color:var(--color-mute)]">
         {label}
       </span>
       <input

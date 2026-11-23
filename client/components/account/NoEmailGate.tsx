@@ -47,7 +47,7 @@ export function NoEmailGate() {
 
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
       {devLink && (
-        <p className="break-all text-[13px] text-[color:var(--color-mute)]">
+        <p className="break-all text-[15px] text-[color:var(--color-mute)]">
           {t("account.verifyDevLink")}{" "}
           <a href={devLink} className="text-[color:var(--color-brass)] underline">
             {devLink}

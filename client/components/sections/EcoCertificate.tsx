@@ -33,7 +33,7 @@ export function EcoCertificate({ className }: { className?: string }) {
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-12 px-6 py-24 md:grid-cols-12 md:px-12">
         <div className="md:col-span-7">
           <Reveal>
-            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+            <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
               {t("eco.kicker")}
             </p>
@@ -47,7 +47,7 @@ export function EcoCertificate({ className }: { className?: string }) {
           </Reveal>
 
           <Reveal delay={0.1}>
-            <dl className="mt-10 grid grid-cols-1 gap-x-8 gap-y-5 border-t border-[color:var(--color-ink-3)] pt-6 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.2em] sm:grid-cols-2">
+            <dl className="mt-10 grid grid-cols-1 gap-x-8 gap-y-5 border-t border-[color:var(--color-ink-3)] pt-6 font-[family-name:var(--font-mono)] text-[14px] uppercase tracking-[0.2em] sm:grid-cols-2">
               {rows.map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-[color:var(--color-mute)]">— {label}</dt>
@@ -80,7 +80,7 @@ export function EcoCertificate({ className }: { className?: string }) {
                   className="object-cover object-top transition duration-700 group-hover:scale-[1.015]"
                 />
               </div>
-              <div className="flex items-center justify-between gap-4 border-t border-[color:var(--color-ink-3)] px-4 py-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em]">
+              <div className="flex items-center justify-between gap-4 border-t border-[color:var(--color-ink-3)] px-4 py-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em]">
                 <span className="text-[color:var(--color-eco)] transition group-hover:text-[color:var(--color-bone)]">
                   {t("eco.open")} ↗
                 </span>
