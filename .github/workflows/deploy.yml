@@ -42,4 +42,44 @@ jobs:
                 echo "seeded $base"
               done
             fi
+            # Storefront has no healthcheck. Wait until both backends accept
+            # connections before nginx is pointed at them again.
+            ready=0
+            for i in $(seq 1 40); do
+              if docker compose exec -T medusa node -e "fetch('http://127.0.0.1:9000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" \
+                && docker compose exec -T storefront node -e "fetch('http://127.0.0.1:3000').then(()=>process.exit(0)).catch(()=>process.exit(1))"; then
+                ready=1
+                break
+              fi
+              sleep 3
+            done
+            if [ "$ready" != 1 ]; then
+              docker compose ps -a
+              docker compose logs --no-color --tail=150 medusa storefront
+              exit 1
+            fi
+            # Nginx resolves upstream names at start and reload. Recreating
+            # medusa and storefront changes their addresses, and this nginx
+            # container stays up across deploys, so reload it or the site
+            # keeps proxying to the previous containers and returns 502.
+            docker compose up -d --no-deps nginx
+            docker compose exec -T nginx nginx -t
+            docker compose exec -T nginx nginx -s reload
             docker compose ps
+
+      - name: Check production responds
+        run: |
+          set -euo pipefail
+          home=000
+          api=000
+          for i in $(seq 1 24); do
+            home=$(curl -sS -o /tmp/home.html -w "%{http_code}" --max-time 20 "https://xn--k1aecbo.xn--p1ai/" || echo 000)
+            api=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "https://xn--k1aecbo.xn--p1ai/api/store/regions" || echo 000)
+            echo "attempt $i home=$home api=$api"
+            if [ "$home" = 200 ] && [ "$api" != 000 ] && [ "$api" != 502 ]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "production still failing: home=$home api=$api"
+          exit 1
