@@ -69,7 +69,7 @@ export function HomeStage1({ handles }: Props) {
 
       {/* Hero */}
       <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-28">
-        <div className="relative z-10 mx-auto grid w-full max-w-[1600px] flex-1 grid-cols-1 items-center gap-10 px-6 pb-16 md:grid-cols-12 md:px-12 md:pb-20">
+        <div className="relative z-10 mx-auto grid w-full max-w-[1600px] flex-1 grid-cols-1 items-start gap-10 px-6 pb-16 md:grid-cols-12 md:px-12 md:pb-20">
           <div className="flex flex-col justify-center md:col-span-6">
             <p className="mb-6 flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
               <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
@@ -101,6 +101,7 @@ export function HomeStage1({ handles }: Props) {
                 {t("hero.try")}
               </Link>
             </div>
+            <HeroDelivery className="mt-8 md:hidden" />
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
               <p className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em] text-[color:var(--color-mute)]">
                 {t("hero.trust")}
@@ -121,29 +122,32 @@ export function HomeStage1({ handles }: Props) {
             </div>
           </div>
 
-          <div className="relative flex min-h-[calc(100svh-11rem)] items-center justify-center md:col-span-6">
-            <div className="aspect-square w-full overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)]">
-              {heroHandle && !webglFailed ? (
-                <WebGlGuard onFail={() => setWebglFailed(true)}>
-                  <Handle3D
-                    handle={heroHandle}
-                    autoRotate
-                    lengthMm={396}
-                  />
-                </WebGlGuard>
-              ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
-                  <div
-                    className="h-24 w-24 rounded-full border border-[color:var(--color-bone)]/35"
-                    style={{
-                      background: getFinish(activeColor?.id ?? "matte-gold").hex,
-                    }}
-                  />
-                  <p className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
-                    {t("hero.hudCaption")}
-                  </p>
-                </div>
-              )}
+          <div className="relative flex flex-col md:col-span-6 md:min-h-[calc(100svh-11rem)]">
+            <HeroDelivery className="mb-5 hidden md:mb-6 md:block" />
+            <div className="flex flex-1 items-center justify-center">
+              <div className="mx-auto aspect-square w-[min(100%,58svh)] min-w-0 overflow-hidden rounded-sm border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] md:w-[min(100%,calc(100svh-24rem))]">
+                {heroHandle && !webglFailed ? (
+                  <WebGlGuard onFail={() => setWebglFailed(true)}>
+                    <Handle3D
+                      handle={heroHandle}
+                      autoRotate
+                      lengthMm={396}
+                    />
+                  </WebGlGuard>
+                ) : (
+                  <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
+                    <div
+                      className="h-24 w-24 rounded-full border border-[color:var(--color-bone)]/35"
+                      style={{
+                        background: getFinish(activeColor?.id ?? "matte-gold").hex,
+                      }}
+                    />
+                    <p className="font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.22em] text-[color:var(--color-mute)]">
+                      {t("hero.hudCaption")}
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -401,6 +405,47 @@ export function HomeStage1({ handles }: Props) {
         </div>
       </section>
     </>
+  );
+}
+
+function HeroDelivery({ className }: { className?: string }) {
+  const { t } = useI18n();
+  const methods = [
+    t("hero.deliveryYandex"),
+    t("hero.deliveryOzon"),
+    t("hero.deliveryWb"),
+    t("hero.deliveryPickup"),
+  ];
+
+  return (
+    <Link
+      href="/delivery-payment"
+      className={`group block ${className ?? ""}`}
+    >
+      <p className="flex items-center gap-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.3em] text-[color:var(--color-brass)]">
+        <span className="block h-px w-10 bg-[color:var(--color-brass)]" />
+        {t("hero.deliveryKicker")}
+      </p>
+      <p className="mt-3 font-[family-name:var(--font-editorial)] text-2xl italic leading-tight tracking-tight text-[color:var(--color-bone)] md:text-3xl">
+        {t("hero.deliveryTitle")}
+      </p>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {methods.map((method) => (
+          <li
+            key={method}
+            className="rounded-[2px] border border-[color:var(--color-brass)]/45 px-3 py-1.5 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.16em] text-[color:var(--color-bone-2)]"
+          >
+            {method}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 max-w-md font-[family-name:var(--font-body)] text-sm leading-relaxed text-[color:var(--color-mute)]">
+        {t("hero.deliveryNote")}
+      </p>
+      <p className="mt-2 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.18em] text-[color:var(--color-brass)] underline decoration-[color:var(--color-brass)]/40 underline-offset-4 transition group-hover:decoration-[color:var(--color-brass)]">
+        {t("hero.deliveryLink")} →
+      </p>
+    </Link>
   );
 }
 
