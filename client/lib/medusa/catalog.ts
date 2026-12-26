@@ -63,7 +63,11 @@ function storefrontAssetUrl(value: string | null | undefined): string | null {
   if (markerIndex < 0) return value;
   const asset = value.slice(markerIndex + marker.length).split(/[?#]/, 1)[0];
   if (!asset) return value;
-  return `/medusa-static/${asset}?v=${ASSET_CACHE_BUST}`;
+  // Version only the two brushed black GLBs. Versioned uploads are immutable.
+  const version = /^ruchka(?:_pryamaya)?-matte-black\.glb$/i.test(asset)
+    ? `${ASSET_CACHE_BUST}-brush-20261226`
+    : ASSET_CACHE_BUST;
+  return `/medusa-static/${asset}?v=${version}`;
 }
 
 /** `handles_photo_finishes`: `{ [upload file name]: colorId }`, set per photo in Admin. */
