@@ -1,10 +1,10 @@
-import { Studio } from "@/components/sections/Studio";
+import { Studio } from "./v2/Studio";
 import { getCatalogHandles } from "@/lib/medusa/catalog";
 
 export const metadata = {
   title: "3D-примерка ручек LONSO",
   description:
-    "Примерить торцевую ручку LONSO на мебели в 3D: два профиля и пять покрытий.",
+    "Примерьте ручки LONSO на восьми моделях мебели в четырёх интерьерах. Выберите фасад, покрытие и длину ручки, чтобы рассчитать стоимость комплекта.",
 };
 
 export const dynamic = "force-dynamic";

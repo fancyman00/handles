@@ -192,7 +192,10 @@ export function ProductDetail({ handle, allHandles }: Props) {
                 </button>
               )}
               <Link
-                href="/studio"
+                href={{
+                  pathname: "/studio",
+                  query: { handle: handle.slug, finish: finishId, size: centres },
+                }}
                 className="rounded-full border border-[color:var(--color-brass)] bg-[color:var(--color-brass)] px-3 py-1 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.25em] text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-ink)] hover:text-[color:var(--color-brass)]"
               >
                 {t("product.tryOn")}
