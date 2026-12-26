@@ -63,10 +63,13 @@ function storefrontAssetUrl(value: string | null | undefined): string | null {
   if (markerIndex < 0) return value;
   const asset = value.slice(markerIndex + marker.length).split(/[?#]/, 1)[0];
   if (!asset) return value;
-  // Version only the two brushed black GLBs. Versioned uploads are immutable.
-  const version = /^ruchka(?:_pryamaya)?-matte-black\.glb$/i.test(asset)
-    ? `${ASSET_CACHE_BUST}-brush-20261226`
-    : ASSET_CACHE_BUST;
+  // These URLs are immutable. Matte powder and brushed black ship independently.
+  let version = ASSET_CACHE_BUST;
+  if (/^ruchka(?:_pryamaya)?-matte-black\.glb$/i.test(asset)) {
+    version += "-brush-20261226";
+  } else if (/^ruchka(?:_pryamaya)?-matte-black-premium\.glb$/i.test(asset)) {
+    version += "-powder-20261226";
+  }
   return `/medusa-static/${asset}?v=${version}`;
 }
 
