@@ -179,6 +179,7 @@ export function ChatWidget() {
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-label={t("support.launcher")}
+        data-support-launcher=""
         className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full border border-[color:var(--color-ink-3)] bg-[color:var(--color-ink-2)] px-5 py-3 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)] shadow-lg transition hover:text-white"
       >
         {t("support.launcher")}

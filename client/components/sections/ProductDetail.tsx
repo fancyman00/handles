@@ -58,6 +58,8 @@ export function ProductDetail({ handle, allHandles }: Props) {
   const [autoRotate, setAutoRotate] = useState(true);
   const [media, setMedia] = useState<"3d" | string>("3d");
   const [centres, setCentres] = useState(() => {
+    const fromStudio = Number(searchParams.get("size"));
+    if (sizeOptions.includes(fromStudio)) return fromStudio;
     const preferred = handle.dimensions.length;
     if (sizeOptions.includes(preferred)) return preferred;
     return sizeOptions[Math.min(4, sizeOptions.length - 1)] ?? 128;
