@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { Handle } from "@/lib/handles";
 import {
+  catalogHandleHref,
   getFinish,
   isPremiumFinish,
   profileLabelKey,
@@ -60,7 +61,7 @@ export function HandleCard({ handle, index = 0, large = false, lengthMm = null }
       className="group relative"
     >
       <Link
-        href={`/handle/${handle.slug}?finish=${encodeURIComponent(handle.finish)}`}
+        href={catalogHandleHref(handle, lengthMm)}
         className="block"
       >
         <div
@@ -102,6 +103,7 @@ export function HandleCard({ handle, index = 0, large = false, lengthMm = null }
                 cameraPosition={[0, 0.15, 4.2]}
                 modelRotation={[0.1, -0.45, 0]}
                 modelSize={1.9}
+                lengthMm={lengthMm ?? undefined}
                 height="100%"
                 className="h-full w-full"
               />
@@ -113,7 +115,7 @@ export function HandleCard({ handle, index = 0, large = false, lengthMm = null }
             <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.2em] text-[color:var(--color-bone-2)]">
               <span>{t("common.viewPiece")}</span>
               <span className="text-[color:var(--color-brass)]">
-                {handle.dimensions.length}×{handle.dimensions.width}
+                {lengthMm ?? handle.dimensions.length}×{handle.dimensions.width}
                 {t("common.mm")}
               </span>
             </div>
@@ -157,6 +159,7 @@ function VisibleHandle3D(props: {
   cameraPosition?: [number, number, number];
   modelRotation?: [number, number, number];
   modelSize?: number;
+  lengthMm?: number;
   height?: string;
   className?: string;
 }) {

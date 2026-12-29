@@ -7,6 +7,7 @@ import {
   centresForHandle,
   colorsForHandle,
   collectionSpecKey,
+  catalogHandleHref,
   getFinish,
   isCatalogFinishId,
   quotePriceForHandle,
@@ -405,7 +406,7 @@ function IndexView({ items, lengthMm }: { items: Handle[]; lengthMm: number | nu
           transition={{ duration: 0.5, delay: (i % 10) * 0.03 }}
         >
           <Link
-            href={`/handle/${h.slug}?finish=${encodeURIComponent(h.finish)}`}
+            href={catalogHandleHref(h, lengthMm)}
             className="group grid grid-cols-12 items-center gap-4 py-6 transition hover:bg-[color:var(--color-ink-2)]/60"
           >
             <div className="col-span-1 font-[family-name:var(--font-mono)] text-[13px] uppercase tracking-[0.28em] text-[color:var(--color-brass)]">

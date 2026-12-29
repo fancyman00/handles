@@ -151,6 +151,15 @@ export type Handle = {
   manifestoQuote?: string | null;
 };
 
+export function catalogHandleHref(
+  { slug, finish }: Pick<Handle, "slug" | "finish">,
+  lengthMm: number | null
+): string {
+  const params = new URLSearchParams({ finish });
+  if (lengthMm != null) params.set("size", String(lengthMm));
+  return `/handle/${slug}?${params}`;
+}
+
 /** Pick a Medusa variant for cart by color + size (mm). */
 export function pickVariantForHandle(
   handle: Handle,
@@ -164,7 +173,8 @@ export function pickVariantForHandle(
     const exact = variants.find(
       (v) => v.finish === finishId && v.sizeMm === sizeMm
     );
-    if (exact) return exact;
+    // Never substitute a different length for a sized product.
+    if (exact || variants.some((v) => v.sizeMm != null)) return exact;
   }
 
   const byFinish = variants.find((v) => v.finish === finishId);
